@@ -236,7 +236,7 @@ internal sealed class PackageValidationService : IPackageValidatorService
             throw new PackageToolNotFoundException(panelMajor);
 
         // Find lpkg_tool asset
-        var asset = matchingMajor.Release.Assets.FirstOrDefault(a => a.Name.StartsWith("lpkg_tool", StringComparison.OrdinalIgnoreCase));
+        var asset = matchingMajor.Release.Assets.FirstOrDefault(a => a.Name.StartsWith("lunapackage_tool_", StringComparison.OrdinalIgnoreCase));
 
         if (asset == null)
             throw new PackageToolNotFoundException(panelMajor);

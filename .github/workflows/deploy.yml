@@ -87,6 +87,7 @@ jobs:
           prerelease: ${{ contains(steps.version_control.outputs.version_next, '-') }}
           files: |
             /tmp/artifacts/output/*.tar.gz
+            /tmp/artifacts/output/*.lpkg
 
       - name: Upload to Cloudflare R2
         if: ${{ !env.ACT }}

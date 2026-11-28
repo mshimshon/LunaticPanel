@@ -39,7 +39,7 @@ if [ -n "$SPECIFIED_VERSION" ]; then
   else
     LATEST_TAG="v${SPECIFIED_VERSION}"
   fi
-  
+
   echo "Validating specified version tag on GitHub: $LATEST_TAG..."
   RELEASE_JSON=$(wget -qO- "https://api.github.com/repos/${REPO}/releases/tags/${LATEST_TAG}")
 
@@ -48,7 +48,7 @@ if [ -n "$SPECIFIED_VERSION" ]; then
     echo "Error: Specified version '$SPECIFIED_VERSION' does not exist as a release on GitHub." >&2
     exit 1
   fi
-  
+
   # Crucial: Extract the pure version number for file downloads (removes 'v')
   VERSION="${LATEST_TAG#v}"
 else
@@ -58,11 +58,11 @@ else
   # Extract the tag safely without a grep pipeline crash
   LATEST_TAG=$(echo "$RELEASE_JSON" | sed -nE 's/.*"tag_name": *"[vV]?([^"]+)".*/v\1/p')
 
-  if [ -z "$LATEST_TAG" ]; then 
+  if [ -z "$LATEST_TAG" ]; then
     echo "Error: Could not fetch latest release tag from GitHub." >&2
     exit 1
   fi
-  
+
   # Extract the pure version number for file downloads (removes 'v')
   VERSION="${LATEST_TAG#v}"
 fi
@@ -75,7 +75,7 @@ echo "Target Release Tag: $LATEST_TAG"
 echo "Extracted Version: $VERSION"
 
 # Define asset structures
-MAIN_ARCHIVE="lunaticpanel.${VERSION}.tar.gz"
+MAIN_ARCHIVE="lunaticpanel_${VERSION}.tar.gz"
 
 # ==========================================
 # PHASE 1: PRE-FLIGHT ASSET EXISTENCE CHECK
@@ -95,9 +95,9 @@ if [ -n "$PLUGINS_ARG" ]; then
   for PLUGIN_ID in "${PLUGINS_ARRAY[@]}"; do
     PLUGIN_ID=$(echo "$PLUGIN_ID" | xargs) # Trim whitespace
     [ -z "$PLUGIN_ID" ] && continue
-    
+
     EXPECTED_LPKG="${PLUGIN_ID}.${VERSION}.lpkg"
-    
+
     if ! echo "$RELEASE_JSON" | grep -q "\"name\": \"${EXPECTED_LPKG}\""; then
         echo "Plugin asset ($EXPECTED_LPKG) does not exists on Official GitHub."
     else
@@ -110,7 +110,7 @@ echo "🚀 All assets verified on GitHub. Proceeding to downloads..."
 
 
 # Fixed URL string: added '$' and missing '/'
-DOWNLOAD_TARGET="https://github.com/${REPO}/releases/download/${LATEST_TAG}/${MAIN_ARCHIVE}" 
+DOWNLOAD_TARGET="https://github.com/${REPO}/releases/download/${LATEST_TAG}/${MAIN_ARCHIVE}"
 echo "📥 Downloading main payload from: ${DOWNLOAD_TARGET}"
 wget -qO "${SETUP_DIR}/bin.tar.gz" "$DOWNLOAD_TARGET"
 
@@ -124,12 +124,12 @@ if [ -n "$PLUGINS_ARG" ]; then
   for PLUGIN_ID in "${PLUGINS_ARRAY[@]}"; do
     PLUGIN_ID=$(echo "$PLUGIN_ID" | xargs)
     [ -z "$PLUGIN_ID" ] && continue
-    
+
     EXPECTED_LPKG="${PLUGIN_ID}.${VERSION}.lpkg"
-    
+
     # Fixed URL string here as well: added '$' and missing '/'
     PLUGIN_DOWNLOAD_URL="https://github.com/${REPO}/releases/download/${LATEST_TAG}/${EXPECTED_LPKG}"
-    
+
     echo "📥 Downloading plugin: ${EXPECTED_LPKG}..."
         wget --quiet --tries=3 "$PLUGIN_DOWNLOAD_URL" -O "${SETUP_DIR}/preinstalled/${EXPECTED_LPKG}"
 

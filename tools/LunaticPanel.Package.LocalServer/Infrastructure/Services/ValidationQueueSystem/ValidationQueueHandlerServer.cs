@@ -1,4 +1,5 @@
-﻿using LunaticPanel.Package.LocalServer.Infrastructure.Exceptions;
+﻿using LunaticPanel.Core.Utils.Abstraction.Logging;
+using LunaticPanel.Package.LocalServer.Infrastructure.Exceptions;
 using LunaticPanel.Package.LocalServer.Infrastructure.Services.ValidationQueueSystem.Structs;
 using LunaticPanel.Package.Server.Application.Mediator.Commands;
 using LunaticPanel.Package.Server.Application.Payloads;
@@ -118,8 +119,11 @@ public class ValidationQueueHandlerServer : IValidationQueueHandlerService
                     Target = file,
                     LocationType = PackageValidationLocation.Local
                 };
+                CrazyReportConsole.Report($"Validating upload {uploadId}.");
+
                 var validationResult = await mediator.ExecuteAsync(new PackageValidationCommand(validationRequest));
                 string pathBase = "/var/lib/lunaticpanel_lpkg_localserver/lpkgs";
+                CrazyReportConsole.Report($"Validated {validationResult.Manifest.Id} for v{validationResult.Manifest.Version}.");
 
                 string servingDest = Path.Combine(pathBase, "available", $"{validationResult.Manifest.Id}.{validationResult.Manifest.Version}.lpkg");
                 File.Move(file, servingDest);
@@ -128,7 +132,7 @@ public class ValidationQueueHandlerServer : IValidationQueueHandlerService
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLine(ex.Message);
+                CrazyReportConsole.ReportError(ex.Message, ex);
                 await ClearExpiredUpload(uploadId);
                 continue;
             }

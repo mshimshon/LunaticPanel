@@ -9,6 +9,8 @@ builder.Services.AddLocalServerServices(builder.Configuration);
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddOpenApi();
+builder.Logging.ClearProviders();
+
 var app = builder.Build();
 Console.WriteLine($"Development: {app.Environment.IsDevelopment()}");
 if (app.Environment.IsDevelopment())

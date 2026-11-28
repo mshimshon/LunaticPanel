@@ -56,7 +56,7 @@ echo "Detected Release Tag: $LATEST_TAG"
 echo "Extracted Version: $VERSION"
 
 # 4. Download main payload asset lpkg-server-lite.0.0.29.tar.gz
-MAIN_ARCHIVE="lpkg-server-lite.${VERSION}.tar.gz"
+MAIN_ARCHIVE="lunapackage_server_.${VERSION}.tar.gz"
 DOWNLOAD_TARGET="https://github.com/${REPO}/releases/download/${LATEST_TAG}/${MAIN_ARCHIVE}"
 echo "Downloading main payload: ${DOWNLOAD_TARGET}..."
 wget -qO "${SETUP_DIR}/${MAIN_ARCHIVE}" $DOWNLOAD_TARGET

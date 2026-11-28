@@ -96,6 +96,7 @@ done
 echo "$VERSION" > $BUILD_WEB/.version
 echo "$VERSION" > $BUILD_LUNAPKG/.version
 echo "$VERSION" > $OUT/.version
+tar -czf "$OUT/lunapackage_tool_$VERSION.tar.gz" -C "/tmp/artifacts/tool/LunaticPanel.Package.Tool" .
 tar -czf "$OUT/lunaticpanel_$VERSION.tar.gz" -C $BUILD_WEB .
 tar -czf "$OUT/lunapackage_server_$VERSION.tar.gz" -C $BUILD_LUNAPKG .
 tar -czf "$OUT/lunaticpanel_plugins_$VERSION.tar.gz" -C $OUT/ $(cd $OUT && ls *.lpkg)
