@@ -11,16 +11,32 @@
                 "Partial Rebuild (Skip Services)"
             ],
             "default": "Hot Reload (Maintain Same Instance)"
+        },
+        {
+            "id": "deployService",
+            "type": "pickString",
+            "description": "Select Service type",
+            "options": [
+                {
+                    "label": "LunaPackage Server Lite",
+                    "value": "LunaticPanel.Package.LocalServer"
+                },
+                {
+                    "label": "Lunatic Panel",
+                    "value": "LunaticPanel.Hybrid.Web"
+                },
+            ],
+            "default": "LunaticPanel.Hybrid.Web"
         }
     ],
     "configurations": [
         {
-            "name": "Debug",
+            "name": "Start Debugging",
             "type": "coreclr",
             "preLaunchTask": "${input:deployType}",
             // "postDebugTask": "Shutdown WSL",
             "request": "attach",
-            "processName": "LunaticPanel.Hybrid.Web",
+            "processName": "${input:deployService}",
             "requireExactSource": false,
             "sourceLinkOptions": {
                 "*": {
@@ -48,10 +64,10 @@
             }
         },
         {
-            "name": "Attach Panel (Running)",
+            "name": "Attach Debugger",
             "type": "coreclr",
             "request": "attach",
-            "processName": "LunaticPanel.Hybrid.Web",
+            "processName": "${input:deployService}",
             "requireExactSource": false,
             "sourceLinkOptions": {
                 "*": {
@@ -77,112 +93,6 @@
                 "quoteArgs": false,
                 "debuggerPath": "/opt/vsdbg/vsdbg"
             }
-        },
-        {
-            "name": "Attach LunaPackage Server (Running)",
-            "type": "coreclr",
-            "request": "attach",
-            "processName": "LunaticPanel.Package.LocalServer",
-            "requireExactSource": false,
-            "sourceLinkOptions": {
-                "*": {
-                    "enabled": false
-                }
-            },
-            "logging": {
-                "moduleLoad": true,
-                "diagnosticsLog": {
-                    "debugEngineAPITracing": "all",
-                    "protocolMessages": true
-                }
-            },
-            "pipeTransport": {
-                "pipeCwd": "${workspaceRoot}",
-                "pipeProgram": "wsl.exe",
-                "pipeArgs": [
-                    "-d",
-                    "lpcli_deploy",
-                    "-u",
-                    "root"
-                ],
-                "quoteArgs": false,
-                "debuggerPath": "/opt/vsdbg/vsdbg"
-            }
-        },
-        {
-            "name": "Debug Panel (Complete)",
-            "type": "coreclr",
-            "preLaunchTask": "Deploying Dev Envrionement (Full Rebuild)",
-            "postDebugTask": "Shutdown WSL",
-            "request": "attach",
-            "processName": "LunaticPanel.Hybrid.Web",
-            "requireExactSource": false,
-            "sourceLinkOptions": {
-                "*": {
-                    "enabled": false
-                }
-            },
-            "logging": {
-                "moduleLoad": true,
-                "diagnosticsLog": {
-                    "debugEngineAPITracing": "all",
-                    "protocolMessages": true
-                }
-            },
-            "pipeTransport": {
-                "pipeCwd": "${workspaceRoot}",
-                "pipeProgram": "wsl.exe",
-                "pipeArgs": [
-                    "-d",
-                    "lpcli_deploy",
-                    "-u",
-                    "root"
-                ],
-                "quoteArgs": false,
-                "debuggerPath": "/opt/vsdbg/vsdbg"
-            }
-        },
-        {
-            "name": "Debug Panel (Fast)",
-            "type": "coreclr",
-            "preLaunchTask": "Deploying Dev Envrionement (Partial Rebuild)",
-            "postDebugTask": "Shutdown WSL",
-            "request": "attach",
-            "processName": "LunaticPanel.Hybrid.Web",
-            "requireExactSource": false,
-            "logging": {
-                "moduleLoad": true,
-                "diagnosticsLog": {
-                    "debugEngineAPITracing": "all",
-                    "protocolMessages": true
-                }
-            },
-            "pipeTransport": {
-                "pipeCwd": "${workspaceRoot}",
-                "pipeProgram": "wsl.exe",
-                "pipeArgs": [
-                    "-d",
-                    "lpcli_deploy",
-                    "-u",
-                    "root"
-                ],
-                "quoteArgs": false,
-                "debuggerPath": "/opt/vsdbg/vsdbg"
-            },
-        },
-        {
-            "name": "Debug Console App",
-            "type": "coreclr",
-            "request": "launch",
-            "program": "${workspaceFolder}/.bin/publish/packing_tool/LunaticPanel.Package.Tool.dll",
-            "args": [
-                "pack",
-                "--input",
-                "${workspaceFolder}/.bin/publish/LunaticPanel.PackageManager",
-                "--output",
-                "${workspaceFolder}/.bin/lpkg"
-            ],
-            "preLaunchTask": "Publish Package Manager"
-        },
+        }
     ]
 }

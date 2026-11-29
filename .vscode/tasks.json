@@ -143,6 +143,19 @@
             }
         },
         {
+            "label": "Delete WSL",
+            "type": "process",
+            "command": "wsl",
+            "args": [
+                "--unregister",
+                "lpcli_deploy"
+            ],
+            "problemMatcher": [],
+            "presentation": {
+                "close": true
+            }
+        },
+        {
             "label": "Publish DebugTool",
             "command": "dotnet",
             "type": "shell",
