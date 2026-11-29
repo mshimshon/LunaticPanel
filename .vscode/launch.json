@@ -1,6 +1,52 @@
 {
     "version": "0.2.0",
+    "inputs": [
+        {
+            "id": "deployType",
+            "type": "pickString",
+            "description": "Select deployment type",
+            "options": [
+                "Hot Reload (Maintain Same Instance)",
+                "Full Rebuild",
+                "Partial Rebuild (Skip Services)"
+            ],
+            "default": "Hot Reload (Maintain Same Instance)"
+        }
+    ],
     "configurations": [
+        {
+            "name": "Debug",
+            "type": "coreclr",
+            "preLaunchTask": "${input:deployType}",
+            // "postDebugTask": "Shutdown WSL",
+            "request": "attach",
+            "processName": "LunaticPanel.Hybrid.Web",
+            "requireExactSource": false,
+            "sourceLinkOptions": {
+                "*": {
+                    "enabled": false
+                }
+            },
+            "logging": {
+                "moduleLoad": true,
+                "diagnosticsLog": {
+                    "debugEngineAPITracing": "all",
+                    "protocolMessages": true
+                }
+            },
+            "pipeTransport": {
+                "pipeCwd": "${workspaceRoot}",
+                "pipeProgram": "wsl.exe",
+                "pipeArgs": [
+                    "-d",
+                    "lpcli_deploy",
+                    "-u",
+                    "root"
+                ],
+                "quoteArgs": false,
+                "debuggerPath": "/opt/vsdbg/vsdbg"
+            }
+        },
         {
             "name": "Attach Panel (Running)",
             "type": "coreclr",

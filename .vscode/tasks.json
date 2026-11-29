@@ -2,38 +2,6 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "Install VSCODE Debugger",
-            "type": "process",
-            "command": "wsl",
-            "args": [
-                "-d",
-                "lpcli_deploy",
-                "-u",
-                "root",
-                "--",
-                "bash",
-                "-c",
-                "apt install curl -y && mkdir -p /opt/vsdbg &&curl -sSL https://aka.ms/getvsdbgsh | /bin/bash /dev/stdin -v latest -l /opt/vsdbg"
-            ],
-            "problemMatcher": [],
-            "presentation": {
-                "close": true
-            }
-        },
-        {
-            "label": "Shutdown WSL",
-            "type": "process",
-            "command": "wsl",
-            "args": [
-                "--terminate",
-                "lpcli_deploy"
-            ],
-            "problemMatcher": [],
-            "presentation": {
-                "close": true
-            }
-        },
-        {
             "label": "Open Panel Logging",
             "type": "shell",
             "command": "wsl",
@@ -107,6 +75,71 @@
                 "clear": true,
                 "showReuseMessage": false,
                 "group": "LunaPackage Server"
+            }
+        },
+        {
+            "label": "Hot Reload (Maintain Same Instance)",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "LPCLI with Plugins (Hot Reload)",
+                "Install VSCODE Debugger",
+                "Open Panel Logging",
+                "Open LunaPackage Server Logging"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Full Rebuild",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "LPCLI with Plugins (Skip Service Build)",
+                "Install VSCODE Debugger",
+                "Open Panel Logging",
+                "Open LunaPackage Server Logging"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Partial Rebuild (Skip Services)",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "LPCLI with Plugins (Full Build)",
+                "Install VSCODE Debugger",
+                "Open Panel Logging",
+                "Open LunaPackage Server Logging"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Install VSCODE Debugger",
+            "type": "process",
+            "command": "wsl",
+            "args": [
+                "-d",
+                "lpcli_deploy",
+                "-u",
+                "root",
+                "--",
+                "bash",
+                "-c",
+                "apt install curl -y && mkdir -p /opt/vsdbg &&curl -sSL https://aka.ms/getvsdbgsh | /bin/bash /dev/stdin -v latest -l /opt/vsdbg"
+            ],
+            "problemMatcher": [],
+            "presentation": {
+                "close": true
+            }
+        },
+        {
+            "label": "Shutdown WSL",
+            "type": "process",
+            "command": "wsl",
+            "args": [
+                "--terminate",
+                "lpcli_deploy"
+            ],
+            "problemMatcher": [],
+            "presentation": {
+                "close": true
             }
         },
         {
@@ -208,6 +241,28 @@
             "problemMatcher": "$msCompile"
         },
         {
+            "label": "LPCLI with Plugins (Hot Reload)",
+            "command": "${workspaceFolder}/tools/LunaticPanel.DebugTool/bin/Debug/net10.0/win-x64/LunaticPanel.DebugTool.exe",
+            "type": "shell",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "Publish DebugTool"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/plugins"
+            },
+            "args": [
+                "--deploy",
+                "--debug",
+                "--clean",
+                "--no-open",
+                "--close-cli",
+                "--hot-reload",
+                "--no-interaction"
+            ],
+            "problemMatcher": "$msCompile"
+        },
+        {
             "label": "LPCLI with Plugins (Skip Service Build)",
             "command": "${workspaceFolder}/tools/LunaticPanel.DebugTool/bin/Debug/net10.0/win-x64/LunaticPanel.DebugTool.exe",
             "type": "shell",
@@ -230,28 +285,6 @@
                 "--no-interaction"
             ],
             "problemMatcher": "$msCompile"
-        },
-        {
-            "label": "Deploying Dev Envrionement (Partial Rebuild)",
-            "dependsOrder": "sequence",
-            "dependsOn": [
-                "LPCLI with Plugins (Skip Service Build)",
-                "Install VSCODE Debugger",
-                "Open Panel Logging",
-                "Open LunaPackage Server Logging"
-            ],
-            "problemMatcher": []
-        },
-        {
-            "label": "Deploying Dev Envrionement (Full Rebuild)",
-            "dependsOrder": "sequence",
-            "dependsOn": [
-                "LPCLI with Plugins (Full Build)",
-                "Install VSCODE Debugger",
-                "Open Panel Logging",
-                "Open LunaPackage Server Logging"
-            ],
-            "problemMatcher": []
         },
         {
             "label": "Act Workflow Preview Build",

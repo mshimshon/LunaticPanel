@@ -204,6 +204,7 @@ public class PluginDiscovery : IPluginDiscovery, IDisposable
     public void Commit_Apply()
     {
         var dirApply = _locator.PluginLifecycleApplyLocation;
+        var dirRuntime = _locator.PluginLifecycleRuntimeLocation;
         var dirInstalled = _locator.PluginLifecycleInstalledLocation;
         _toApplyUpdates = DiscoverPackages(dirApply);
 
@@ -222,6 +223,9 @@ public class PluginDiscovery : IPluginDiscovery, IDisposable
             var pkgMoveTarget = Path.Combine(dirInstalled, ReconstructFileName(toInstall));
             File.Move(pkgMove, pkgMoveTarget, true);
             ClearDirectoryFromPackage(dirApply, toInstall);
+            var runtimeLocation = Path.Combine(dirRuntime, toInstall.FolderId);
+            if (Directory.Exists(runtimeLocation))
+                Directory.Delete(runtimeLocation, true);
         }
     }
 
