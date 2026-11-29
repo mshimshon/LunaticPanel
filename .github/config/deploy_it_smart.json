@@ -31,6 +31,7 @@
   "ProjectsComment": "Relative path to a file any file which will be known as project and its friendly name for changelog printing. (_ = root master log/project, do not remove)",
   "Projects": {
     "_": "Lunatic Panel",
+    "plugins\\PackageManager\\lpcli-compose.yml": "Package Manager",
     "tools\\LunaticPanel.DebugTool\\LunaticPanel.DebugTool.csproj": "Debug Tool",
     "tools\\LunaticPanel.Package.Tool\\LunaticPanel.Package.Tool.csproj": "Packing Tool",
     "tools\\LunaticPanel.Package.Server\\LunaticPanel.Package.Server.csproj": "LunaPackage Server Lib",
