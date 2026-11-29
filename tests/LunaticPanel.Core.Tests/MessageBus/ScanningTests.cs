@@ -36,7 +36,7 @@ public class ScanningTests
     }
 
     [EventBusKey(PanelKeys.Events.CHECK_PANEL_UPDATE)]
-    [EventBusKey(PanelKeys.Events.ON_PANEL_UPDATE_AVAILABLE)]
+    [EventBusKey(PanelKeys.Events.ON_PANEL_UPDATE_STATUS_CHANGED)]
     public class EventBusClass : IEventBusHandler
     {
         public Task HandleAsync(IEventBusMessage evt) => throw new NotImplementedException();
@@ -55,7 +55,7 @@ public class ScanningTests
         var expectedType = typeof(EventBusClass);
         var result = BusScannerExt.ScanBusHandlers((s) => { }, expectedType);
         Assert.Contains(result, item => item.Key == PanelKeys.Events.CHECK_PANEL_UPDATE && item.HandlerType == expectedType);
-        Assert.Contains(result, item => item.Key == PanelKeys.Events.ON_PANEL_UPDATE_AVAILABLE && item.HandlerType == expectedType);
+        Assert.Contains(result, item => item.Key == PanelKeys.Events.ON_PANEL_UPDATE_STATUS_CHANGED && item.HandlerType == expectedType);
     }
 
 

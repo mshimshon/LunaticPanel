@@ -10,6 +10,10 @@ public interface IPanelUpdateInformationViewModel : IWidgetViewModel
     PanelUpdateState PanelUpdateState { get; }
     NuGetVersion? Version { get; }
     bool HasUpdateAvailable { get; }
-    public bool HasDownloaded { get; }
-    public bool HasStaged { get; }
+    bool HasDownloaded { get; }
+    bool HasStaged { get; }
+    IEnumerable<string>? MissingPlugins { get; }
+    bool HasPendingPlugins { get; }
+    DateTime? FendOffUntil { get; }
+    string? FendOffCountdown { get; }
 }
