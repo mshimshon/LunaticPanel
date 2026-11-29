@@ -2,7 +2,7 @@
 @inherits WidgetComponentBase<PluginEntry, IPanelUpdateInformationViewModel>
 @if (ViewModel.HasUpdateAvailable)
 {
-    <MudItem xs=12>
+    <MudItem xs=12 md=6>
         <MudGrid>
             <MudItem xs=12>
                 @if (ViewModel.HasStaged)
@@ -13,9 +13,39 @@
                 }
                 else if (ViewModel.HasDownloaded)
                 {
-                    <MudAlert Severity=@Severity.Warning>
-                        @string.Format(PANEL_DOWNLOADED, ViewModel.Version)
-                    </MudAlert>
+                    @if (ViewModel.FendOffUntil != default)
+                    {
+                        <MudAlert Severity=@Severity.Warning>
+                            @string.Format(PANEL_DOWNLOADED, ViewModel.Version)
+                            @string.Format(PANEL_FEND_OFF_LOCKED, ViewModel.FendOffCountdown)
+                        </MudAlert>
+                    }
+                    else
+                    {
+                        <MudAlert Severity=@Severity.Info>
+                            @string.Format(PANEL_DOWNLOADED, ViewModel.Version)
+
+                        </MudAlert>
+                        @if (ViewModel.HasPendingPlugins)
+                        {
+                            <MudAlert Severity=@Severity.Warning>
+                                @PANEL_PLUGIN_PENDING
+                                <MudList T="string" ReadOnly>
+
+                                    @foreach (var item in ViewModel.MissingPlugins!)
+                                    {
+                                        <MudListItem>
+                                            <ChildContent>
+                                                @item
+                                            </ChildContent>
+                                        </MudListItem>
+                                    }
+                                </MudList>
+                            </MudAlert>
+                        }
+                    }
+
+
                 }
                 else
                 {
@@ -26,5 +56,5 @@
             </MudItem>
         </MudGrid>
     </MudItem>
+    <MudFlexBreak />
 }
-

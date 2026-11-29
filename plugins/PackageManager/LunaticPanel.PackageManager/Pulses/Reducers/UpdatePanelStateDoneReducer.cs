@@ -12,5 +12,7 @@ internal class UpdatePanelStateDoneReducer : IReducer<PanelUpdateState, UpdatePa
             AvailableVersion = action.Found,
             DownloadedVersion = action.Downloaded,
             StagedVersion = action.Staged,
+            MissingPlugins = action.MissingPlugins?.ToArray() ?? Array.Empty<string>(),
+            FendOffPending = action.FendOffPending
         };
 }

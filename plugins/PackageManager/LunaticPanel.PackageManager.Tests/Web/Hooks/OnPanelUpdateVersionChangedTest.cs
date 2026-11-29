@@ -4,6 +4,7 @@ using LunaticPanel.Core.Abstraction.Plugin;
 using LunaticPanel.Core.Extensions;
 using LunaticPanel.Engine.Keys.System;
 using LunaticPanel.PackageManager.Hooks.Events;
+using LunaticPanel.PackageManager.Hooks.Payloads;
 using LunaticPanel.PackageManager.Pulses.Actions;
 using LunaticPanel.PackageManager.Pulses.States;
 using NSubstitute;
@@ -41,7 +42,7 @@ public class OnPanelUpdateVersionChangedTest
     [Fact]
     public async Task HandleAsync_ShouldSelfCancel_PanelVersionNotMet_Pass()
     {
-        _eventBusMessage.GetData().Returns(new BusMessageData(_panelCurrent.ToString()));
+        _eventBusMessage.GetData().Returns(new BusMessageData(new PanelUpdateStatusPayload() { FoundVersion = _panelCurrent.ToString() }));
         await _onPanelUpdateVersionChanged.HandleAsync(_eventBusMessage);
         _dispatcher.DidNotReceive().Prepare<UpdatePanelStateDoneAction>();
     }
@@ -50,8 +51,8 @@ public class OnPanelUpdateVersionChangedTest
     public async Task HandleAsync_ShouldSpreadViaStatePulse_PanelVersionNotMet_Pass()
     {
         var latest = new NuGetVersion(_panelCurrent.Major, _panelCurrent.Minor + 1, _panelCurrent.Patch, _panelCurrent.Release, _panelCurrent.Metadata);
-        _eventBusMessage.GetData().Returns(new BusMessageData(latest.ToString()));
-        _eventBusMessage.Key.Returns(MessageKey.Create(PanelKeys.Events.ON_PANEL_UPDATE_DOWNLOADED));
+        _eventBusMessage.GetData().Returns(new BusMessageData(new PanelUpdateStatusPayload() { FoundVersion = latest.ToString() }));
+        _eventBusMessage.Key.Returns(MessageKey.Create(PanelKeys.Events.ON_PANEL_UPDATE_STATUS_CHANGED));
         await _onPanelUpdateVersionChanged.HandleAsync(_eventBusMessage);
 
     }

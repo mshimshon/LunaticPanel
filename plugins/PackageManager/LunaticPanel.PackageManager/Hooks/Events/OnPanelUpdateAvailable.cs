@@ -2,6 +2,7 @@
 using LunaticPanel.Core.Abstraction.Plugin;
 using LunaticPanel.Core.Extensions;
 using LunaticPanel.Engine.Keys.System;
+using LunaticPanel.PackageManager.Hooks.Payloads;
 using LunaticPanel.PackageManager.Pulses.Actions;
 using LunaticPanel.PackageManager.Pulses.States;
 using NuGet.Versioning;
@@ -10,9 +11,7 @@ using System.Reflection;
 
 namespace LunaticPanel.PackageManager.Hooks.Events;
 
-[EventBusKey(PanelKeys.Events.ON_PANEL_UPDATE_AVAILABLE, CrossCircuitReceiver = EventBusSpreadType.SelfContained)]
-[EventBusKey(PanelKeys.Events.ON_PANEL_UPDATE_DOWNLOADED, CrossCircuitReceiver = EventBusSpreadType.SelfContained)]
-[EventBusKey(PanelKeys.Events.ON_PANEL_UPDATE_STAGED, CrossCircuitReceiver = EventBusSpreadType.SelfContained)]
+[EventBusKey(PanelKeys.Events.ON_PANEL_UPDATE_STATUS_CHANGED, CrossCircuitReceiver = EventBusSpreadType.SelfContained)]
 internal class OnPanelUpdateVersionChanged : IEventBusHandler
 {
     private readonly IDispatcher _dispatcher;
@@ -28,14 +27,18 @@ internal class OnPanelUpdateVersionChanged : IEventBusHandler
     }
     public async Task HandleAsync(IEventBusMessage evt)
     {
-        string version = await evt.ReadAs<string>();
-        NuGetVersion incomingVersion = NuGetVersion.Parse(version);
+        PanelUpdateStatusPayload status = await evt.ReadAs<PanelUpdateStatusPayload>();
+        if (status.FoundVersion == default) return;
+        NuGetVersion incomingVersion = NuGetVersion.Parse(status.FoundVersion);
         if (_currentPanelVersion >= incomingVersion) return;
+
         var action = new UpdatePanelStateDoneAction()
         {
             Found = incomingVersion,
-            Downloaded = evt.Key.SameAs(PanelKeys.Events.ON_PANEL_UPDATE_DOWNLOADED) ? incomingVersion : _panelUpdateState.State.DownloadedVersion,
-            Staged = evt.Key.SameAs(PanelKeys.Events.ON_PANEL_UPDATE_DOWNLOADED) ? incomingVersion : _panelUpdateState.State.StagedVersion
+            FendOffPending = status.BlockedByFendOffUntil,
+            MissingPlugins = status.MissingFromUpgradeCache,
+            Downloaded = status.DownloadedVersion != default ? NuGetVersion.Parse(status.DownloadedVersion) : default,
+            Staged = status.StagedVersion != default ? NuGetVersion.Parse(status.StagedVersion) : default,
         };
         await _dispatcher.Prepared(action).DispatchAsync();
     }

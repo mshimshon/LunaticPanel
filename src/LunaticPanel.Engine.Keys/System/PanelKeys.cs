@@ -17,18 +17,8 @@ public static class PanelKeys
         /// <summary>
         /// Sends Data string of the found latest version available
         /// </summary>
-        public const string ON_PANEL_UPDATE_AVAILABLE = $"{LPEngineKeys.EVENTPREFIX_V1}.{nameof(PanelKeys)}.{nameof(Events)}.{nameof(ON_PANEL_UPDATE_AVAILABLE)}";
+        public const string ON_PANEL_UPDATE_STATUS_CHANGED = $"{LPEngineKeys.EVENTPREFIX_V1}.{nameof(PanelKeys)}.{nameof(Events)}.{nameof(ON_PANEL_UPDATE_STATUS_CHANGED)}";
 
-
-        /// <summary>
-        /// Sends Data string of the found latest version downloaded
-        /// </summary>
-        public const string ON_PANEL_UPDATE_DOWNLOADED = $"{LPEngineKeys.EVENTPREFIX_V1}.{nameof(PanelKeys)}.{nameof(Events)}.{nameof(ON_PANEL_UPDATE_DOWNLOADED)}";
-
-        /// <summary>
-        /// Sends version string of the staged incoming update (ONLY OCCURS IF AUTO-RESTART IS OFF OR IF USERS CURRENTLY USING THE PANEL DASHBOARD)
-        /// </summary>
-        public const string ON_PANEL_UPDATE_STAGED = $"{LPEngineKeys.EVENTPREFIX_V1}.{nameof(PanelKeys)}.{nameof(Events)}.{nameof(ON_PANEL_UPDATE_STAGED)}";
 
         public static class ScheduledEvents
         {

@@ -11,7 +11,11 @@ public class PanelUpdateInformationViewModel : WidgetViewModelBase, IPanelUpdate
 {
     private readonly IStatePulse _statePulse;
     public PanelUpdateState PanelUpdateState => _statePulse.StateOf<PanelUpdateState>(() => this, UpdateChanges);
+    public IEnumerable<string>? MissingPlugins => PanelUpdateState.MissingPlugins;
+    public bool HasPendingPlugins { get; set; }
     public NuGetVersion? UpdateFound => PanelUpdateState.AvailableVersion;
+    public DateTime? FendOffUntil => PanelUpdateState.FendOffPending;
+    public string? FendOffCountdown { get; set; }
     public NuGetVersion? StagedVersion => PanelUpdateState.StagedVersion;
     public NuGetVersion? DownloadedVersion => PanelUpdateState.DownloadedVersion;
     public bool HasUpdateAvailable => HasFoundUpdate || HasDownloaded || HasStaged;
@@ -27,5 +31,31 @@ public class PanelUpdateInformationViewModel : WidgetViewModelBase, IPanelUpdate
 
     protected override void OnViewModelBeforeRender()
     {
+        HasPendingPlugins = MissingPlugins?.Count() > 0;
+        CalculateFendOff();
+
+    }
+
+
+    private void CalculateFendOff()
+    {
+        FendOffCountdown = default;
+        TimeSpan remaining = FendOffUntil!.Value - DateTime.UtcNow;
+        if (remaining.TotalDays <= 1)
+        {
+            FendOffCountdown = "Today";
+        }
+        else if (remaining.TotalDays > 30)
+        {
+            FendOffCountdown = $"{(int)(remaining.TotalDays / 30)} Month(s)";
+        }
+        else if (remaining.TotalDays > 7)
+        {
+            FendOffCountdown = $"{(int)(remaining.TotalDays / 7)} Week(s)";
+        }
+        else
+        {
+            FendOffCountdown = $"{remaining.Days} Day(s)";
+        }
     }
 }

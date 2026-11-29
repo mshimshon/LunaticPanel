@@ -5,6 +5,7 @@ using LunaticPanel.Core.Extensions;
 using LunaticPanel.Core.Utils.Abstraction.IO;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
 using LunaticPanel.Engine.Bootstraper;
+using LunaticPanel.Engine.Hooks.Payloads.Responses;
 using LunaticPanel.Engine.Infrastructure.Interfaces;
 using LunaticPanel.Engine.Keys.System;
 using LunaticPanel.Engine.Plugin;
@@ -20,7 +21,8 @@ internal class PanelUpdateService : IPanelUpdateService
 
     public NuGetVersion? Install { get; private set; }
 
-    public bool AwaitingForPluginCompatibilityUpdate { get; private set; }
+    private List<string> _missingPlugins = new();
+    public bool AwaitingForPluginCompatibilityUpdate => _missingPlugins.Count > 0;
 
     public bool BlockedByPlugin { get; private set; }
 
@@ -99,7 +101,7 @@ internal class PanelUpdateService : IPanelUpdateService
         }
 
         PluginUpgradeDownloaded = default;
-        AwaitingForPluginCompatibilityUpdate = true;
+
         NuGetVersion versionCache = NuGetVersion.Parse(File.ReadAllText(lastDownloaded));
         if (versionCache <= _currentPanelVersion)
         {
@@ -184,21 +186,21 @@ internal class PanelUpdateService : IPanelUpdateService
 
         }
         // checking which installed plugins are missing from upgrade cache installed includes the preinstalled.
-        bool nextFlag = false;
+        _missingPlugins.Clear();
+
         foreach (var item in installed)
         {
             var manifest = await ArchiveUtilityExt.ReadJson<PluginManifestEntity>(item, "manifest.json", ArchiveType.LunaPackage);
             if (manifest == default) throw new Exception($"Manifest failed to read from lunapackage file. '{item}'");
 
-
             if (!validForNextUpgrade.Any(p => p.Value.Id == manifest.Id))
             {
                 _crazyReport.ReportWarning($"Still awaiting valid plugin upgrade package built on panel version same major <= {versionCache}).");
-                nextFlag = true;
+                _missingPlugins.Add(manifest.Id);
             }
         }
         PluginUpgradeDownloaded = validForNextUpgrade;
-        AwaitingForPluginCompatibilityUpdate = nextFlag;
+
     }
     private void SafeToUpgrade()
     {
@@ -219,6 +221,7 @@ internal class PanelUpdateService : IPanelUpdateService
     {
         SafeToUpgrade();
         if (BlockedByPlugin) return;
+        Downloaded = default;
         // Create the short-lived client from the injected factory
         using var client = _httpClientFactory.CreateClient();
         var version = await GetLatestVersion(client, ct);
@@ -247,19 +250,24 @@ internal class PanelUpdateService : IPanelUpdateService
         await ArchiveUtilityExt.ExtractTo(officialPanelPlugins, _updateDiscoveryLocator.UpgradePluginCache, ArchiveType.TarGz);
         await _atomicFileSystem.WriteAtomicAsync(lastDownloaded, version.ToString());
         Downloaded = version;
-        await _eventBus.PublishDataAsync(PanelKeys.Events.ON_PANEL_UPDATE_DOWNLOADED, version.ToString());
+        await _eventBus.PublishDataAsync(PanelKeys.Events.ON_PANEL_UPDATE_STATUS_CHANGED, new PanelUpdateStatusReponse()
+        {
+            DownloadedVersion = Downloaded?.ToString(),
+            FoundVersion = Downloaded?.ToString(),
+            StagedVersion = Staged?.ToString()
+        });
         await CheckPluginsAsync(ct);
     }
 
     public async Task StageUpdateAsync(CancellationToken ct = default)
     {
 
+        Staged = default;
         if (Installing != default || Downloaded == default)
         {
             _crazyReport.Report($"Installing Version {(Installing != default ? Installing : "NO")} Staged Folder {(Staged != default ? Staged : "NO")} Skip InstallUpdate.");
             return;
         }
-
 
         Installing = Downloaded;
 
@@ -294,7 +302,15 @@ internal class PanelUpdateService : IPanelUpdateService
             if (DateTime.UtcNow <= fendOffExpiry)
             {
                 _crazyReport.ReportWarning("Panel Cannot Upgrade yet, still waiting for security fend off time to pass.");
-
+                await _eventBus.PublishDataAsync(PanelKeys.Events.ON_PANEL_UPDATE_STATUS_CHANGED, new PanelUpdateStatusReponse()
+                {
+                    BlockedByFendOffUntil = fendOffExpiry,
+                    DownloadedVersion = Downloaded.ToString(),
+                    FoundVersion = Downloaded.ToString(),
+                    StagedVersion = Staged?.ToString(),
+                    MissingFromUpgradeCache = _missingPlugins
+                });
+                return;
             }
 
             await _updateDiscovery.ClearStageAsync();
@@ -333,14 +349,19 @@ internal class PanelUpdateService : IPanelUpdateService
             }
             else
             {
-                await _eventBus.PublishDataAsync(PanelKeys.Events.ON_PANEL_UPDATE_STAGED, Installing.ToString());
+                await _eventBus.PublishDataAsync(PanelKeys.Events.ON_PANEL_UPDATE_STATUS_CHANGED, new PanelUpdateStatusReponse()
+                {
+                    DownloadedVersion = Downloaded.ToString(),
+                    FoundVersion = Downloaded.ToString(),
+                    StagedVersion = Staged.ToString()
+                });
             }
 
         }
         catch (System.Exception ex)
         {
             _crazyReport.ReportErrorException(ex.Message, ex);
-
+            Staged = default;
 
         }
         finally
@@ -372,7 +393,12 @@ internal class PanelUpdateService : IPanelUpdateService
                 latest = previewLatest;
         }
         if (_currentPanelVersion < latest)
-            await _eventBus.PublishDataAsync(PanelKeys.Events.ON_PANEL_UPDATE_AVAILABLE, latest);
+            await _eventBus.PublishDataAsync(PanelKeys.Events.ON_PANEL_UPDATE_STATUS_CHANGED, new PanelUpdateStatusReponse()
+            {
+                DownloadedVersion = Downloaded?.ToString(),
+                FoundVersion = latest.ToString(),
+                StagedVersion = Staged?.ToString()
+            });
         return latest;
     }
 
