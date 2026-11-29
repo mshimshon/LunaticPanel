@@ -258,9 +258,9 @@
             "command": "act",
             "type": "shell",
             "args": [
-                "pull_request",
+                "workflow_dispatch",
                 "-W",
-                ".github/workflows/build_preview.yml",
+                ".github/workflows/build.yml",
                 "--artifact-server-path",
                 ".\\.bin\\.artifacts",
                 "-e",

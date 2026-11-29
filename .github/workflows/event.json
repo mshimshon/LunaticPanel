@@ -5,6 +5,9 @@
         "head_branch": "main",
         "head_sha": "abc123"
     },
+    "head_commit": {
+        "message": "preview~"
+    },
     "action": "closed",
     "pull_request": {
         "id": 1,
