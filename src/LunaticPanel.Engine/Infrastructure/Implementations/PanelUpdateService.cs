@@ -108,7 +108,6 @@ internal class PanelUpdateService : IPanelUpdateService
             return;
         }
         string[] installed = Directory.GetFiles(_pluginDiscoveryLocator.PluginLifecycleInstalledLocation, "*.lpkg", SearchOption.TopDirectoryOnly);
-        string[] plugins = Directory.GetFiles(_updateDiscoveryLocator.UpgradePluginCache, "*.lpkg", SearchOption.TopDirectoryOnly);
         Dictionary<string, PluginManifestEntity> validForNextUpgrade = new();
         foreach (var item in installed)
         {
@@ -119,8 +118,8 @@ internal class PanelUpdateService : IPanelUpdateService
                 File.Copy(item, Pathf.Combine(_updateDiscoveryLocator.UpgradePluginCache, Path.GetFileName(item)), true);
         }
 
+        string[] plugins = Directory.GetFiles(_updateDiscoveryLocator.UpgradePluginCache, "*.lpkg", SearchOption.TopDirectoryOnly);
 
-        plugins = Directory.GetFiles(_updateDiscoveryLocator.UpgradePluginCache, "*.lpkg", SearchOption.TopDirectoryOnly);
 
         foreach (var item in plugins)
         {
@@ -139,7 +138,7 @@ internal class PanelUpdateService : IPanelUpdateService
                 _crazyReport.ReportWarning($"'{item}' Deleted.");
                 continue;
             }
-            NuGetVersion pluginPanelVersion = new(manifest.PanelVersion);
+            NuGetVersion pluginPanelVersion = NuGetVersion.Parse(manifest.PanelVersion);
             if (_currentPanelVersion.Major != versionCache.Major)
             {
                 _crazyReport.ReportWarning($"Panel version for plugin {manifest.Id} found '{item}' is not the same as the nextPlanned upgrade major {versionCache.Major}.");
@@ -154,20 +153,28 @@ internal class PanelUpdateService : IPanelUpdateService
                 _crazyReport.ReportWarning($"'{item}' Deleted.");
                 continue;
             }
-            var existing = validForNextUpgrade.SingleOrDefault(p => p.Value.Id == manifest.Id);
+
             if (validForNextUpgrade.Any(p => p.Value.Id == manifest.Id))
             {
-                _crazyReport.ReportError($"Skipping {manifest.Id} a compatible version of the same plugin already exist.");
-                continue;
-
+                var existing = validForNextUpgrade.Single(p => p.Value.Id == manifest.Id);
+                NuGetVersion existVersion = NuGetVersion.Parse(existing.Value.Version);
+                NuGetVersion pluginVersion = NuGetVersion.Parse(manifest.PanelVersion);
+                if (existVersion >= pluginVersion)
+                {
+                    _crazyReport.ReportError($"Skipping {manifest.Id} a compatible version of the same plugin already exist.");
+                    continue;
+                }
+                _crazyReport.ReportWarning($"Two Version of {manifest.Id} were made available for upgrade, taking {pluginVersion} to replace {existVersion}.");
+                validForNextUpgrade.Remove(existing.Key);
+                Pathf.DeleteFile(existing.Key);
             }
             validForNextUpgrade[item] = manifest;
         }
+        // Loading which Preinstalled PLugins are currently Cached.
         PreInstalled.Clear();
         if (Directory.Exists(_pluginDiscoveryLocator.PluginLifecyclePreInstalledLocation))
         {
             string[] preinstalled = Directory.GetFiles(_pluginDiscoveryLocator.PluginLifecyclePreInstalledLocation, "*.lpkg", SearchOption.TopDirectoryOnly);
-
             foreach (var item in preinstalled)
             {
                 var manifest = await ArchiveUtilityExt.ReadJson<PluginManifestEntity>(item, "manifest.json", ArchiveType.LunaPackage);
@@ -176,7 +183,7 @@ internal class PanelUpdateService : IPanelUpdateService
             }
 
         }
-
+        // checking which installed plugins are missing from upgrade cache installed includes the preinstalled.
         bool nextFlag = false;
         foreach (var item in installed)
         {
