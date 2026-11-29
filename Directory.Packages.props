@@ -3,8 +3,8 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <VersionRelease></VersionRelease>
     <VersionMajor>0</VersionMajor>
-    <VersionMinor>6</VersionMinor>
-    <VersionPatch>0</VersionPatch>
+    <VersionMinor>5</VersionMinor>
+    <VersionPatch>12</VersionPatch>
     <GlobalVersion>$(VersionMajor).$(VersionMinor).$(VersionPatch)$(VersionRelease)</GlobalVersion>
     <GlobalCompany>Maksim Shimshon</GlobalCompany>
     <GlobalAuthors>Maksim Shimshon</GlobalAuthors>

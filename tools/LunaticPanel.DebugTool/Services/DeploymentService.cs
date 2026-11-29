@@ -177,7 +177,7 @@ internal sealed class DeploymentService
         foreach (var pp in Configuration.Compose.PostProcessing)
         {
 
-                NuGetVersion? ppVersion = pp.Version != default ? NuGetVersion.Parse(pp.Version) : default;
+            NuGetVersion? ppVersion = pp.Version != default ? NuGetVersion.Parse(pp.Version) : default;
             string? finalizeFrom = string.Empty;
             string? targetTo = string.Empty;
             if (_skipStep && !string.IsNullOrWhiteSpace(pp.Snap) && pp.Snap == Configuration.Snap)
@@ -390,7 +390,7 @@ internal sealed class DeploymentService
         ///var/lib/lunatic_panel_package/lpkgs
         await CopyFileAsync(_deployEnvironmentName, clilpkgLocal, $"/srv/lunaticpanel/plugins/{manifestExternalPayload.Id}.{manifestExternalPayload.Version}.lpkg");
         //await RunAsync(_deployEnvironmentName, $"ls /srv/lunaticpanel/plugins/");
-        await CopyFileAsync(_deployEnvironmentName, clilpkgLocal, $"/var/lib/lunaticpanel_lpkg_localserver/lpkgs/awaiting/{manifestExternalPayload.Id}.{manifestExternalPayload.Version}.lpkg");
+        // await CopyFileAsync(_deployEnvironmentName, clilpkgLocal, $"/var/lib/lunaticpanel_lpkg_localserver/lpkgs/awaiting/{manifestExternalPayload.Id}.{manifestExternalPayload.Version}.lpkg");
 
 
     }
@@ -667,7 +667,7 @@ internal sealed class DeploymentService
 
     private async Task PublishDotnetService(ServiceComposePayload serviceComposePayload)
     {
-                NuGetVersion? version = serviceComposePayload.Version != default ? NuGetVersion.Parse(serviceComposePayload.Version) : default;
+        NuGetVersion? version = serviceComposePayload.Version != default ? NuGetVersion.Parse(serviceComposePayload.Version) : default;
 
         await PublishProjectAsync(serviceComposePayload.DotnetProject!, true, version);
     }
