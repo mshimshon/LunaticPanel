@@ -199,9 +199,44 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
         var lastVersion = versions.Max(p => NuGetVersion.Parse(p.Version))!;
         return versions.FirstOrDefault(p => NuGetVersion.Parse(p.Version) == lastVersion);
     }
+    private List<ExternalSourceRepositoryPayload> LoadSources()
+    {
+        string sourceJson = File.ReadAllText(_sourceFile);
+        List<ExternalSourceRepositoryPayload>? configSources = JsonSerializer.Deserialize<List<ExternalSourceRepositoryPayload>>(sourceJson, _jsonSerializerOptions);
+        if (configSources == default)
+            throw new SourceCorruptedException();
+        if (configSources.Count <= 0)
+            throw new SourceEmptyException();
+        return configSources;
+    }
+    public async Task<PackageManifestPayload?> FindMostRecentPackage(string id, string panelVersion, CancellationToken ct = default)
+    {
+        var configSources = LoadSources();
+        PluginManifestExtPayload? result = default;
+        foreach (var item in configSources)
+        {
+            if (item.State != ExternalSourceRepositoryStatePayload.Enabled)
+                continue;
 
-    public Task<PackageManifestPayload?> FindMostRecentPackage(string id, string panelVersion, CancellationToken ct = default)
-     => throw new NotImplementedException();
+            PluginManifestExtPayload? package = default;
+            if (item.SourceType == ExternalSourceRepositoryTypePayload.Remote)
+                package = await GetRemoteLatestVersionFromAsync(id, item, ct);
+            else
+                package = await GetLocalLatestVersionFromAsync(id, item, ct);
+
+            if (package == default) continue;
+            if (result != default)
+            {
+                var currentV = NuGetVersion.Parse(result.Version);
+                var nextV = NuGetVersion.Parse(package.Version);
+                if (currentV > nextV)
+                    continue;
+            }
+
+            result = package;
+        }
+        return result?.ToApplicationManifest();
+    }
 
     public async Task<PackageManifestPayload?> FindMostRecentPackage(string id, CancellationToken ct = default)
     {

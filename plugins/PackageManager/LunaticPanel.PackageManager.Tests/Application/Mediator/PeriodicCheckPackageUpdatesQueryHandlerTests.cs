@@ -19,6 +19,7 @@ using NSubstitute.Core.Arguments;
 using NuGet.Versioning;
 using StatePulse.Net;
 using System.Diagnostics.CodeAnalysis;
+using LunaticPanel.Core.Abstraction.Tools;
 
 namespace LunaticPanel.PackageManager.Tests.Application.Mediator;
 
@@ -26,6 +27,7 @@ public class PeriodicCheckPackageUpdatesQueryHandlerTests
 {
     private readonly ICrazyReport<PeriodicCheckPackageUpdatesQueryHandler> _crazyReport;
     private readonly IMediator _mediator;
+    private readonly IPanelControl _panelControl;
     private readonly PeriodicCheckPackageUpdatesQueryHandler _handler;
 
     private readonly IEnumerable<PackageManifestPayload> _packageVersions =
@@ -46,8 +48,10 @@ public class PeriodicCheckPackageUpdatesQueryHandlerTests
     public PeriodicCheckPackageUpdatesQueryHandlerTests()
     {
         _mediator = Substitute.For<IMediator>();
+        _panelControl = Substitute.For<IPanelControl>();
+        _panelControl.PanelVersion.Returns("5.2.0");
         _crazyReport = Substitute.For<ICrazyReport<PeriodicCheckPackageUpdatesQueryHandler>>();
-        _handler = new PeriodicCheckPackageUpdatesQueryHandler(_mediator, _crazyReport);
+        _handler = new PeriodicCheckPackageUpdatesQueryHandler(_mediator, _panelControl, _crazyReport);
         _mediator.ExecuteAsync(Arg.Any<GetPackagesLatestVersionQuery>(), Arg.Any<CancellationToken>()).Returns(_packageUpdate.ToList());
         _periodicCheckPackageUpdatesQuery = new PeriodicCheckPackageUpdatesQuery(_packageVersions.ToDictionary(p => p.Id, p => NuGetVersion.Parse(p.Version)));
     }

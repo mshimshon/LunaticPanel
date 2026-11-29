@@ -6,6 +6,7 @@ using LunaticPanel.Package.Server.Domain.Entites.ValueObjects;
 using LunaticPanel.Package.Server.Domain.Query;
 using LunaticPanel.Package.Server.Domain.Repositories;
 using Microsoft.EntityFrameworkCore;
+using NuGet.Versioning;
 
 namespace LunaticPanel.Package.LocalServer.Infrastructure.LunaPackage;
 
@@ -46,8 +47,28 @@ public class ManifestReadRepository : IManifestReadRepository
         var allVersions = _packageDatabase.PackageVersions
             .Where(p => p.PackageId == id.Value)
             .ToList();
-        var latest = allVersions.OrderByDescending(p => Version.Parse(p.Version))
+        var latest = allVersions.OrderByDescending(p => NuGetVersion.Parse(p.Version))
             .FirstOrDefault();
+        if (latest == default)
+            throw new PackageNotFoundException(id.Value);
+        return latest.ToDomain();
+    }
+
+    public async Task<ManifestEntity> GetMostRecentAsync(PackageId id, PackagePanelVersion packagePanelVersion, CancellationToken ct = default)
+    {
+        var targetPanel = NuGetVersion.Parse(packagePanelVersion.Value);
+        var allVersions = _packageDatabase.PackageVersions
+        .Where(p => p.PackageId == id.Value)
+        .ToList();
+        var latest = allVersions.Where(p =>
+        {
+            var panelCompiledWith = NuGetVersion.Parse(p.PanelVersion);
+            if (panelCompiledWith.Major != targetPanel.Major) return false;
+            if (panelCompiledWith > targetPanel) return false;
+            return true;
+        })
+        .OrderByDescending(p => NuGetVersion.Parse(p.Version))
+        .FirstOrDefault();
         if (latest == default)
             throw new PackageNotFoundException(id.Value);
         return latest.ToDomain();

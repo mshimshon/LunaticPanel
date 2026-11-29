@@ -36,6 +36,7 @@ ALLOWED_FILES=(
   "/tmp/artifacts/output/lunaticpanel_$VERSION.tar.gz"
   "/tmp/artifacts/output/lunapackage_server_$VERSION.tar.gz"
   "/tmp/artifacts/output/lunaticpanel_plugins_$VERSION.tar.gz"
+  "/tmp/artifacts/output/lunapackage_tool_$VERSION.tar.gz"
 )
 
 # Fail immediately if a required file is missing

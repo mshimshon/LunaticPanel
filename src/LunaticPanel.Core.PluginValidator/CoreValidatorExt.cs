@@ -20,7 +20,7 @@ public static class CoreValidatorExt
 
         // 1. Inspect ONLY the plugin assembly's metadata references
         Assembly pluginAssembly = plugin.GetType().Assembly;
-
+        // TODO: #38 Migrate to NuGetVersion by extracting InformationalAttribute from Referenced Assembly.
         var pluginCoreReferences = pluginAssembly.GetReferencedAssemblies()
             .Where(r => _coreAssemblyNames.Contains(r.Name, StringComparer.OrdinalIgnoreCase))
             .ToList();

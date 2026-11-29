@@ -1,4 +1,5 @@
 ﻿using LunaticPanel.Core.Abstraction.Exceptions;
+using LunaticPanel.Core.Abstraction.Tools;
 using LunaticPanel.Core.Abstraction.Widgets;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
 using LunaticPanel.PackageManager.Application.Mediator.Queries;
@@ -7,6 +8,7 @@ using LunaticPanel.PackageManager.Keys;
 using LunaticPanel.PackageManager.Pulses.Actions;
 using LunaticPanel.PackageManager.Pulses.States;
 using MaksimShimshon.Mediator;
+using NuGet.Versioning;
 using StatePulse.Net;
 
 namespace LunaticPanel.PackageManager.Components.ViewModels;
@@ -24,12 +26,14 @@ internal class PackageSearchCardViewModel : WidgetViewModelBase, IPackageSearchC
     public bool IsInstalled { get; set; }
     public bool IsPendingUpdate { get; set; }
     public bool IsDeleted { get; set; }
-    public PackageSearchCardViewModel(IStatePulse statePulse, IMediator mediator, ICrazyReport<PackageSearchCardViewModel> crazyReport)
+    private readonly NuGetVersion _panelVersion;
+    public PackageSearchCardViewModel(IStatePulse statePulse, IMediator mediator, IPanelControl panelControl, ICrazyReport<PackageSearchCardViewModel> crazyReport)
     {
         _statePulse = statePulse;
         _mediator = mediator;
         _crazyReport = crazyReport;
         _crazyReport.SetModule(LPPackageManagerKeys.MODULE_NAME);
+        _panelVersion = NuGetVersion.Parse(panelControl.PanelVersion);
     }
 
     protected override void OnViewModelBeforeRender()
@@ -45,7 +49,7 @@ internal class PackageSearchCardViewModel : WidgetViewModelBase, IPackageSearchC
         try
         {
             IsLoading = true;
-            var result = await _mediator.ExecuteAsync(new GetPackagesLatestVersionQuery([Data.Id]));
+            var result = await _mediator.ExecuteAsync(new GetPackagesLatestVersionQuery([Data.Id], _panelVersion));
             if (result.Count <= 0)
                 throw new HostCodedException("NotFound", "Cannot find package.");
             var target = result.First();

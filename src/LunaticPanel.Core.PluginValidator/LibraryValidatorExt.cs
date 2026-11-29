@@ -111,22 +111,6 @@ public static class LibraryValidatorExt
         return info;
     }
 
-    public static IEnumerable<(string Name, Version Version)> ReadReferences(string path)
-    {
-        using var stream = File.OpenRead(path);
-        using var pe = new PEReader(stream);
-        var reader = pe.GetMetadataReader();
-
-        foreach (var handle in reader.AssemblyReferences)
-        {
-            var reference = reader.GetAssemblyReference(handle);
-            var name = reader.GetString(reference.Name);
-            var version = reference.Version;
-
-            yield return (name, version);
-        }
-    }
-
     public static bool ContainsIPlugin(string dll)
      => CountIPluginImplementations(dll) > 0;
     public static int CountIPluginImplementations(string dll)

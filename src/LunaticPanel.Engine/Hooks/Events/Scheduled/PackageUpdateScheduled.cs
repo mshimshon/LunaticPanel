@@ -18,6 +18,7 @@ internal class PackageUpdateScheduled : IEventScheduledBusHandler
     private readonly IPanelUpdateService _panelUpdateService;
     private readonly IEventBus _eventBus;
     private static bool _isExecuting = false;
+    private static bool _isDisabled = false;
     private static readonly Lock _lock = new();
     internal TimeSpan _configuredTiming = new(1, 0, 0, 0);
     internal readonly NuGetVersion _panelVersion = default!;
@@ -29,6 +30,9 @@ internal class PackageUpdateScheduled : IEventScheduledBusHandler
         _eventBus = eventBus;
         _crazyReport.SetModule("Scheduler");
         _panelVersion = NuGetVersion.Parse(typeof(IPlugin).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion);
+        if (bool.TryParse(Environment.GetEnvironmentVariable("LP_UPGRADE_INSTALL_DISABLED"), out var disabled))
+            _isDisabled = disabled;
+
         string? hoursCheck = Environment.GetEnvironmentVariable("LP_UPDATE_HOURS");
         string? minutesCheck = Environment.GetEnvironmentVariable("LP_UPDATE_MINUTES");
         if (int.TryParse(hoursCheck, out var hours))
@@ -39,8 +43,8 @@ internal class PackageUpdateScheduled : IEventScheduledBusHandler
 
     public EventScheduledBusMessageData DueToExecute(IEventScheduledBusMessage msg, CancellationToken ct = default)
     {
-        var result = msg.ReplyWithAction(Exec);
 
+        var result = msg.ReplyWithAction(Exec);
 
         if (_isExecuting)
             result.SkipExecution().NextTiming(0, 0, 30);
@@ -67,11 +71,17 @@ internal class PackageUpdateScheduled : IEventScheduledBusHandler
 
             // Get the Latest Update
             await _panelUpdateService.DownloadUpdateAsync(ct);
+
             // Check if upgrade folder contains same plugins versions as installed/applied compatible with the upcoming upgrade.
             await _panelUpdateService.CheckPluginsAsync(ct);
             // if still missing plugins, skip do not install upgrade.
             if (_panelUpdateService.AwaitingForPluginCompatibilityUpdate)
                 return;
+            if (_isDisabled)
+            {
+                _crazyReport.ReportWarning("Install are explicitly disabled, skipping the panel upgrade staging for install.");
+                return;
+            }
             // All plugins are compatible with the next major panel upgrade, auto upgrade is ready to deploy.
             if (_panelUpdateService.Downloaded != default)
                 await _panelUpdateService.StageUpdateAsync(ct);
