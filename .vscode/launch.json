@@ -122,7 +122,21 @@
                 ],
                 "quoteArgs": false,
                 "debuggerPath": "/opt/vsdbg/vsdbg"
-            }
+            },
+        },
+        {
+            "name": "Debug Console App",
+            "type": "coreclr",
+            "request": "launch",
+            "program": "${workspaceFolder}/.bin/publish/packing_tool/LunaticPanel.Package.Tool.dll",
+            "args": [
+                "pack",
+                "--input",
+                "${workspaceFolder}/.bin/publish/LunaticPanel.PackageManager",
+                "--output",
+                "${workspaceFolder}/.bin/lpkg"
+            ],
+            "preLaunchTask": "Publish Package Manager"
         },
     ]
 }

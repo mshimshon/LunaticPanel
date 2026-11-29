@@ -141,11 +141,12 @@ internal static class PackingCommandExt
         {
             var name = Path.GetFileNameWithoutExtension(file);
             // SKIP Excluded DLL those are host supplied.
-            //if (PackSettings.ExcludedDlls.Contains(name))
-            //{
-            //    Console.Out.WriteLine($"Removed {file}.".Yellow());
-            //    continue;
-            //}
+            var sharedDependencyDll = DependencySettings.SharedAssembliesToLoad.Select(a => a.Name);
+            if (sharedDependencyDll.Contains(name, StringComparer.OrdinalIgnoreCase))
+            {
+                Console.Out.WriteLine($"Removed {file}.".Yellow());
+                continue;
+            }
             outputFiles.Add(file);
             Console.Out.WriteLine($"Allowed {file}.".Cyan());
         }
