@@ -1,5 +1,6 @@
 ﻿using LunaticPanel.Package.Server.Application.Payloads;
 using LunaticPanel.Package.Server.Application.Payloads.Mapping;
+using LunaticPanel.Package.Server.Domain.Entites;
 using LunaticPanel.Package.Server.Domain.Entites.ValueObjects;
 using LunaticPanel.Package.Server.Domain.Repositories;
 using MaksimShimshon.Mediator;
@@ -17,7 +18,11 @@ internal sealed class GetLatestPackageHandler : IRequestHandler<GetLatestPackage
     public async Task<ManifestPayload> HandleAsync(GetLatestPackageQuery data, CancellationToken ct = default)
     {
         PackageId id = new(data.Id);
-        var result = await _readRepository.GetMostRecentAsync(id, ct);
+        ManifestEntity result;
+        if (data.PanelCompatibility != default)
+            result = await _readRepository.GetMostRecentAsync(id, new PackagePanelVersion(data.PanelCompatibility), ct);
+        else
+            result = await _readRepository.GetMostRecentAsync(id, ct);
         return result.ToApplication();
     }
 }

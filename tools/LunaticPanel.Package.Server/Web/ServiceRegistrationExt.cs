@@ -15,6 +15,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
+using NuGet.Versioning;
 using System.Net;
 
 namespace LunaticPanel.Package.Server.Web;
@@ -58,6 +59,8 @@ public static class ServiceRegistrationExt
             => mediator.ExecuteAsync(new GetSpecificPackageVersionQuery(id, version)));
         v1Group.MapGet("/package/latest/{id}", ([FromRoute] string id, [FromServices] IMediator mediator)
             => mediator.ExecuteAsync(new GetLatestPackageQuery(id)));
+        v1Group.MapGet("/package/panel/{panelVersion}/latest/{id}", ([FromRoute] string panelVersion, [FromRoute] string id, [FromServices] IMediator mediator)
+            => mediator.ExecuteAsync(new GetLatestPackageQuery(id, panelVersion)));
         v1Group.MapGet("/package/download/{id}/{version}", ([FromRoute] string id, [FromRoute] string version, [FromServices] IMediator mediator)
             => mediator.ExecuteAsync(new GetPackageDownloadTargetQuery(id, version)));
     }
