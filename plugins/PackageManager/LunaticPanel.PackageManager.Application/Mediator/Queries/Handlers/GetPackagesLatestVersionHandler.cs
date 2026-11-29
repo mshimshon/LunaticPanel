@@ -17,7 +17,11 @@ internal class GetPackagesLatestVersionHandler : IRequestHandler<GetPackagesLate
     {
         try
         {
-            var result = await _repositorySourceService.GetLatestVersionAsync(request.Packages, ct);
+            IEnumerable<PackageManifestPayload> result = Array.Empty<PackageManifestPayload>();
+            if (request.PanelCompatibility != default)
+                result = await _repositorySourceService.GetLatestVersionAsync(request.Packages, request.PanelCompatibility, ct);
+            else
+                result = await _repositorySourceService.GetLatestVersionAsync(request.Packages, ct);
             return result.ToList();
             //TODO: HANDLE DOMAIN EXCEPTIONS
         }

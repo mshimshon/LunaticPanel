@@ -48,7 +48,7 @@ for KEY in "${KEY_PROJECTS[@]}"; do
     /p:InformationalVersion=$VERSION /p:Version=$VERSION /p:FileVersion=$VERSION_NS /p:AssemblyVersion=$MAJOR_ZERO_ZERO
 done
 
-dotnet publish "./tools/LunaticPanel.Package.Tool/LunaticPanel.Package.Tool.csproj" -r linux-x64 -c Release -o "$BUILD_TOOL" /p:InformationalVersion=$VERSION /p:Version=$VERSION /p:FileVersion=$VERSION_NS /p:AssemblyVersion=$MAJOR_ZERO_ZERO
+dotnet publish "./tools/LunaticPanel.Package.Tool/LunaticPanel.Package.Tool.csproj" -r linux-x64 -c Release --self-contained true -o "$BUILD_TOOL" /p:InformationalVersion=$VERSION /p:Version=$VERSION /p:FileVersion=$VERSION_NS /p:AssemblyVersion=$MAJOR_ZERO_ZERO
 
 dotnet publish ./src/LunaticPanel.Hybrid/LunaticPanel.Hybrid.Web/LunaticPanel.Hybrid.Web.csproj -c Release -r linux-x64 --self-contained false -o $BUILD_WEB \
   /p:InformationalVersion=$VERSION /p:Version=$VERSION /p:FileVersion=$VERSION_NS /p:AssemblyVersion=$MAJOR_ZERO_ZERO

@@ -13,6 +13,7 @@ using LunaticPanel.PackageManager.Domain.Respositories;
 
 using LunaticPanel.PackageManager.Tests.Application.Mediator.Extensions;
 using NSubstitute;
+using LunaticPanel.Core.Abstraction.Tools;
 
 namespace LunaticPanel.PackageManager.Tests.Application.Mediator;
 
@@ -20,6 +21,7 @@ public class GetPackagesLatestVersionHandlerTests
 {
     private readonly ICrazyReport<GetPackagesLatestVersionHandler> _crazyReport;
     private readonly IPackageDownloader _packageDownloader;
+    private readonly IPanelControl _panelControl;
     private readonly GetPackagesLatestVersionHandler _handler;
     private readonly ICollection<PackageManifestPayload> _packageResult =
     [
@@ -32,6 +34,7 @@ public class GetPackagesLatestVersionHandlerTests
     {
         _crazyReport = Substitute.For<ICrazyReport<GetPackagesLatestVersionHandler>>();
         _packageDownloader = Substitute.For<IPackageDownloader>();
+        _panelControl = Substitute.For<IPanelControl>();
         _handler = new GetPackagesLatestVersionHandler(_packageDownloader);
     }
 
