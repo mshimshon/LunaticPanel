@@ -29,7 +29,7 @@ services:
         - "DOTNET_ReadyToRun=0" # Bypass cached ahead-of-time optimized binary layers
         - "DOTNET_TieredCompilation=0" # Stop background runtime code re-optimization sweeps
         - "DOTNET_TieredPGO=0" # Turn off aggressive Profile-Guided dynamic optimizations
-        - "DOTNET_HotReload_Enabled=1" # Lock engine metadata tables into live-editable states
+        - "DOTNET_HotReload_Enabled=0" # Lock engine metadata tables into live-editable states
       show: true
       depends_on:
           - lpkg_localserver

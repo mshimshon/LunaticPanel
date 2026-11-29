@@ -1,6 +1,7 @@
 ﻿using LunaticPanel.DebugTool.Payloads;
 using LunaticPanel.DebugTool.Services;
 using Microsoft.Extensions.DependencyInjection;
+using System.Diagnostics.Eventing.Reader;
 
 namespace LunaticPanel.DebugTool.Engine;
 
@@ -35,7 +36,10 @@ internal class ConsoleApplication
         if (Configuration.PerformDeploy)
         {
             var deployment = new DeploymentService(Configuration);
-            await deployment.DeployAsync(ct);
+            if (!Configuration.HotReload)
+                await deployment.DeployAsync(ct);
+            else
+                await deployment.HotReloadAsync(ct);
         }
         else
             Console.WriteLine("Skip deployment no --deploy.");

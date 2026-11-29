@@ -1,3 +1,4 @@
+using LunaticPanel.Core.Utils.Abstraction.Logging;
 using LunaticPanel.DebugTool.Extensions;
 using LunaticPanel.DebugTool.Payloads;
 using NuGet.Versioning;
@@ -39,7 +40,7 @@ internal sealed class DeploymentService
         {
             var snapshotLocation = Path.Combine(snapLocation, $"{Configuration.Snap}.tar.gz");
             _skipStep = File.Exists(snapshotLocation);
-            Console.WriteLine($"Snapshot Mode ({_skipStep}): {Configuration.Snap} ({snapshotLocation})");
+            CrazyReportConsole.ReportInfo($"Snapshot Mode ({_skipStep}): {Configuration.Snap} ({snapshotLocation})");
         }
 
     }
@@ -47,7 +48,7 @@ internal sealed class DeploymentService
     public async Task CleanUp(bool soft, CancellationToken ct = default)
     {
         var tmp = Path.GetTempPath();
-        Console.WriteLine($"Temp: {_tempLocation}");
+        CrazyReportConsole.ReportInfo($"Temp: {_tempLocation}");
         if (!soft)
         {
             bool deployExist = await WslDistroExists(_deployEnvironmentName);
@@ -77,6 +78,31 @@ internal sealed class DeploymentService
 
 
     }
+
+    public async Task HotReloadAsync(CancellationToken ct = default)
+    {
+        bool lp_exist = await WslDistroExists(_deployEnvironmentName);
+        if (!lp_exist)
+        {
+            CrazyReportConsole.ReportInfo("No WSL Instance Exist, Creating...");
+            await DeployAsync(ct);
+            return;
+        }
+        await StartAsync(_deployEnvironmentName);
+        await StopServicesAsync(ct);
+        if (!Configuration.SkipServiceRebuild)
+            await BuildAndCopyServicesAsync(ct);
+
+
+        CrazyReportConsole.ReportInfo("Clearing PreInstalled Plugin Folder.");
+        await RunAsync(_deployEnvironmentName, "[ -d /var/lib/lunaticpanel/.plugins ] && rm -rf /var/lib/lunaticpanel/.plugins || true");
+        await RunAsync(_deployEnvironmentName, "[ -d /srv/lunaticpanel/plugins ] && rm -R /srv/lunaticpanel/plugins || true");
+        foreach (var plugin in Configuration.Compose.Plugins)
+            await InstallPlugin(plugin, ct);
+
+        await RestartServicesAsync(ct);
+    }
+
     public async Task DeployAsync(CancellationToken ct = default)
     {
         bool isFresh = false;
@@ -85,12 +111,12 @@ internal sealed class DeploymentService
 
         if (!_skipStep)
         {
-            bool distroInstallRequired = Configuration.SkipSubSystemRebuild || !File.Exists(_operatingSystemImgFile);
+            bool distroInstallRequired = !Configuration.SkipSubSystemRebuild || !File.Exists(_operatingSystemImgFile);
 
             if (Configuration.DebugMode)
             {
-                System.Console.WriteLine($"Should Rebuild SubSystem? {Configuration.SkipSubSystemRebuild}");
-                System.Console.WriteLine($"Is Distro Missing ? {!File.Exists(_operatingSystemImgFile)}");
+                CrazyReportConsole.Report($"Should Rebuild SubSystem? {Configuration.SkipSubSystemRebuild}");
+                CrazyReportConsole.Report($"Is Distro Missing ? {!File.Exists(_operatingSystemImgFile)}");
             }
             if (debianExist && distroInstallRequired)
             {
@@ -123,9 +149,9 @@ internal sealed class DeploymentService
 
             if (Configuration.DebugMode)
             {
-                System.Console.WriteLine($"Should Rebuild Services ? {Configuration.SkipServiceRebuild}");
-                System.Console.WriteLine($"Is Distro Missing ? {!File.Exists(_serviceInstalledFile)}");
-                System.Console.WriteLine($"Is Fresh Run ? {isFresh}");
+                CrazyReportConsole.Report($"Should Rebuild Services ? {Configuration.SkipServiceRebuild}");
+                CrazyReportConsole.Report($"Is Distro Missing ? {!File.Exists(_serviceInstalledFile)}");
+                CrazyReportConsole.Report($"Is Fresh Run ? {isFresh}");
             }
 
             bool serviceInstallRequired = !Configuration.SkipServiceRebuild || !File.Exists(_serviceInstalledFile) || isFresh;
@@ -296,6 +322,15 @@ internal sealed class DeploymentService
         }
 
     }
+    private async Task<PackToolPluginManifestExternalPayload> InstallPlugin(PluginComposePayload plugin, CancellationToken ct = default)
+    {
+        NuGetVersion? pluginVersion = plugin.Version != default ? NuGetVersion.Parse(plugin.Version) : default;
+        await PublishProjectAsync(plugin.DotnetProject!, false, pluginVersion);
+        var manifestTmp = await PackProjectAsync(plugin, ct);
+        await InstallPluginInSubSystem(plugin, manifestTmp, ct);
+        return manifestTmp;
+
+    }
     private async Task InstallPlugins(CancellationToken ct = default)
     {
         List<JsonObject> bootstrapDefinition = new List<JsonObject>();
@@ -321,6 +356,11 @@ internal sealed class DeploymentService
             }
             else if (!_skipStep && !string.IsNullOrWhiteSpace(plugin.Snap))
             {
+                if (Configuration.HotReload)
+                {
+                    CrazyReportConsole.ReportWarning("Snapshots feature disabled when using fast --hot-reload");
+                    continue;
+                }
                 Configuration.PrintDebug("[Plugin]::Snapshot Step Creating...");
                 var bootstrapProgressFile = Path.Combine(_tempLocation, "snapshots", $"{plugin.Snap}_bootstrap.json");
                 if (File.Exists(bootstrapProgressFile))
@@ -331,11 +371,7 @@ internal sealed class DeploymentService
             }
             else if (!string.IsNullOrWhiteSpace(plugin.DotnetProject))
             {
-                NuGetVersion? pluginVersion = plugin.Version != default ? NuGetVersion.Parse(plugin.Version) : default;
-                await PublishProjectAsync(plugin.DotnetProject, false, pluginVersion);
-                var manifestTmp = await PackProjectAsync(plugin, ct);
-                await InstallPluginInSubSystem(plugin, manifestTmp, ct);
-
+                var manifestTmp = await InstallPlugin(plugin, ct);
 
                 var def = BuildBootstrapManifestFrom(plugin, manifestTmp);
                 bootstrapDefinition.Add(def);
@@ -412,7 +448,7 @@ internal sealed class DeploymentService
         var cmd = string.Empty;
         if (!File.Exists(cliPackingTool))
         {
-            Console.WriteLine($"{cliPackingTool} not found falling back to dotnet LunaticPanel.Package.Tool.dll");
+            CrazyReportConsole.ReportWarning($"{cliPackingTool} not found falling back to dotnet LunaticPanel.Package.Tool.dll");
 
             cliPackingTool = Path.Combine(currentFolder, "LunaticPanel.Package.Tool.dll");
             cmd = $"{cliPackingTool} ";
@@ -420,7 +456,7 @@ internal sealed class DeploymentService
         }
         var runtime = useDotnetCli ? "dotnet" : cliPackingTool;
         cmd = cmd + $"pack --input \"{cliLpkgDir}\" --output \"{cliLpkgTmp}\"";
-        Console.WriteLine($"{runtime} {cmd}");
+        CrazyReportConsole.ReportInfo($"{runtime} {cmd}");
 
         var result = await ProcessExt.RunProcessAsync(runtime, cmd);
         Console.Out.WriteLine("Finished Packing");
@@ -447,39 +483,7 @@ internal sealed class DeploymentService
             throw new Exception($"Failed to get manifest for {dotnetProject}");
         return resultReponse.Data;
     }
-    private async Task UnpackPackageToLinuxLocation(PackToolPluginManifestExternalPayload item, CancellationToken ct = default)
-    {
-        try
-        {
-            var cliLpkgTmp = Path.Combine(_tempLocation, "lpkgs");
-            var cliLpkgUnpackTmp = Path.Combine(_tempLocation, "lpkgs_unpack");
-            string currentFolder = AppDomain.CurrentDomain.BaseDirectory;
-            var cliPackingTool = Path.Combine(currentFolder, "LunaticPanel.Package.Tool.exe");
-            bool useDotnetCli = false;
-            var cmdUnpack = string.Empty;
-            if (!File.Exists(cliPackingTool))
-            {
-                cliPackingTool = Path.Combine(currentFolder, "LunaticPanel.Package.Tool.dll");
-                cmdUnpack = $"{cliPackingTool} ";
-                useDotnetCli = true;
-            }
 
-            Console.Out.WriteLine($"Plugin {item.Id} is packed and ready to deploy.");
-            string linuxName = item.Id.ToLower().Replace('.', '_');
-            string unpackTo = Path.Combine(cliLpkgUnpackTmp, linuxName);
-            if (Directory.Exists(unpackTo))
-                Directory.Delete(unpackTo, true);
-
-            Directory.CreateDirectory(unpackTo);
-            cmdUnpack = cmdUnpack + $"unpack --root --input \"{Path.Combine(cliLpkgTmp, $"{item.Id}.{item.Version}.lpkg")}\" --output \"{unpackTo}\"";
-            await ProcessExt.RunProcessAsync(useDotnetCli ? "dotnet" : cliPackingTool, cmdUnpack);
-        }
-        catch
-        {
-            Console.Error.WriteLine(item);
-            throw;
-        }
-    }
     private async Task BuildAndPublishBootstrap(List<JsonObject> defs, CancellationToken ct = default)
     {
         var tmp = Path.GetTempPath();
@@ -574,7 +578,7 @@ internal sealed class DeploymentService
             tcs.TrySetResult();
         });
 
-        Console.WriteLine("Press CTRL+C or click the 'X' to cancel deployment and exit.");
+        CrazyReportConsole.Report("Press CTRL+C or click the 'X' to cancel deployment and exit.");
         return tcs.Task;
     }
     private async Task SubsystemConfigure(CancellationToken ct = default)
@@ -595,14 +599,36 @@ internal sealed class DeploymentService
         await RunAsync("Debian", "sysctl -w kernel.yama.ptrace_scope=0");
         Console.Out.WriteLine($"Debian WSL Configure.");
     }
+    private async Task StopServicesAsync(CancellationToken ct = default)
+    {
+        await RunAsync(_deployEnvironmentName, $"systemctl daemon-reload");
+        foreach (var item in Configuration.Compose.Services)
+        {
+            await RunAsync(_deployEnvironmentName, $"systemctl stop {item.ServiceName}");
+        }
+    }
+    private async Task RestartServicesAsync(CancellationToken ct = default)
+    {
+        await RunAsync(_deployEnvironmentName, $"systemctl daemon-reload");
+        foreach (var item in Configuration.Compose.Services)
+        {
+            await RunAsync(_deployEnvironmentName, $"systemctl restart {item.ServiceName}");
+        }
+    }
 
-    private async Task DeployServicesAsync(CancellationToken ct = default)
+    private async Task BuildAndCopyServicesAsync(CancellationToken ct = default)
     {
         foreach (var item in Configuration.Compose.Services.Where(p => File.Exists(p.DotnetProject)))
             await PublishDotnetService(item);
         foreach (var item in Configuration.Compose.Services.Where(p => File.Exists(p.DotnetProject)))
             await CopyDotnetServices(item);
 
+
+    }
+
+    private async Task DeployServicesAsync(CancellationToken ct = default)
+    {
+        await BuildAndCopyServicesAsync(ct);
         foreach (var item in Configuration.Compose.Services.Where(p => p.DebUrl != default))
             await DownloadInstallDep(item);
 
@@ -634,7 +660,7 @@ internal sealed class DeploymentService
         // 1. /etc/systemd/system/{serviceName}.service
         commandBuilder.AppendLine("[Unit]");
         commandBuilder.AppendLine($"Description={serviceComposePayload.Description}");
-        commandBuilder.AppendLine($"After=network.target {string.Join(' ', serviceComposePayload.DependsOn)}");
+        commandBuilder.AppendLine($"After=network.target {string.Join(' ', serviceComposePayload.DependsOn.Select(p => $"{p}.service"))}");
         if (serviceComposePayload.DependsOn.Count > 0)
             commandBuilder.AppendLine($"Requires={string.Join(' ', serviceComposePayload.DependsOn)}");
         commandBuilder.AppendLine(); // Empty line separator
@@ -678,9 +704,10 @@ internal sealed class DeploymentService
         var tmp = Path.GetTempPath();
         var cliPublishTmp = Path.Combine(_tempLocation, "publish");
         var cliProjectOutput = Path.Combine(cliPublishTmp, filename);
+        await RunAsync(_deployEnvironmentName, $"[ -d {serviceComposePayload.WorkingDir!} ] && rm -rf {serviceComposePayload.WorkingDir!} || true");
         await CopyDirAsync(_deployEnvironmentName, cliProjectOutput, serviceComposePayload.WorkingDir!);
         await RunAsync(_deployEnvironmentName, $"ls '{serviceComposePayload.WorkingDir}'");
-
+        //
         Console.Out.WriteLine($"Service Target -> '{serviceComposePayload.ExecStart}'");
         await RunAsync(_deployEnvironmentName, $"[ -f '{serviceComposePayload.ExecStart}' ] || exit 1");
         await RunAsync(_deployEnvironmentName, $"chmod +x '{serviceComposePayload.ExecStart}'");
