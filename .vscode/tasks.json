@@ -139,11 +139,50 @@
                 "--runtime",
                 "linux-x64",
                 "-o",
-                "${workspaceFolder}/.bin/publish",
+                "${workspaceFolder}/.bin/publish/panel",
                 "/p:DebugType=portable",
                 "/p:CopyOutputSymbolsToPublishDirectory=true"
             ],
             "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "Publish Packing Tool",
+            "command": "dotnet",
+            "type": "shell",
+            "args": [
+                "publish",
+                "${workspaceFolder}/tools/LunaticPanel.Package.Tool/LunaticPanel.Package.Tool.csproj",
+                "-c",
+                "Debug",
+                "--runtime",
+                "win-x64",
+                "-o",
+                "${workspaceFolder}/.bin/publish/packing_tool",
+                "/p:DebugType=portable",
+                "/p:CopyOutputSymbolsToPublishDirectory=true"
+            ],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "Publish Package Manager",
+            "command": "dotnet",
+            "type": "shell",
+            "args": [
+                "publish",
+                "${workspaceFolder}/plugins/PackageManager/LunaticPanel.PackageManager/LunaticPanel.PackageManager.csproj",
+                "-c",
+                "Debug",
+                "--runtime",
+                "linux-x64",
+                "-o",
+                "${workspaceFolder}/.bin/publish/LunaticPanel.PackageManager",
+                "/p:DebugType=portable",
+                "/p:CopyOutputSymbolsToPublishDirectory=true"
+            ],
+            "problemMatcher": "$msCompile",
+            "dependsOn": [
+                "Publish Packing Tool",
+            ]
         },
         {
             "label": "LPCLI with Plugins (Full Build)",

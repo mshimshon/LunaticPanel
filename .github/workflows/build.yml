@@ -84,12 +84,12 @@ jobs:
       - name: Generate Release Notes
         if: steps.target.outputs.channel == 'release'
         shell: bash
-        run: depitsmart GenerateChangeLogRunner --output "/tmp/artifacts/output"  --linkCommits
+        run: depitsmart GenerateChangeLogRunner --output "/tmp/artifacts/output"  --linkCommits --nonLinearMasterFix
 
       - name: Generate Preview Notes
         if: steps.target.outputs.channel == 'preview'
         shell: bash
-        run: depitsmart GenerateChangeLogRunner --output "/tmp/artifacts/output"  --linkCommits --previewMode
+        run: depitsmart GenerateChangeLogRunner --output "/tmp/artifacts/output"  --linkCommits --previewMode --nonLinearMasterFix
 
 
       - name: Save Variables for Deploy
