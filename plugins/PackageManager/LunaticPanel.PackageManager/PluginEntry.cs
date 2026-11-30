@@ -2,7 +2,6 @@
 using LunaticPanel.Core.Abstraction.Circuit;
 using LunaticPanel.Core.Abstraction.DependencyInjection;
 using LunaticPanel.Core.Abstraction.Plugin;
-using LunaticPanel.Core.Extensions;
 using LunaticPanel.PackageManager.Pulses;
 using LunaticPanel.PackageManager.Components.ViewModels;
 using LunaticPanel.PackageManager.Infrastructure;
@@ -14,6 +13,7 @@ using StatePulse.Net;
 using LunaticPanel.PackageManager.Pulses.Actions;
 using LunaticPanel.Core.Abstraction.Messaging.Common;
 using LunaticPanel.PackageManager.Components;
+using LunaticPanel.Core.Abstraction.Extensions;
 
 namespace LunaticPanel.PackageManager;
 /*

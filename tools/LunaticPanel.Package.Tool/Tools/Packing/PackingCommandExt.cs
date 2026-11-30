@@ -1,5 +1,5 @@
 ﻿using LunaticPanel.Core.Abstraction.Exceptions;
-using LunaticPanel.Core.Extensions;
+using LunaticPanel.Core.Abstraction.Extensions;
 using LunaticPanel.Engine.Plugin;
 using LunaticPanel.Package.Tool.Exceptions;
 using LunaticPanel.Package.Tool.Exceptions.PackExceptions;

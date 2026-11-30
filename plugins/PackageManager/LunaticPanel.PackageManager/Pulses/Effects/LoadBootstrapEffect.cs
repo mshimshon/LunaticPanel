@@ -1,5 +1,4 @@
 ﻿using LunaticPanel.Core.Abstraction.Messaging.QuerySystem;
-using LunaticPanel.Core.Extensions;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
 using LunaticPanel.PackageManager.Pulses.Actions;
 using LunaticPanel.PackageManager.Keys;
@@ -7,6 +6,7 @@ using StatePulse.Net;
 using System.Text.Json.Nodes;
 using static LunaticPanel.Engine.Keys.System.PluginKeys;
 using LunaticPanel.Core.Abstraction.Exceptions;
+using LunaticPanel.Core.Abstraction.Extensions;
 
 namespace LunaticPanel.PackageManager.Pulses.Effects;
 

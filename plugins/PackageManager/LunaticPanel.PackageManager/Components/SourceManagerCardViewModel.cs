@@ -89,9 +89,9 @@ internal class SourceManagerCardViewModel : WidgetViewModelBase, ISourceManagerC
     public async Task Test()
     {
         if (Item.SourceType == Application.Payloads.Enums.RepositorySourceTypePayload.Remote)
-            await TestRemote();
+            await FailSafeExecutionAsync(TestRemote);
         else
-            await TestLocal();
+            await FailSafeExecutionAsync(TestLocal);
     }
 
     private async Task TestRemote()

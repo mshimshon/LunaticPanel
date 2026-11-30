@@ -19,6 +19,8 @@ using LunaticPanel.Core.Messaging.QuerySystem;
 using LunaticPanel.Core.PluginValidator;
 using LunaticPanel.Core.Utils;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
+using LunaticPanel.Core.Utils.Logging;
+using LunaticPanel.Core.Utils.Plugin;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -325,11 +327,7 @@ public abstract class PluginBase : IPlugin
     private void RegisterCommonServices(PluginServiceCollection services, CircuitIdentity circuit)
     {
 
-        //services.AddPluginLocationUtilityService(PluginId);
-        services.Collection.AddLunaticPanelUtilityServices(PluginId);
-
-        //services.AddLinuxCommandUtilityService();
-        //services.AddSafeFileWriterUtilityService();
+        services.Collection.AddUtilityServices(PluginId);
 
         PluginContextIdentifier identity = new(circuit.CircuitId, PluginId);
         services.AddSingleton<IEngineBusRegistry>((sp) =>

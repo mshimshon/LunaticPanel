@@ -1,4 +1,4 @@
-﻿using LunaticPanel.Core.Extensions;
+﻿using LunaticPanel.Core.Abstraction.Extensions;
 using LunaticPanel.Core.PluginValidator;
 using LunaticPanel.Engine.Plugin;
 using LunaticPanel.Package.Tool.Exceptions;

@@ -1,5 +1,6 @@
-﻿using LunaticPanel.Core.Utils.Abstraction.IO;
-using LunaticPanel.Core.Utils.Abstraction.Plugin.Location;
+﻿using LunaticPanel.Core.Abstraction.Plugin;
+using LunaticPanel.Core.Utils.Abstraction.IO;
+
 using LunaticPanel.PackageManager.Application.Payloads.Enums;
 using LunaticPanel.PackageManager.Application.Payloads.Mapping;
 using LunaticPanel.PackageManager.Application.Services;

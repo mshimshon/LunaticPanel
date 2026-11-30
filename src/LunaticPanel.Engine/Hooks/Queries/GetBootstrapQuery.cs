@@ -1,5 +1,5 @@
-﻿using LunaticPanel.Core.Abstraction.Messaging.QuerySystem;
-using LunaticPanel.Core.Extensions;
+﻿using LunaticPanel.Core.Abstraction.Extensions;
+using LunaticPanel.Core.Abstraction.Messaging.QuerySystem;
 using LunaticPanel.Engine.Infrastructure.Interfaces;
 using LunaticPanel.Engine.Keys.System;
 

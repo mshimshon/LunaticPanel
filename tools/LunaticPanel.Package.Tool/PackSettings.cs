@@ -1,4 +1,4 @@
-﻿using LunaticPanel.Core.Extensions;
+﻿using LunaticPanel.Core.Abstraction.Extensions;
 using LunaticPanel.Package.Tool.Exceptions;
 
 namespace LunaticPanel.Package.Tool;

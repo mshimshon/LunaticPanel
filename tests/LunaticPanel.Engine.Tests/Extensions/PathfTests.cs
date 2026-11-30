@@ -1,4 +1,4 @@
-using LunaticPanel.Core.Extensions;
+using LunaticPanel.Core.Abstraction.Extensions;
 using System;
 
 namespace LunaticPanel.Engine.Tests.Extensions;

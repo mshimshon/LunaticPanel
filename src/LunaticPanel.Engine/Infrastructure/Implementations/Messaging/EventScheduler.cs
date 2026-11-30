@@ -1,6 +1,6 @@
-﻿using LunaticPanel.Core.Abstraction.Messaging.EventScheduledBus;
+﻿using LunaticPanel.Core.Abstraction.Extensions;
+using LunaticPanel.Core.Abstraction.Messaging.EventScheduledBus;
 using LunaticPanel.Core.Abstraction.Tools.EventScheduler;
-using LunaticPanel.Core.Extensions;
 
 namespace LunaticPanel.Engine.Infrastructure.Implementations.Messaging;
 

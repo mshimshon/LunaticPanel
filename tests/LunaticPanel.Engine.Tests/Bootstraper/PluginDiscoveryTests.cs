@@ -6,11 +6,11 @@ using NuGet.Versioning;
 using System;
 using System.Reflection;
 using LunaticPanel.Engine.Bootstraper;
-using LunaticPanel.Core.Extensions;
 using LunaticPanel.Engine.Bootstraper.Discovery.Services;
 using LunaticPanel.Engine.Bootstraper.Discovery;
 using Microsoft.Extensions.Configuration;
 using NSubstitute;
+using LunaticPanel.Core.Abstraction.Extensions;
 
 namespace LunaticPanel.Engine.Tests.Bootstraper;
 

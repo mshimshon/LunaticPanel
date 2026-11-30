@@ -1,17 +1,15 @@
 using LunaticPanel.Core.Abstraction.DependencyInjection;
+using LunaticPanel.Core.Abstraction.Extensions;
 using LunaticPanel.Core.Abstraction.Plugin;
-using LunaticPanel.Core.Extensions;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
-using LunaticPanel.Core.Utils.Logging;
-using LunaticPanel.Engine.Plugin;
-
+using LunaticPanel.Engine.Bootstraper;
 using LunaticPanel.Engine.Bootstraper.Discovery;
+using LunaticPanel.Engine.Plugin;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.FileProviders;
 using System;
-using LunaticPanel.Engine.Bootstraper;
 
 namespace LunaticPanel.Engine.Bootstraper.Engine;
 

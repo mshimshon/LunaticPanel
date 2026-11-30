@@ -1,6 +1,6 @@
-﻿using LunaticPanel.Core.Abstraction.Messaging.EventBus;
+﻿using LunaticPanel.Core.Abstraction.Extensions;
+using LunaticPanel.Core.Abstraction.Messaging.EventBus;
 using LunaticPanel.Core.Abstraction.Widgets;
-using LunaticPanel.Core.Extensions;
 using LunaticPanel.Engine.Infrastructure.Implementations;
 using LunaticPanel.Engine.Keys.UI;
 using Microsoft.AspNetCore.Components;

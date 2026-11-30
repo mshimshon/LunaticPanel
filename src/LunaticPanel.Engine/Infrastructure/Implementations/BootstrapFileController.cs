@@ -1,4 +1,4 @@
-﻿using LunaticPanel.Core.Extensions;
+﻿using LunaticPanel.Core.Abstraction.Extensions;
 using LunaticPanel.Core.Utils.Abstraction.IO;
 using LunaticPanel.Engine.Bootstraper;
 using LunaticPanel.Engine.Infrastructure.Interfaces;

@@ -1,4 +1,5 @@
-﻿using LunaticPanel.Core.Abstraction.Messaging.EventBus;
+﻿using LunaticPanel.Core.Abstraction.Extensions;
+using LunaticPanel.Core.Abstraction.Messaging.EventBus;
 using LunaticPanel.Core.Abstraction.Plugin;
 using LunaticPanel.Core.Extensions;
 using LunaticPanel.Engine.Keys.System;
