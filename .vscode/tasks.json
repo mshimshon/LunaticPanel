@@ -331,6 +331,42 @@
             "dependsOn": [
                 "Act Workflow Preview Build"
             ]
+        },
+        {
+            "label": "Edit Bootstrap",
+            "type": "shell",
+            "command": "wsl",
+            "args": [
+                "-d",
+                "lpcli_deploy",
+                "-u",
+                "root",
+                "--",
+                "nano",
+                "/var/lib/lunaticpanel/bootstrap.v1.json"
+            ],
+            "problemMatcher": {
+                "owner": "custom",
+                "pattern": {
+                    "regexp": "^__never_matches__$"
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "^__never_matches__$",
+                    "endsPattern": "."
+                }
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true,
+                "showReuseMessage": false,
+                "group": "Lunatic Panel Bootstrap"
+            },
+            "isBackground": true,
+            "runOptions": {
+                "instanceLimit": 1
+            }
         }
     ]
 }

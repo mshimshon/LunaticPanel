@@ -1,10 +1,11 @@
 ﻿using LunaticPanel.Core.Abstraction.Widgets;
 using LunaticPanel.PackageManager.Application.Payloads;
+using LunaticPanel.PackageManager.Components.ViewModels;
 using LunaticPanel.PackageManager.Pulses.Actions;
 using LunaticPanel.PackageManager.Pulses.States;
 using StatePulse.Net;
 
-namespace LunaticPanel.PackageManager.Components.ViewModels;
+namespace LunaticPanel.PackageManager.Components;
 
 internal class PackageSearchViewModel : WidgetViewModelBase, IPackageSearchViewModel
 {

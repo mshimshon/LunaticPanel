@@ -18,7 +18,7 @@ public partial class PackageInstalledCard
     private const string PANEL_RESTART = "Restart Panel"; // TODO: LOCALIZE
     private const string PACKAGE_SCHEDULE_DELETE = "Schedule Delete"; // TODO: LOCALIZE
     private const string PACKAGE_UPDATE_ROLLBACK_CONFLICT = "Cannot Update (Rollback Scheduled)"; // TODO: LOCALIZE
-    private const string PACKAGE_DELETE_CANCEL = "Cancel Delete"; // TODO: LOCALIZE
+    private const string PACKAGE_DELETE_CANCEL = "Deleted"; // TODO: LOCALIZE
     private const string PACKAGE_DELETE_FORBIDDEN = "Mandatory"; // TODO: LOCALIZE
     private const string PACKAGE_DELETE = "Schedule Delete for {0}"; // TODO: LOCALIZE
     private const string PACKAGE_ROLLBACK = "Schedule Rollback to {0}"; // TODO: LOCALIZE

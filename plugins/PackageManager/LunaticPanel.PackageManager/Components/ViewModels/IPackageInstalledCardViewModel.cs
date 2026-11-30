@@ -36,4 +36,6 @@ public interface IPackageInstalledCardViewModel : IWidgetViewModel
     Task Enable();
     Task Disable();
     Task UpdateAsync();
+    Task DeleteAsync();
+    // Task CancelDeleteAsync();
 }

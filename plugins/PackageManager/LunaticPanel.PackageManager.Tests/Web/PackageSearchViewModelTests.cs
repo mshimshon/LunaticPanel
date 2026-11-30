@@ -15,6 +15,7 @@ using NSubstitute;
 using NSubstitute.Extensions;
 using LunaticPanel.Core.Abstraction.Exceptions;
 using LunaticPanel.PackageManager.Components.ViewModels;
+using LunaticPanel.PackageManager.Components;
 namespace LunaticPanel.PackageManager.Tests.Web;
 
 public class PackageSearchViewModelTests
