@@ -6,6 +6,7 @@ using LunaticPanel.PackageManager.Keys;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using LunaticPanel.Core.Abstraction.Plugin;
+using LunaticPanel.Core.Abstraction.Extensions;
 
 namespace LunaticPanel.PackageManager.Infrastructure.Services;
 
@@ -14,11 +15,6 @@ internal class SourceOrderingService : ISourceOrderingService
     private readonly IAtomicFileSystem _atomicFileSystem;
     private readonly ISourceFileService _sourceFileProvider;
     private readonly string _sourceFile;
-    private JsonSerializerOptions _jsonSerializerOptions = new()
-    {
-        PropertyNameCaseInsensitive = true,
-        ReferenceHandler = ReferenceHandler.IgnoreCycles
-    };
 
     public SourceOrderingService(IAtomicFileSystem AtomicFileSystem, IPluginLocation pluginLocation, ISourceFileService sourceFileProvider)
     {
@@ -30,20 +26,19 @@ internal class SourceOrderingService : ISourceOrderingService
     }
     public async Task MoveDownAsync(RepositorySourcePayload sourcePayload, CancellationToken ct = default)
     {
-        await _atomicFileSystem.WriteAtomicAsync(_sourceFile, content =>
+        await _atomicFileSystem.WriteAtomicAsync(_sourceFile, async content =>
         {
-
-
-            var registryTask = _sourceFileProvider.GetSourcesAsync(ct);
-            var registry = registryTask.Result.ToList();
-            int index = registry.IndexOf(sourcePayload);
-            if (index <= -1) throw new IndexOutOfRangeException("Source no longer available.");
-            int swapIndex = index + 1;
-            var swap = registry[swapIndex];
-            registry[swapIndex] = sourcePayload;
-            registry[index] = swap;
-            return JsonSerializer.Serialize(registry, _jsonSerializerOptions);
-
+            List<RepositorySourcePayload>? sources = JsonSerializer.Deserialize<List<RepositorySourcePayload>>(content, JsonCommonExt.Options);
+            if (sources != default)
+            {
+                int index = sources.IndexOf(sourcePayload);
+                if (index <= -1) throw new IndexOutOfRangeException("Source no longer available.");
+                int swapIndex = index + 1;
+                var swap = sources[swapIndex];
+                sources[swapIndex] = sourcePayload;
+                sources[index] = swap;
+            }
+            return JsonSerializer.Serialize(sources, JsonCommonExt.Options);
         }, ct);
 
     }
@@ -51,19 +46,19 @@ internal class SourceOrderingService : ISourceOrderingService
     public Task MoveLastAsync(RepositorySourcePayload sourcePayload, CancellationToken ct = default) => throw new NotImplementedException();
     public async Task MoveUpAsync(RepositorySourcePayload sourcePayload, CancellationToken ct = default)
     {
-        await _atomicFileSystem.WriteAtomicAsync(_sourceFile, content =>
+        await _atomicFileSystem.WriteAtomicAsync(_sourceFile, async content =>
         {
-
-
-            var registryTask = _sourceFileProvider.GetSourcesAsync(ct);
-            var registry = registryTask.Result.ToList();
-            int index = registry.IndexOf(sourcePayload);
-            if (index <= -1) throw new IndexOutOfRangeException("Source no longer available.");
-            int swapIndex = index - 1;
-            var swap = registry[swapIndex];
-            registry[swapIndex] = sourcePayload;
-            registry[index] = swap;
-            return JsonSerializer.Serialize(registry, _jsonSerializerOptions);
+            List<RepositorySourcePayload>? sources = JsonSerializer.Deserialize<List<RepositorySourcePayload>>(content, JsonCommonExt.Options);
+            if (sources != default)
+            {
+                int index = sources.IndexOf(sourcePayload);
+                if (index <= -1) throw new IndexOutOfRangeException("Source no longer available.");
+                int swapIndex = index - 1;
+                var swap = sources[swapIndex];
+                sources[swapIndex] = sourcePayload;
+                sources[index] = swap;
+            }
+            return JsonSerializer.Serialize(sources, JsonCommonExt.Options);
 
         }, ct);
 

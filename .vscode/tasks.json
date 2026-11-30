@@ -2,6 +2,26 @@
     "version": "2.0.0",
     "tasks": [
         {
+            "label": "Clean Solution",
+            "type": "shell",
+            "command": "dotnet",
+            "args": [
+                "clean",
+                "${workspaceFolder}/LunaticPanel.slnx",
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Build Solution",
+            "type": "shell",
+            "command": "dotnet",
+            "args": [
+                "build",
+                "${workspaceFolder}/LunaticPanel.slnx",
+            ],
+            "problemMatcher": []
+        },
+        {
             "label": "Open Panel Logging",
             "type": "shell",
             "command": "wsl",
@@ -367,6 +387,23 @@
             "runOptions": {
                 "instanceLimit": 1
             }
+        },
+        {
+            "label": "Clean Debug Temp",
+            "type": "shell",
+            "command": "Get-ChildItem -Path '${workspaceFolder}' -Directory -Recurse | Where-Object { $_.Name -in @('bin','obj') } | Remove-Item -Recurse -Force",
+            "options": {
+                "shell": {
+                    "executable": "powershell.exe",
+                    "args": [
+                        "-NoProfile",
+                        "-ExecutionPolicy",
+                        "Bypass",
+                        "-Command"
+                    ]
+                }
+            },
+            "problemMatcher": []
         }
     ]
 }

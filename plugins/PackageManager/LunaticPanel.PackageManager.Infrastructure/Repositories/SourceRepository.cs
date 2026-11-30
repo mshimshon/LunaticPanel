@@ -1,5 +1,7 @@
-﻿using LunaticPanel.Core.Abstraction.Plugin;
+﻿using LunaticPanel.Core.Abstraction.Extensions;
+using LunaticPanel.Core.Abstraction.Plugin;
 using LunaticPanel.Core.Utils.Abstraction.IO;
+using LunaticPanel.PackageManager.Application.Payloads;
 
 using LunaticPanel.PackageManager.Application.Payloads.Enums;
 using LunaticPanel.PackageManager.Application.Payloads.Mapping;
@@ -9,6 +11,7 @@ using LunaticPanel.PackageManager.Domain.Respositories;
 using LunaticPanel.PackageManager.Infrastructure.Exceptions;
 using LunaticPanel.PackageManager.Infrastructure.Repositories.Payloads.Mapping;
 using LunaticPanel.PackageManager.Keys;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -19,11 +22,6 @@ internal class SourceRepository : ISourceRepository
     private readonly IAtomicFileSystem _atomicFileSystem;
     private readonly ISourceFileService _sourceFileProvider;
     private readonly string _sourceFile;
-    private JsonSerializerOptions _jsonSerializerOptions = new()
-    {
-        PropertyNameCaseInsensitive = true,
-        ReferenceHandler = ReferenceHandler.IgnoreCycles
-    };
 
     public SourceRepository(IAtomicFileSystem AtomicFileSystem, IPluginLocation pluginLocation, ISourceFileService sourceFileProvider)
     {
@@ -34,56 +32,50 @@ internal class SourceRepository : ISourceRepository
 
     public async Task AddAsync(RepositorySourceEntity repositorySource, CancellationToken ct = default)
     {
-        await _atomicFileSystem.WriteAtomicAsync(_sourceFile, content =>
+        await _atomicFileSystem.WriteAtomicAsync(_sourceFile, async content =>
         {
-            var registryTask = _sourceFileProvider.GetSourcesAsync(ct);
-            var registry = registryTask.Result.ToList();
-            var entry = registry.SingleOrDefault(p => p.Source == repositorySource.Info.Source.Value);
+            List<RepositorySourcePayload> sources = JsonSerializer.Deserialize<List<RepositorySourcePayload>>(content, JsonCommonExt.Options) ?? new List<RepositorySourcePayload>();
+            var entry = sources.SingleOrDefault(p => p.Source == repositorySource.Info.Source.Value);
             if (entry == default)
-                registry.Add(repositorySource.ToApplicationPayload());
-            return JsonSerializer.Serialize(registry, _jsonSerializerOptions);
-
+                sources.Add(repositorySource.ToApplicationPayload());
+            return JsonSerializer.Serialize(sources, JsonCommonExt.Options);
         }, ct);
     }
 
     public async Task DisableAsync(RepositorySourceEntity repositorySource, CancellationToken ct = default)
     {
-        await _atomicFileSystem.WriteAtomicAsync(_sourceFile, content =>
+        await _atomicFileSystem.WriteAtomicAsync(_sourceFile, async content =>
         {
-            var registryTask = _sourceFileProvider.GetSourcesAsync(ct);
-            List<Application.Payloads.RepositorySourcePayload>? registry = registryTask.Result.ToList();
-            var entry = registry.SingleOrDefault(p => p.Source == repositorySource.Info.Source.Value);
+
+            List<RepositorySourcePayload> sources = JsonSerializer.Deserialize<List<RepositorySourcePayload>>(content, JsonCommonExt.Options) ?? new List<RepositorySourcePayload>();
+            var entry = sources.SingleOrDefault(p => p.Source == repositorySource.Info.Source.Value);
             if (entry == default)
                 throw new SourceNotFoundException(repositorySource.Info.Source.Value);
             if (entry.State != RepositorySourceStatePayload.Disabled)
             {
-                var i = registry.IndexOf(entry);
-
-                registry[i] = entry with { State = RepositorySourceStatePayload.Disabled };
+                var i = sources.IndexOf(entry);
+                sources[i] = entry with { State = RepositorySourceStatePayload.Disabled };
             }
-
-            return JsonSerializer.Serialize(registry, _jsonSerializerOptions);
+            return JsonSerializer.Serialize(sources, JsonCommonExt.Options);
 
         }, ct);
     }
 
     public async Task EnableAsync(RepositorySourceEntity repositorySource, CancellationToken ct = default)
     {
-        await _atomicFileSystem.WriteAtomicAsync(_sourceFile, content =>
+        await _atomicFileSystem.WriteAtomicAsync(_sourceFile, async content =>
         {
-            var registryTask = _sourceFileProvider.GetSourcesAsync(ct);
-            List<Application.Payloads.RepositorySourcePayload>? registry = registryTask.Result.ToList();
-            var entry = registry.SingleOrDefault(p => p.Source == repositorySource.Info.Source.Value);
+
+            List<RepositorySourcePayload> sources = JsonSerializer.Deserialize<List<RepositorySourcePayload>>(content, JsonCommonExt.Options) ?? new List<RepositorySourcePayload>();
+            var entry = sources.SingleOrDefault(p => p.Source == repositorySource.Info.Source.Value);
             if (entry == default)
                 throw new SourceNotFoundException(repositorySource.Info.Source.Value);
             if (entry.State != RepositorySourceStatePayload.Enabled)
             {
-                var i = registry.IndexOf(entry);
-                registry[i] = entry with { State = RepositorySourceStatePayload.Enabled };
+                var i = sources.IndexOf(entry);
+                sources[i] = entry with { State = RepositorySourceStatePayload.Enabled };
             }
-
-            return JsonSerializer.Serialize(registry, _jsonSerializerOptions);
-
+            return JsonSerializer.Serialize(sources, JsonCommonExt.Options);
         }, ct);
     }
 
@@ -95,16 +87,14 @@ internal class SourceRepository : ISourceRepository
     }
     public async Task RemoveAsync(RepositorySourceEntity repositorySource, CancellationToken ct = default)
     {
-        await _atomicFileSystem.WriteAtomicAsync(_sourceFile, content =>
+        await _atomicFileSystem.WriteAtomicAsync(_sourceFile, async content =>
         {
-            var registryTask = _sourceFileProvider.GetSourcesAsync(ct);
-            List<Application.Payloads.RepositorySourcePayload>? registry = registryTask.Result.ToList();
-            var entry = registry.SingleOrDefault(p => p.Source == repositorySource.Info.Source.Value);
+            List<RepositorySourcePayload> sources = JsonSerializer.Deserialize<List<RepositorySourcePayload>>(content, JsonCommonExt.Options) ?? new List<RepositorySourcePayload>();
+            var entry = sources.SingleOrDefault(p => p.Source == repositorySource.Info.Source.Value);
             if (entry == default)
                 throw new SourceNotFoundException(repositorySource.Info.Source.Value);
-            registry.Remove(entry);
-
-            return JsonSerializer.Serialize(registry, _jsonSerializerOptions);
+            sources.Remove(entry);
+            return JsonSerializer.Serialize(sources, JsonCommonExt.Options);
 
         }, ct);
     }

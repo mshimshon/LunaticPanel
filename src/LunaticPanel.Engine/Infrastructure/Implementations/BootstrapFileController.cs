@@ -34,7 +34,7 @@ internal class BootstrapFileController : IBootstrapFileController
         var json = await _atomicFileSystem.ReadAllTextAsync(_bootstrapLocation, ct);
         reader.Close();
         fs.Close();
-        return JsonSerializer.Deserialize<List<BootstrapStatusEntity>>(json, _jsonSerializerOptions)!;
+        return JsonSerializer.Deserialize<List<BootstrapStatusEntity>>(json, JsonCommonExt.Options)!;
     }
 
     private async Task<FileStream> WaitForLockAsync(string file, CancellationToken ct = default)
@@ -71,7 +71,7 @@ internal class BootstrapFileController : IBootstrapFileController
             {
                 StartupState = startupState
             });
-            return JsonSerializer.Serialize(knownPlugins, _jsonSerializerOptions)!;
+            return JsonSerializer.Serialize(knownPlugins, JsonCommonExt.Options)!;
         });
     }
 }

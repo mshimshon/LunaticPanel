@@ -1,4 +1,5 @@
-﻿using LunaticPanel.Engine.Plugin;
+﻿using LunaticPanel.Core.Abstraction.Extensions;
+using LunaticPanel.Engine.Plugin;
 using LunaticPanel.Package.Tool.Exceptions;
 using LunaticPanel.Package.Tool.Extensions;
 using LunaticPanel.Package.Tool.Payloads;
@@ -12,14 +13,6 @@ namespace LunaticPanel.Package.Tool.Tools.Push;
 
 public static class PushCommandExt
 {
-    private static JsonSerializerOptions _jsonSerializerOptions = new()
-    {
-#if DEBUG
-        WriteIndented = true,
-#endif
-        ReferenceHandler = ReferenceHandler.IgnoreCycles,
-        PropertyNameCaseInsensitive = true,
-    };
     public static RootCommand WithPushCommands(this RootCommand root)
     {
         var command = new Command("push", "pack plugin folder to .lpkg")
@@ -64,7 +57,7 @@ public static class PushCommandExt
         using HttpClient? client = new HttpClient();
         Console.WriteLine($"Requesting Access '{source}'");
         client.BaseAddress = source;
-        var json = JsonSerializer.Serialize(manifest, _jsonSerializerOptions);
+        var json = JsonSerializer.Serialize(manifest, JsonCommonExt.Options);
         var body = new StringContent(json, Encoding.UTF8, "application/json");
         var request = new HttpRequestMessage(HttpMethod.Get, "/lpkg/v1/package/push")
         {
@@ -88,7 +81,7 @@ public static class PushCommandExt
 
 
 
-        var returnValue = JsonSerializer.Deserialize<PackagePushAccessPayload>(result, _jsonSerializerOptions);
+        var returnValue = JsonSerializer.Deserialize<PackagePushAccessPayload>(result, JsonCommonExt.Options);
         if (returnValue == default!)
             throw new PushAccessResponseInvalidException(result);
         Console.WriteLine($"Upload must be done at '{returnValue.Provider}'");

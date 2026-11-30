@@ -158,7 +158,7 @@ internal static class PackingCommandExt
     public static string CreateManifestInformationFile(PluginManifestEntity manifest)
     {
         var tmp = Path.GetTempFileName();
-        string json = JsonSerializer.Serialize(manifest, _jsonSerializerOptions);
+        string json = JsonSerializer.Serialize(manifest, JsonCommonExt.Options);
         File.WriteAllText(tmp, json);
         return tmp;
     }
@@ -196,7 +196,7 @@ internal static class PackingCommandExt
         if (!File.Exists(outputPackage))
             throw new HostUnkownException();
         Console.Out.WriteLine($"Package Created at {outputPackage}".Green());
-        return JsonSerializer.Deserialize<PluginManifestEntity>(File.ReadAllText(manifestFileTmp), _jsonSerializerOptions)!;
+        return JsonSerializer.Deserialize<PluginManifestEntity>(File.ReadAllText(manifestFileTmp), JsonCommonExt.Options)!;
     }
     private static bool IsDirectoryPath(string path)
     {

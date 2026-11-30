@@ -27,7 +27,25 @@ internal sealed class AtomicFileSystem : IAtomicFileSystem
         => WriteAtomicAsync(file, (tmpFile) => File.WriteAllLinesAsync(tmpFile, updateContent(File.ReadAllText(file)), ct), ct, chown, chmod);
     public Task WriteAtomicAsync(string file, Func<string, byte[]> updateContent, CancellationToken ct = default, string? chown = default, string? chmod = default)
         => WriteAtomicAsync(file, (tmpFile) => File.WriteAllBytesAsync(tmpFile, updateContent(File.ReadAllText(file)), ct), ct, chown, chmod);
+    public Task WriteAtomicAsync(string file, Func<string, Task<string>> updateContent, CancellationToken ct = default, string? chown = null, string? chmod = null)
+    => WriteAtomicAsync(file, async (tmpFile) =>
+    {
+        var content = await updateContent(File.ReadAllText(file));
+        await File.WriteAllTextAsync(tmpFile, content, ct);
+    }, ct, chown, chmod);
 
+    public Task WriteAtomicAsync(string file, Func<string, Task<IEnumerable<string>>> updateContent, CancellationToken ct = default, string? chown = null, string? chmod = null)
+        => WriteAtomicAsync(file, async (tmpFile) =>
+    {
+        var content = await updateContent(File.ReadAllText(file));
+        await File.WriteAllLinesAsync(tmpFile, content, ct);
+    }, ct, chown, chmod);
+    public Task WriteAtomicAsync(string file, Func<string, Task<byte[]>> updateContent, CancellationToken ct = default, string? chown = null, string? chmod = null)
+        => WriteAtomicAsync(file, async (tmpFile) =>
+    {
+        var content = await updateContent(File.ReadAllText(file));
+        await File.WriteAllBytesAsync(tmpFile, content, ct);
+    }, ct, chown, chmod);
     private async Task<string?> GetPermissionForFileAsync(string file, CancellationToken ct = default)
     {
         var currentPermission = await _linuxCommand.BuildCommand($"stat -c \"%a\" \"{file}\"")
@@ -98,7 +116,7 @@ internal sealed class AtomicFileSystem : IAtomicFileSystem
             File.Copy(tmpFile, file, true);
             await FixFilePermissionsAsync(file, chown, chmod, ct);
         }
-        catch
+        catch (Exception ex)
         {
             throw;
         }
@@ -135,5 +153,6 @@ internal sealed class AtomicFileSystem : IAtomicFileSystem
         File.Copy(source, destination);
         return Task.CompletedTask;
     }
+
 
 }

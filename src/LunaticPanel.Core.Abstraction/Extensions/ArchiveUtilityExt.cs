@@ -103,7 +103,7 @@ public static class ArchiveUtilityExt
             using (var sr = new StreamReader(stream))
             {
                 var text = await sr.ReadToEndAsync();
-                return JsonSerializer.Deserialize<T>(text, _jsonSerializerOptions);
+                return JsonSerializer.Deserialize<T>(text, JsonCommonExt.Options);
             }
 
         }

@@ -1,6 +1,7 @@
 ﻿using LunaticPanel.Core.Abstraction.Widgets;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
 using LunaticPanel.PackageManager.Application.Payloads;
+using LunaticPanel.PackageManager.Application.Payloads.Enums;
 using LunaticPanel.PackageManager.Components.ViewModels;
 using LunaticPanel.PackageManager.Infrastructure.Services;
 using LunaticPanel.PackageManager.Pulses.Actions;
@@ -12,13 +13,11 @@ namespace LunaticPanel.PackageManager.Components;
 internal class SourceManagerCardViewModel : WidgetViewModelBase, ISourceManagerCardViewModel
 {
     public RepositorySourcePayload Item { get; set; } = default!;
-    private readonly IStateAccessor<RepositorySourceState> _sourceStateAccess;
     private readonly IDispatcher _dispatcher;
     private readonly IExternalSourceService _externalSourceService;
     private readonly ICrazyReport<SourceManagerCardViewModel> _crazyReport;
-
     public string[] AvailableApiVersion { get; set; } = default!;
-    public RepositorySourceState SourceState => _sourceStateAccess.State;
+    public RepositorySourceState SourceState => _dispatcher.GetState<RepositorySourceState>();
     public bool IsFirst()
     {
         var first = SourceState.Sources?.FirstOrDefault();
@@ -33,11 +32,11 @@ internal class SourceManagerCardViewModel : WidgetViewModelBase, ISourceManagerC
         return last == Item;
     }
 
-    public SourceManagerCardViewModel(IStateAccessor<RepositorySourceState> sourceStateAccess,
+    public SourceManagerCardViewModel(
         IDispatcher dispatcher,
-        IExternalSourceService externalSourceService, ICrazyReport<SourceManagerCardViewModel> crazyReport)
+        IExternalSourceService externalSourceService,
+        ICrazyReport<SourceManagerCardViewModel> crazyReport)
     {
-        _sourceStateAccess = sourceStateAccess;
         _dispatcher = dispatcher;
         _externalSourceService = externalSourceService;
         _crazyReport = crazyReport;
@@ -82,16 +81,16 @@ internal class SourceManagerCardViewModel : WidgetViewModelBase, ISourceManagerC
     {
         if (firstRender)
         {
-            if (Item.SourceType == Application.Payloads.Enums.RepositorySourceTypePayload.Remote)
+            if (Item.SourceType == RepositorySourceTypePayload.Remote && Item.State == RepositorySourceStatePayload.Enabled)
                 AvailableApiVersion = await _externalSourceService.GetAPIVersionsAsync(Item);
         }
     }
     public async Task Test()
     {
-        if (Item.SourceType == Application.Payloads.Enums.RepositorySourceTypePayload.Remote)
-            await FailSafeExecutionAsync(TestRemote);
+        if (Item.SourceType == RepositorySourceTypePayload.Remote)
+            await FailSafeExecutionAsync(TestRemote, () => IsLoading = false);
         else
-            await FailSafeExecutionAsync(TestLocal);
+            await FailSafeExecutionAsync(TestLocal, () => IsLoading = false);
     }
 
     private async Task TestRemote()
@@ -100,7 +99,6 @@ internal class SourceManagerCardViewModel : WidgetViewModelBase, ISourceManagerC
         var source = SourceState.Sources.ToList();
         int index = source.IndexOf(Item);
         AvailableApiVersion = await _externalSourceService.GetAPIVersionsAsync(Item);
-        IsLoading = false;
     }
     private async Task TestLocal()
     {
@@ -117,7 +115,7 @@ internal class SourceManagerCardViewModel : WidgetViewModelBase, ISourceManagerC
 
     public async Task Enable()
     {
-        if (Item.State == Application.Payloads.Enums.RepositorySourceStatePayload.Enabled) return;
+        if (Item.State == RepositorySourceStatePayload.Enabled) return;
         IsLoading = true;
         await _dispatcher.Prepare<EnableSourceAction>()
             .With(p => p.Source, Item)
@@ -126,7 +124,7 @@ internal class SourceManagerCardViewModel : WidgetViewModelBase, ISourceManagerC
     }
     public async Task Disable()
     {
-        if (Item.State == Application.Payloads.Enums.RepositorySourceStatePayload.Disabled) return;
+        if (Item.State == RepositorySourceStatePayload.Disabled) return;
         IsLoading = true;
         await _dispatcher.Prepare<DisableSourceAction>()
             .With(p => p.Source, Item)

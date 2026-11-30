@@ -1,4 +1,5 @@
-﻿using LunaticPanel.Core.PluginValidator;
+﻿using LunaticPanel.Core.Abstraction.Extensions;
+using LunaticPanel.Core.PluginValidator;
 
 using McMaster.NETCore.Plugins;
 using NuGet.Versioning;
@@ -197,7 +198,7 @@ public static class PluginScannerExt
 
     public static PluginManifestEntity ParseManifest(string json)
     {
-        var result = JsonSerializer.Deserialize<PluginManifestEntity>(json, _jsonSerializerOptions);
+        var result = JsonSerializer.Deserialize<PluginManifestEntity>(json, JsonCommonExt.Options);
         if (result == null)
             throw new FileNotFoundException($"manifest.json corrupted in '{json}'");
         return result;

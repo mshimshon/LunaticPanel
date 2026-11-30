@@ -31,7 +31,7 @@ internal static class PluginUtilitiesExt
         if (entry == null)
             throw new FileNotFoundException("manifest.json not found in package");
         using var stream = entry.Open();
-        return JsonSerializer.Deserialize<PluginManifestEntity>(stream, _jsonSerializerOptions)!;
+        return JsonSerializer.Deserialize<PluginManifestEntity>(stream, JsonCommonExt.Options)!;
     }
 
     public static PluginManifestEntity GetManifestInformation(string inputFolder)
