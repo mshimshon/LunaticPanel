@@ -7,6 +7,9 @@ namespace LunaticPanel.PackageManager.Infrastructure.Services;
 
 public interface IExternalSourceService
 {
+    Task FindAndDownloadTo(string id, string version, string location, CancellationToken ct = default);
+    Task DownloadTo(string id, string version, RepositorySourcePayload source, string location, CancellationToken ct = default);
+
     Task FindAndDownloadToCache(string id, string version, CancellationToken ct = default);
     Task DownloadToCache(string id, string version, RepositorySourcePayload source, CancellationToken ct = default);
     Task ClearSourceCacheForAsync(string id, string packageVersion, CancellationToken ct = default);

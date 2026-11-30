@@ -25,18 +25,36 @@
         }
     else
         {
-            <PanelUpdateInformation OnParentStateHasChanged=@OnParentStateHasChanged />
             <MudItem xs=12 md=6>
-                @if (ViewModel.InstallState.RestartRequired)
+                @if (ViewModel.InstallState.RestartRequired || ViewModel.PanelUpdateState.StagedVersion != default)
                 {
                     <MudAlert Severity="Severity.Warning">
                         Restart of the panel is required.
                     </MudAlert>
                 }
-                <PackageInstalled OnParentStateHasChanged=OnParentStateHasChanged />
+                <PanelUpdateInformation OnParentStateHasChanged=@OnParentStateHasChanged />
+                @if (ViewModel.PanelUpdateState.DownloadedVersion == default)
+                {
+                    <PackageInstalled OnParentStateHasChanged=OnParentStateHasChanged />
+                }
+                else
+                {
+                    <MudAlert Severity="Severity.Normal">
+                        Disabled while a new panel version has been downloaded.
+                    </MudAlert>
+                }
             </MudItem>
             <MudItem xs=12 md=6>
-                <PackageSearch OnParentStateHasChanged=OnParentStateHasChanged />
+                @if (ViewModel.PanelUpdateState.DownloadedVersion == default)
+                {
+                    <PackageSearch OnParentStateHasChanged=OnParentStateHasChanged />
+                }
+                else
+                {
+                    <MudAlert Severity="Severity.Normal">
+                        Disabled while a new panel version has been downloaded.
+                    </MudAlert>
+                }
             </MudItem>
         }
 

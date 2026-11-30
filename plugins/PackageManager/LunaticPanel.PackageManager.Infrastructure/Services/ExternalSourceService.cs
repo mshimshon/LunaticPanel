@@ -1,4 +1,5 @@
-﻿using LunaticPanel.Core.Utils.Abstraction.IO;
+﻿using LunaticPanel.Core.Extensions;
+using LunaticPanel.Core.Utils.Abstraction.IO;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
 using LunaticPanel.Core.Utils.Abstraction.Plugin.Location;
 using LunaticPanel.PackageManager.Application.Payloads;
@@ -57,12 +58,15 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
         _pluginSystemLocation = pluginLocation;
     }
 
-    public async Task FindAndDownloadToCache(string id, string version, CancellationToken ct = default)
+    public Task FindAndDownloadToCache(string id, string version, CancellationToken ct = default)
+        => FindAndDownloadTo(id, version, _sourceCached, ct);
+
+    public async Task FindAndDownloadTo(string id, string version, string location, CancellationToken ct = default)
     {
         var source = await GetPackageSourceForAsync(id, version, ct);
         if (source == default)
             throw new PackageNotFoundException(id, version);
-        await DownloadToCache(id, version, source, ct);
+        await DownloadTo(id, version, source, location, ct);
     }
     private async Task DownloadFromRemoteAsync(string id, string version, ExternalSourceRepositoryPayload source, CancellationToken ct = default)
     {
@@ -91,17 +95,20 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
         }
 
     }
-    public async Task DownloadToCache(string id, string version, RepositorySourcePayload source, CancellationToken ct = default)
+    public Task DownloadToCache(string id, string version, RepositorySourcePayload source, CancellationToken ct = default)
+        => DownloadTo(id, version, source, _sourceCached, ct);
+
+    public async Task DownloadTo(string id, string version, RepositorySourcePayload source, string location, CancellationToken ct = default)
     {
         if (source.SourceType == RepositorySourceTypePayload.Remote)
             await DownloadFromRemoteAsync(id, version, source.ToInfrastructurePayload(), ct);
         else
             await CopyFromLocalAsync(id, version, source.ToInfrastructurePayload(), ct);
-
-        string file = Path.Combine(_sourceCached, $"{id}.{version}.json");
+        // _sourceCached
+        string file = Pathf.CombineReadyFile(location, $"{id}.{version}.json");
         await _atomicFileSystem.WriteAtomicAsync(file, JsonSerializer.Serialize(source, _jsonSerializerOptions), ct);
-
     }
+
     public async Task<PluginManifestExtPayload?> GetPackageInfoForAsync(string id, string version, RepositorySourcePayload source, CancellationToken ct = default)
     {
         if (source.SourceType == RepositorySourceTypePayload.Remote)
@@ -467,7 +474,6 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
 
         return versions;
     }
-
 
 
 }

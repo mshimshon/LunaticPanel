@@ -2,9 +2,12 @@
 using LunaticPanel.Core.Abstraction.Tools;
 using LunaticPanel.Core.Extensions;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
+using LunaticPanel.PackageManager.Application.Mediator.Commands;
+using LunaticPanel.PackageManager.Application.Mediator.Queries;
 using LunaticPanel.PackageManager.Keys;
 using LunaticPanel.PackageManager.Pulses.Actions;
 using LunaticPanel.PackageManager.Pulses.States;
+using MaksimShimshon.Mediator;
 using StatePulse.Net;
 
 namespace LunaticPanel.PackageManager.Hooks.Events.Scheduled;
@@ -17,11 +20,13 @@ internal class PackageUpdateScheduled : IEventScheduledBusHandler
     private readonly ICrazyReport<PackageUpdateScheduled> _crazyReport;
     private readonly IStateAccessor<PackageUpdateState> _packageUpdateState;
     private readonly IHostControl _hostControl;
+    private readonly IMediator _mediator;
+
     private static bool _isExecuting = false;
     private static readonly Lock _lock = new Lock();
     public PackageUpdateScheduled(IStateAccessor<PackageUpdateScheduleState> packageUpdateScheduleStateAccess,
         IDispatcher dispatcher, ICrazyReport<PackageUpdateScheduled> crazyReport,
-        IStateAccessor<PackageUpdateState> packageUpdateState, IHostControl hostControl)
+        IStateAccessor<PackageUpdateState> packageUpdateState, IHostControl hostControl, IMediator mediator)
     {
         // PackageUpdateState
         _packageUpdateScheduleStateAccess = packageUpdateScheduleStateAccess;
@@ -29,6 +34,8 @@ internal class PackageUpdateScheduled : IEventScheduledBusHandler
         _crazyReport = crazyReport;
         _packageUpdateState = packageUpdateState;
         _hostControl = hostControl;
+        _mediator = mediator;
+
         _crazyReport.SetModule("Scheduler");
     }
     public EventScheduledBusMessageData DueToExecute(IEventScheduledBusMessage msg, CancellationToken ct = default)
@@ -53,6 +60,7 @@ internal class PackageUpdateScheduled : IEventScheduledBusHandler
         {
             var panelPendingVersion = _dispatcher.GetState<PanelUpdateState>().DownloadedVersion;
             var panelPluginBlockingUpgrade = _dispatcher.GetState<PanelUpdateState>().MissingPlugins.ToList();
+            var hasPendingPluginUpdate = _dispatcher.GetState<PackageManagerDiskState>().PendingUpdates.Count() > 0 || _dispatcher.GetState<PackageManagerDiskState>().PendingDelete.Count() > 0;
             if (panelPendingVersion == default)
             {
                 await _dispatcher.Prepare<PeriodicCheckPackageUpdatesAction>().Await().DispatchAsync();
@@ -64,9 +72,9 @@ internal class PackageUpdateScheduled : IEventScheduledBusHandler
                 if (_packageUpdateScheduleStateAccess.State.Configuration.AutoRestart)
                     await _hostControl.RestartAsync();
             }
-            else if (panelPluginBlockingUpgrade.Count > 0)
+            else if (!hasPendingPluginUpdate && panelPluginBlockingUpgrade.Count > 0)
             {
-
+                await _mediator.ExecuteAsync(new DownloadPanelUpdatePackagesCommand(panelPluginBlockingUpgrade, panelPendingVersion), ct);
             }
 
         }
