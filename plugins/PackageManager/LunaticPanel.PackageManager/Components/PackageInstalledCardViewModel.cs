@@ -75,6 +75,7 @@ internal class PackageInstalledCardViewModel : WidgetViewModelBase, IPackageInst
     protected override void OnViewModelBeforeRender()
     {
         ScheduledUpdate = ManagerState.PendingUpdates.FirstOrDefault(p => p.Info.PackageId == Data.Info.PackageId);
+        ScheduledDelete = ManagerState.PendingDelete.FirstOrDefault(p => p.Info.PackageId == Data.Info.PackageId);
         AvailableUpdate = PackageUpdate.FoundUpdates.FirstOrDefault(p => p.Id == Data.Info.PackageId);
         AvailableRollback = ManagerState.AvailableRollbacks.FirstOrDefault(p => p.Info.PackageId == Data.Info.PackageId);
         CanScheduleUpdate = !HasUpdateScheduled && HasUpdateAvailable;
@@ -111,17 +112,23 @@ internal class PackageInstalledCardViewModel : WidgetViewModelBase, IPackageInst
             .DispatchAsync();
         IsLoading = false;
     }
-    public async Task CancelUpdateAsync() => await FailSafeExecutionAsync(CancelInstallAsync);
-    public async Task CancelInstallAsync() => await FailSafeExecutionAsync(CancelUpdateAsync);
-    public async Task RollbackAsync()
+    // TODO: #48 Implement Cancel Plugin Update
+    // public async Task CancelUpdateAsync() => await FailSafeExecutionAsync(UpdateAsync);
+    // TODO: #49 Implement Cancel Plugin Install
+    // public async Task CancelInstallAsync() => await FailSafeExecutionAsync(CancelUpdateAsync);
+
+    public async Task DeleteAsync()
     {
         IsLoading = true;
-        await _statePulse.Dispatcher.Prepare<PackageRollbackAction>()
+        await _statePulse.Dispatcher.Prepare<PackageDeleteAction>()
             .With(p => p.Package, Data)
             .DispatchAsync();
         IsLoading = false;
     }
-    public Task CancelScheduledRollbackAsync() => throw new NotImplementedException();
+
+    // TODO: #50 Implement Cancel Plugin Delete
+    // public Task CancelDeleteAsync() => throw new NotImplementedException();
+
     public async Task Enable()
     {
 
@@ -140,4 +147,7 @@ internal class PackageInstalledCardViewModel : WidgetViewModelBase, IPackageInst
             .DispatchAsync();
         IsLoading = false;
     }
+
+
+
 }

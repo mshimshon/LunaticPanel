@@ -40,6 +40,7 @@ public class PanelUpdateInformationViewModel : WidgetViewModelBase, IPanelUpdate
     private void CalculateFendOff()
     {
         FendOffCountdown = default;
+        if (FendOffUntil == default) return;
         TimeSpan remaining = FendOffUntil!.Value - DateTime.UtcNow;
         if (remaining.TotalDays <= 1)
         {

@@ -11,7 +11,8 @@
         <MudDivider />
 
         <MudChip Size=Size.Small T="string" Color="Color.Info">@($"Version: {ViewModel.Data.Version}")</MudChip>
-        <MudChip Size=Size.Small T="string" Color="Color.Transparent">@($"Panel: {ViewModel.Data.PanelVersion}+")</MudChip>
+        <MudChip Size=Size.Small T="string" Color="Color.Transparent">@($"Panel: {ViewModel.Data.PanelVersion}+")
+        </MudChip>
         @if (!ViewModel.CanDelete)
         {
             <MudChip Size=Size.Small T="string" Color="Color.Warning">@PACKAGE_DELETE_FORBIDDEN</MudChip>
@@ -54,7 +55,7 @@
         }
 
 
-        
+
         @if (!ViewModel.HasUpdateScheduled && ViewModel.HasUpdateAvailable)
         {
             <MudButton OnClick=@ViewModel.UpdateAsync Variant="Variant.Text" Color="Color.Warning">
@@ -62,27 +63,20 @@
             </MudButton>
         }
 
-        @if (!ViewModel.HasUpdateScheduled && ViewModel.HasAvailableRollback)
-        {
-            <MudButton  Variant="Variant.Text" Color="Color.Warning">
-                @string.Format(PACKAGE_ROLLBACK, ViewModel.AvailableRollback!.Version)
-            </MudButton>
-        }
-
         @if (ViewModel.HasDeleteScheduled)
         {
-            <MudButton Variant="Variant.Text" Color="Color.Error">
+            <MudButton Variant="Variant.Text" Color="Color.Error" Disabled=true>
                 @PACKAGE_DELETE_CANCEL
             </MudButton>
         }
         else if (!ViewModel.HasDeleteScheduled && ViewModel.CanDelete && ViewModel.IsAlreadyInstalled)
         {
-            <MudButton Variant="Variant.Text" Color="Color.Error">
+            <MudButton Variant="Variant.Text" Color="Color.Error" OnClick=@ViewModel.DeleteAsync>
                 @string.Format(PACKAGE_SCHEDULE_DELETE)
             </MudButton>
         }
 
-        @if (!ViewModel.HasDeleteScheduled )
+        @if (!ViewModel.HasDeleteScheduled)
         {
             @if (ViewModel.CanEnable)
             {
@@ -92,7 +86,8 @@
             }
             else if (ViewModel.CanDisable)
             {
-                <MudButton   Variant="Variant.Text" OnClick=@ViewModel.Disable Color="Color.Warning" Disabled=@ViewModel.IsLoading>
+                <MudButton Variant="Variant.Text" OnClick=@ViewModel.Disable Color="Color.Warning"
+                           Disabled=@ViewModel.IsLoading>
                     @PACKAGE_SWITCH_DISABLE
                 </MudButton>
             }

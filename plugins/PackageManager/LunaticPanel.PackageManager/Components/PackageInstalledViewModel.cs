@@ -50,6 +50,14 @@ internal class PackageInstalledViewModel : WidgetViewModelBase, IPackageInstalle
                 RestartRequired = true;
                 _result.Add(item);
             }
+
+        foreach (var item in PackageManagerState.PendingDelete)
+            if (!_result.Any(p => p.Info.PackageId == item.Info.PackageId))
+            {
+                RestartRequired = true;
+                _result.Add(item);
+            }
+
         if (!RestartRequired)
             RestartRequired = BootstrapState.Disabled.Any(_enabledPlugins.Contains);
         if (!RestartRequired)

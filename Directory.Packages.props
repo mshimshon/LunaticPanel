@@ -1,10 +1,10 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <VersionRelease></VersionRelease>
+    <VersionRelease>-preview.3</VersionRelease>
     <VersionMajor>0</VersionMajor>
-    <VersionMinor>5</VersionMinor>
-    <VersionPatch>12</VersionPatch>
+    <VersionMinor>7</VersionMinor>
+    <VersionPatch>0</VersionPatch>
     <GlobalVersion>$(VersionMajor).$(VersionMinor).$(VersionPatch)$(VersionRelease)</GlobalVersion>
     <GlobalCompany>Maksim Shimshon</GlobalCompany>
     <GlobalAuthors>Maksim Shimshon</GlobalAuthors>
@@ -56,7 +56,6 @@
     <PackageVersion Include="Swashbuckle.AspNetCore.Swagger" Version="10.3.1" />
     <PackageVersion Include="System.CommandLine" Version="2.0.12" />
     <PackageVersion Include="WolverineFx" Version="6.6.0" />
-    <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.10.1" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />

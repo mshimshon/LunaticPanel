@@ -3,6 +3,7 @@ using LunaticPanel.Core.Utils.Abstraction.IO;
 using LunaticPanel.Engine.Bootstraper;
 using LunaticPanel.Engine.Infrastructure.Interfaces;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace LunaticPanel.Engine.Infrastructure.Implementations;
 
@@ -10,7 +11,12 @@ internal class BootstrapFileController : IBootstrapFileController
 {
     private readonly IAtomicFileSystem _atomicFileSystem;
     private readonly string _bootstrapLocation;
-
+    private readonly JsonSerializerOptions _jsonSerializerOptions = new()
+    {
+        ReferenceHandler = ReferenceHandler.IgnoreCycles,
+        NewLine = "\n",
+        WriteIndented = true
+    };
 
     public BootstrapFileController(IAtomicFileSystem AtomicFileSystem)
     {
@@ -28,7 +34,7 @@ internal class BootstrapFileController : IBootstrapFileController
         var json = await _atomicFileSystem.ReadAllTextAsync(_bootstrapLocation, ct);
         reader.Close();
         fs.Close();
-        return JsonSerializer.Deserialize<List<BootstrapStatusEntity>>(json)!;
+        return JsonSerializer.Deserialize<List<BootstrapStatusEntity>>(json, _jsonSerializerOptions)!;
     }
 
     private async Task<FileStream> WaitForLockAsync(string file, CancellationToken ct = default)
@@ -65,7 +71,7 @@ internal class BootstrapFileController : IBootstrapFileController
             {
                 StartupState = startupState
             });
-            return JsonSerializer.Serialize(knownPlugins)!;
+            return JsonSerializer.Serialize(knownPlugins, _jsonSerializerOptions)!;
         });
     }
 }

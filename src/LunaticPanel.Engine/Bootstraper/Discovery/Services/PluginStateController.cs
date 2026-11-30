@@ -2,6 +2,7 @@ using LunaticPanel.Core.Extensions;
 using LunaticPanel.Engine.Infrastructure.Interfaces;
 using System;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace LunaticPanel.Engine.Bootstraper.Discovery.Services;
 
@@ -19,7 +20,7 @@ public class PluginStateController : IPluginStateController
     internal void EnsureCreated()
     {
         if (!File.Exists(_fileLocation))
-            File.WriteAllText(_fileLocation, JsonSerializer.Serialize(new List<BootstrapStatusEntity>()));
+            File.WriteAllText(_fileLocation, JsonSerializer.Serialize(new List<BootstrapStatusEntity>(), JsonCommonExt.Options));
     }
     public async Task DisablePlugin(string id, CancellationToken ct = default)
     {
@@ -43,13 +44,13 @@ public class PluginStateController : IPluginStateController
     {
         EnsureCreated();
         var json = File.ReadAllText(_fileLocation);
-        var result = JsonSerializer.Deserialize<List<BootstrapStatusEntity>>(json)!;
+        var result = JsonSerializer.Deserialize<List<BootstrapStatusEntity>>(json, JsonCommonExt.Options)!;
         return Task.FromResult(result);
     }
 
     public Task SaveAsync(List<BootstrapStatusEntity> list, CancellationToken ct = default)
     {
-        File.WriteAllText(_fileLocation, JsonSerializer.Serialize(list));
+        File.WriteAllText(_fileLocation, JsonSerializer.Serialize(list, JsonCommonExt.Options));
         return Task.CompletedTask;
     }
 }
