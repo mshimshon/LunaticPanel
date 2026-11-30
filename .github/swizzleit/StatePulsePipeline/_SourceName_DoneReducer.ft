@@ -1,0 +1,12 @@
+using StatePulse.Net;
+using _NamespaceRoot_.Pulses.Actions;
+using _NamespaceRoot_.Pulses.States;
+namespace _NamespaceRoot_.Pulses.Actions;
+
+namespace _NamespaceRoot_.Pulses.Reducers;
+
+internal class _SourceName_DoneReducer : IReducer<_SourceState_, _SourceName_DoneAction>
+{
+    public _SourceState_ Reduce(_SourceState_ state, _SourceName_DoneAction action)
+        => state;
+}

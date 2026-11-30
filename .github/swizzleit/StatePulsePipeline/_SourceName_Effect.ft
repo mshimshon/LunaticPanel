@@ -1,0 +1,23 @@
+
+using StatePulse.Net;
+using _NamespaceRoot_.Pulses.Actions;
+
+namespace _NamespaceRoot_.Pulses.Effects;
+
+internal class _SourceName_Effect : IEffect<_SourceName_Action>
+{
+    public async Task EffectAsync(_SourceName_Action action, IDispatcher dispatcher)
+    {
+
+        try
+        {
+            // TODO: Implement Effect
+            await dispatcher.Prepare<_SourceName_DoneAction>().DispatchAsync();
+        }
+        catch (Exception ex)
+        {
+            await dispatcher.Prepare<_SourceName_DoneAction>().DispatchAsync();
+        }
+
+    }
+}

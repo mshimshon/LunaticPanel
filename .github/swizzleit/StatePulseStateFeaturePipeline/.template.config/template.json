@@ -1,0 +1,37 @@
+{
+    "$schema": "http://schemastore.org",
+    "author": "Internal",
+    "classifications": [
+        "C#",
+        "StatePulse"
+    ],
+    "identity": "Internal.StatePulseStateFeaturePipeline",
+    "name": "StatePulse State",
+    "shortName": "StatePulseStateFeaturePipeline",
+    "tags": {
+        "language": "C#",
+        "type": "item"
+    },
+    "sourceName": "_SourceName_",
+    "sources": [
+        {
+            "rename": {
+                "_SourceName_.ft": "Pulses/States/_SourceName_.cs"
+            }
+        }
+    ],
+    "symbols": {
+        "namespace": {
+            "type": "bind",
+            "binding": "msbuild:RootNamespace",
+            "replaces": "_NamespaceRoot_",
+            "defaultValue": "App"
+        }
+    },
+    "swizzleIt": {
+        "contextRule": {
+            "projectRequired": true,
+            "regexMatch": null
+        }
+    }
+}

@@ -1,0 +1,59 @@
+{
+    "$schema": "http://schemastore.org",
+    "author": "Internal",
+    "classifications": [
+        "C#",
+        "StatePulse"
+    ],
+    "identity": "Internal.StatePulsePipeline",
+    "name": "StatePulse Action",
+    "shortName": "StatePulsePipeline",
+    "tags": {
+        "language": "C#",
+        "type": "item"
+    },
+    "sourceName": "_SourceName_",
+    "sources": [
+        {
+            "rename": {
+                "_SourceName_Action.ft": "Pulses/Actions/_SourceName_Action.cs",
+                "_SourceName_DoneAction.ft": "Pulses/Actions/_SourceName_DoneAction.cs",
+                "_SourceName_Effect.ft": "Pulses/Effects/_SourceName_Effect.cs",
+                "_SourceName_Reducer.ft": "Pulses/Reducers/_SourceName_Reducer.cs",
+                "_SourceName_DoneReducer.ft": "Pulses/Reducers/_SourceName_DoneReducer.cs"
+            }
+        }
+    ],
+    "symbols": {
+        "namespace": {
+            "type": "bind",
+            "binding": "msbuild:RootNamespace",
+            "replaces": "_NamespaceRoot_",
+            "defaultValue": "App"
+        },
+        "sourceState": {
+            "type": "parameter",
+            "datatype": "string",
+            "defaultValue": "",
+            "replaces": "_SourceState_",
+            "description": "Name of the state"
+        }
+    },
+    "swizzleIt": {
+        "contextRule": {
+            "projectRequired": true,
+            "regexMatch": null
+        },
+        "postTemplate": {
+            "Also Create State": [
+                {
+                    "template": "StatePulseStateFeaturePipeline",
+                    "cli": [
+                        "--name=_SourceState_"
+                    ],
+                    "target": "."
+                }
+            ]
+        }
+    }
+}

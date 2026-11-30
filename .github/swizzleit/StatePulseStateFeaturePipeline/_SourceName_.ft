@@ -1,0 +1,7 @@
+using StatePulse.Net;
+
+namespace _NamespaceRoot_.Pulses.States;
+public sealed record _SourceName_ : IStateFeature
+{
+    public bool IsLoading {get; init;}
+}

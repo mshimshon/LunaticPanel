@@ -1,0 +1,7 @@
+using StatePulse.Net;
+
+namespace _NamespaceRoot_.Pulses.Actions;
+
+public sealed record _SourceName_Action : IAction
+{
+}
