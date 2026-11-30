@@ -3,6 +3,7 @@ using LunaticPanel.Core.Abstraction.Messaging.Common;
 using LunaticPanel.Core.Abstraction.Messaging.EventBus;
 using LunaticPanel.Core.Abstraction.Messaging.EventScheduledBus;
 using LunaticPanel.Core.Abstraction.Tools;
+using LunaticPanel.Core.Extensions;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
 using LunaticPanel.Engine.Keys.System;
 using LunaticPanel.PackageManager.Application.Mediator.Queries;
@@ -22,7 +23,7 @@ internal class DownloadPanelUpdatePackagesHandler : IRequestHandler<DownloadPane
     private readonly IEventScheduledBus _eventScheduledBus;
     private readonly IMediator _mediator;
     private readonly ICrazyReport<DownloadPanelUpdatePackagesHandler> _crazyReport;
-
+    private readonly string _upgradeStagedLocation;
     public DownloadPanelUpdatePackagesHandler(
         IPackageDownloader packageDownloader,
         IEventScheduledBus eventScheduledBus,
@@ -32,6 +33,7 @@ internal class DownloadPanelUpdatePackagesHandler : IRequestHandler<DownloadPane
         _packageDownloader = packageDownloader;
         _eventScheduledBus = eventScheduledBus;
         _mediator = mediator;
+        _upgradeStagedLocation = Pathf.CombineReady("var", "lib", "lunaticpanel", ".upgrade", "plugins");
         _crazyReport = crazyReport;
         _crazyReport.SetModule(LPPackageManagerKeys.MODULE_NAME);
         _crazyReport.Report("Initialized Class");
@@ -41,7 +43,7 @@ internal class DownloadPanelUpdatePackagesHandler : IRequestHandler<DownloadPane
     {
         try
         {
-            await _packageDownloader.DownloadAsync(data, ct);
+            await _packageDownloader.DownloadAsync(data, _upgradeStagedLocation, ct);
             return;
         }
         catch (System.Exception ex)
