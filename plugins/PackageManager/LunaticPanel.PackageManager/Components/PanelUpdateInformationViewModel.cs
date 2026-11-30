@@ -10,7 +10,7 @@ namespace LunaticPanel.PackageManager.Components;
 public class PanelUpdateInformationViewModel : WidgetViewModelBase, IPanelUpdateInformationViewModel
 {
     private readonly IStatePulse _statePulse;
-    public PanelUpdateState PanelUpdateState => _statePulse.StateOf<PanelUpdateState>(() => this, UpdateChanges);
+    public PanelUpdateState PanelUpdateState => _statePulse.Dispatcher.GetState<PanelUpdateState>();
     public IEnumerable<string>? MissingPlugins => PanelUpdateState.MissingPlugins;
     public bool HasPendingPlugins { get; set; }
     public NuGetVersion? UpdateFound => PanelUpdateState.AvailableVersion;

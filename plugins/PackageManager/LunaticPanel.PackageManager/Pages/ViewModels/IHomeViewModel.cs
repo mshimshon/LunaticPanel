@@ -6,4 +6,5 @@ namespace LunaticPanel.PackageManager.Pages.ViewModels;
 public interface IHomeViewModel : IWidgetViewModel
 {
     PackageInstallState InstallState { get; }
+    PanelUpdateState PanelUpdateState { get; }
 }
