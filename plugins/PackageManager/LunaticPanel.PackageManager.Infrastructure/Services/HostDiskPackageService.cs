@@ -1,5 +1,5 @@
 ﻿using LunaticPanel.Core.Utils.Abstraction.Logging;
-using LunaticPanel.Core.Utils.Abstraction.Plugin.Location;
+
 using LunaticPanel.Core.Utils.Abstraction.IO;
 using LunaticPanel.PackageManager.Application.Payloads;
 using LunaticPanel.PackageManager.Application.Services;
@@ -15,6 +15,8 @@ using LunaticPanel.PackageManager.Keys;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using static LunaticPanel.PackageManager.Infrastructure.Extensions.PackageFileExt;
+using LunaticPanel.Core.Abstraction.Plugin;
+using LunaticPanel.Core.Abstraction.Extensions;
 namespace LunaticPanel.PackageManager.Infrastructure.Services;
 // TODO: Fix Broken due to Rebuilt Bootstraper
 internal class HostDiskPackageService : IHostDiskPackageService
@@ -33,11 +35,7 @@ internal class HostDiskPackageService : IHostDiskPackageService
     private const string PLUGIN_LOCATION = "/srv/lunaticpanel/plugins/";
     private const string BOOTSTRAP_PLUGIN_LOCATION_FMT = PLUGIN_LOCATION + "{0}";
     private readonly IAtomicFileSystem _atomicFileSystem;
-    private JsonSerializerOptions _jsonSerializerOptions = new()
-    {
-        PropertyNameCaseInsensitive = true,
-        ReferenceHandler = ReferenceHandler.IgnoreCycles
-    };
+
     public HostDiskPackageService(IPluginLocation pluginLocation, IAtomicFileSystem AtomicFileSystem, ICrazyReport<HostDiskPackageService> crazyReport)
     {
         _atomicFileSystem = AtomicFileSystem;
@@ -109,7 +107,7 @@ internal class HostDiskPackageService : IHostDiskPackageService
 
         try
         {
-            var bootstrap = JsonSerializer.Deserialize<List<ExternalPluginPayload>>(content, _jsonSerializerOptions);
+            var bootstrap = JsonSerializer.Deserialize<List<ExternalPluginPayload>>(content, JsonCommonExt.Options);
             if (bootstrap == default) throw new BootstrapCorruptedException();
             return bootstrap;
         }
@@ -142,7 +140,7 @@ internal class HostDiskPackageService : IHostDiskPackageService
         //        throw new BootstrapPackageDeleteActiveException(id.Value);
         //    bootstrap.KnownPlugins.Remove(entry);
         //    Directory.Delete(pluginFolder);
-        //    return JsonSerializer.Serialize(bootstrap, _jsonSerializerOptions);
+        //    return JsonSerializer.Serialize(bootstrap, JsonCommonExt.Options);
         //}, ct);
     }
     public async Task DisableAsync(PackageId id, CancellationToken ct = default)
@@ -158,7 +156,7 @@ internal class HostDiskPackageService : IHostDiskPackageService
         bootstrap.Remove(entry);
         entry = entry with { StartupState = startupState };
         bootstrap.Add(entry);
-        return JsonSerializer.Serialize(bootstrap, _jsonSerializerOptions);
+        return JsonSerializer.Serialize(bootstrap, JsonCommonExt.Options);
     }
     public async Task EnableAsync(PackageId id, CancellationToken ct = default)
     {

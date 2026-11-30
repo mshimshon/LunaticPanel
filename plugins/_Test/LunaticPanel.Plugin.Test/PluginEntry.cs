@@ -1,9 +1,9 @@
 ﻿using LunaticPanel.Core;
 using LunaticPanel.Core.Abstraction.Circuit;
 using LunaticPanel.Core.Abstraction.DependencyInjection;
+using LunaticPanel.Core.Abstraction.Extensions;
 using LunaticPanel.Core.Abstraction.Messaging.Common;
 using LunaticPanel.Core.Abstraction.Plugin;
-using LunaticPanel.Core.Extensions;
 using LunaticPanel.Engine.Keys;
 using Newtonsoft.Json.Linq;
 

@@ -1,4 +1,4 @@
-﻿using LunaticPanel.Core.Utils.Abstraction.Plugin.Location.Exceptions;
+﻿using LunaticPanel.Core.Abstraction.Plugin.Exceptions;
 using LunaticPanel.Core.Utils.Plugin;
 
 namespace LunaticPanel.Core.Tests.PluginLocationTests;

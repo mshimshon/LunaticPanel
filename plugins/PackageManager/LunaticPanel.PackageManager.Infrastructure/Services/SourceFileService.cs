@@ -1,22 +1,20 @@
 ﻿using LunaticPanel.Core.Utils.Abstraction.Logging;
-using LunaticPanel.Core.Utils.Abstraction.Plugin.Location;
+
 using LunaticPanel.Core.Utils.Abstraction.IO;
 using LunaticPanel.PackageManager.Application.Payloads;
 using LunaticPanel.PackageManager.Application.Services;
 using LunaticPanel.PackageManager.Keys;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using LunaticPanel.Core.Abstraction.Plugin;
+using LunaticPanel.Core.Abstraction.Extensions;
 
 namespace LunaticPanel.PackageManager.Infrastructure.Services;
 
 internal class SourceFileService : ISourceFileService
 {
     private readonly string _sourceFile;
-    private readonly JsonSerializerOptions _serializerOptions = new()
-    {
-        PropertyNameCaseInsensitive = true,
-        ReferenceHandler = ReferenceHandler.IgnoreCycles
-    };
+
     private readonly IAtomicFileSystem _atomicFileSystem;
     private readonly ICrazyReport<SourceFileService> _crazyReport;
 
@@ -41,6 +39,7 @@ internal class SourceFileService : ISourceFileService
                 State = Application.Payloads.Enums.RepositorySourceStatePayload.Enabled
             },
         };
+
     public async Task<ICollection<RepositorySourcePayload>> GetSourcesAsync(CancellationToken ct = default)
     {
         if (File.Exists(_sourceFile))
@@ -49,7 +48,7 @@ internal class SourceFileService : ISourceFileService
             string jsonStr = await _atomicFileSystem.ReadAllTextAsync(_sourceFile);
             if (!string.IsNullOrWhiteSpace(jsonStr))
             {
-                List<RepositorySourcePayload>? sources = JsonSerializer.Deserialize<List<RepositorySourcePayload>>(jsonStr, _serializerOptions);
+                List<RepositorySourcePayload>? sources = JsonSerializer.Deserialize<List<RepositorySourcePayload>>(jsonStr, JsonCommonExt.Options);
                 if (sources != default && sources.Count >= 0)
                     return sources;
             }
@@ -59,7 +58,7 @@ internal class SourceFileService : ISourceFileService
         try
         {
 
-            await _atomicFileSystem.WriteAtomicAsync(_sourceFile, JsonSerializer.Serialize(_defaultSources, _serializerOptions), ct);
+            await _atomicFileSystem.WriteAtomicAsync(_sourceFile, JsonSerializer.Serialize(_defaultSources, JsonCommonExt.Options), ct);
             _crazyReport.ReportSuccess("'{0}' was created.", _sourceFile);
 
         }
@@ -72,7 +71,7 @@ internal class SourceFileService : ISourceFileService
 
     public async Task<ICollection<RepositorySourcePayload>> SaveSourcesAsync(List<RepositorySourcePayload> sourcePayloads, CancellationToken ct = default)
     {
-        string sources = JsonSerializer.Serialize(sourcePayloads, _serializerOptions);
+        string sources = JsonSerializer.Serialize(sourcePayloads, JsonCommonExt.Options);
         await _atomicFileSystem.WriteAtomicAsync(_sourceFile, sources);
         return await GetSourcesAsync(ct);
     }

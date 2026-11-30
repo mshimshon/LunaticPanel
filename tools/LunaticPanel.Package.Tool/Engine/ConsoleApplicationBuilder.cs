@@ -1,4 +1,4 @@
-﻿using LunaticPanel.Core.Extensions;
+﻿using LunaticPanel.Core.Abstraction.Extensions;
 using LunaticPanel.Engine.Plugin;
 using LunaticPanel.Package.Tool.Payloads;
 using Microsoft.Extensions.DependencyInjection;

@@ -108,7 +108,7 @@ public abstract class WidgetViewModelBase : IWidgetViewModel, IWidgetLifecycleVi
     protected virtual void OnViewModelAfterRender(bool firstRender) { }
     protected virtual void OnViewModelBeforeRender() { }
     protected virtual Task OnViewModelBeforeRenderAsync() => Task.CompletedTask;
-    protected void FailSafeExecution(Action action)
+    protected void FailSafeExecution(Action action, Action? finallyWhat = default)
     {
         try
         {
@@ -124,9 +124,13 @@ public abstract class WidgetViewModelBase : IWidgetViewModel, IWidgetLifecycleVi
             Console.Error.WriteLine($"Caught By {nameof(FailSafeExecution)} -> {ex.Message}");
             HostExceptionHandler.Throw(ex);
         }
+        finally
+        {
+            finallyWhat?.Invoke();
+        }
     }
 
-    protected async Task FailSafeExecutionAsync(Func<Task> action)
+    protected async Task FailSafeExecutionAsync(Func<Task> action, Action? finallyWhat = default)
     {
         try
         {
@@ -141,6 +145,10 @@ public abstract class WidgetViewModelBase : IWidgetViewModel, IWidgetLifecycleVi
         {
             Console.Error.WriteLine($"Caught By {nameof(FailSafeExecutionAsync)} -> {ex.Message}");
             await HostExceptionHandler.ThrowAsync(ex);
+        }
+        finally
+        {
+            finallyWhat?.Invoke();
         }
     }
 

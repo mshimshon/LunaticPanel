@@ -1,6 +1,6 @@
-﻿using LunaticPanel.Core.Abstraction.Messaging.Common;
+﻿using LunaticPanel.Core.Abstraction.Extensions;
+using LunaticPanel.Core.Abstraction.Messaging.Common;
 using LunaticPanel.Core.Abstraction.Plugin;
-using LunaticPanel.Core.Extensions;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
 using LunaticPanel.Engine.Keys;
 

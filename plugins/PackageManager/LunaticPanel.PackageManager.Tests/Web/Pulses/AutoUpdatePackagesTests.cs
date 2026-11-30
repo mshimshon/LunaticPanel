@@ -1,7 +1,7 @@
 using LunaticPanel.Core.Abstraction.Exceptions;
 using LunaticPanel.Core.Abstraction.Tools;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
-using LunaticPanel.Core.Utils.Logging;
+
 using LunaticPanel.PackageManager.Application.Mediator.Commands;
 using LunaticPanel.PackageManager.Application.Mediator.Commands.Handlers;
 using LunaticPanel.PackageManager.Application.Mediator.Queries;

@@ -1,5 +1,4 @@
 using LunaticPanel.Core.Abstraction.Plugin;
-using LunaticPanel.Core.Extensions;
 using LunaticPanel.Engine.Plugin;
 using LunaticPanel.Engine.Tests.Extensions;
 using LunaticPanel.Engine.Bootstraper.Engine;
@@ -7,6 +6,7 @@ using NuGet.Versioning;
 using System;
 using System.Reflection;
 using LunaticPanel.Engine.Bootstraper.Discovery;
+using LunaticPanel.Core.Abstraction.Extensions;
 
 namespace LunaticPanel.Engine.Tests.Bootstraper;
 

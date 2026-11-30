@@ -1,21 +1,20 @@
+using LunaticPanel.Core.Abstraction.Exceptions;
 using LunaticPanel.Core.Abstraction.Tools;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
 using LunaticPanel.PackageManager.Application.Mediator.Commands;
 using LunaticPanel.PackageManager.Application.Mediator.Commands.Handlers;
+using LunaticPanel.PackageManager.Application.Payloads;
 using LunaticPanel.PackageManager.Pulses.States;
+using LunaticPanel.PackageManager.Tests.Application.Mediator.Extensions;
 using LunaticPanel.PackageManager.Tests.Application.Mock;
+using MaksimShimshon.Mediator;
+using Microsoft.Extensions.DependencyInjection;
+using NSubstitute;
+using NSubstitute.ExceptionExtensions;
+using NSubstitute.Extensions;
+using NuGet.Versioning;
 using StatePulse.Net;
 using System;
-using LunaticPanel.Core.Utils.Logging;
-using Microsoft.Extensions.DependencyInjection;
-using MaksimShimshon.Mediator;
-using NuGet.Versioning;
-using LunaticPanel.PackageManager.Application.Payloads;
-using NSubstitute;
-using NSubstitute.Extensions;
-using LunaticPanel.Core.Abstraction.Exceptions;
-using LunaticPanel.PackageManager.Tests.Application.Mediator.Extensions;
-using NSubstitute.ExceptionExtensions;
 namespace LunaticPanel.PackageManager.Tests.Application.Mediator;
 
 public class AutoUpdatePackagesCommandTest

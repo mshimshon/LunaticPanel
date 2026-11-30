@@ -1,7 +1,8 @@
-﻿using LunaticPanel.Core.Extensions;
+﻿using LunaticPanel.Core.Abstraction.Extensions;
+using LunaticPanel.Core.Abstraction.Plugin;
 using LunaticPanel.Core.Utils.Abstraction.IO;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
-using LunaticPanel.Core.Utils.Abstraction.Plugin.Location;
+
 using LunaticPanel.PackageManager.Application.Payloads;
 using LunaticPanel.PackageManager.Application.Payloads.Enums;
 using LunaticPanel.PackageManager.Application.Payloads.Requests;
@@ -76,7 +77,7 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
         string content = await httpResponse.Content.ReadAsStringAsync(ct);
         if (!httpResponse.IsSuccessStatusCode)
             httpResponse.EnsureSuccessStatusCode(); // TODO: THROW Deserialize Error
-        var target = JsonSerializer.Deserialize<PluginDownloadExtTargetPayload>(content, _jsonSerializerOptions);
+        var target = JsonSerializer.Deserialize<PluginDownloadExtTargetPayload>(content, JsonCommonExt.Options);
         if (target == default)
             throw new Exception(""); // TODO: THROW Deserialize Error
 
@@ -106,7 +107,7 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
             await CopyFromLocalAsync(id, version, source.ToInfrastructurePayload(), ct);
         // _sourceCached
         string file = Pathf.CombineReadyFile(location, $"{id}.{version}.json");
-        await _atomicFileSystem.WriteAtomicAsync(file, JsonSerializer.Serialize(source, _jsonSerializerOptions), ct);
+        await _atomicFileSystem.WriteAtomicAsync(file, JsonSerializer.Serialize(source, JsonCommonExt.Options), ct);
     }
 
     public async Task<PluginManifestExtPayload?> GetPackageInfoForAsync(string id, string version, RepositorySourcePayload source, CancellationToken ct = default)
@@ -121,7 +122,7 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
         if (!File.Exists(_sourceFile))
             return Array.Empty<NuGetVersion>();
         string sourceJson = File.ReadAllText(_sourceFile);
-        List<ExternalSourceRepositoryPayload>? configSources = JsonSerializer.Deserialize<List<ExternalSourceRepositoryPayload>>(sourceJson, _jsonSerializerOptions);
+        List<ExternalSourceRepositoryPayload>? configSources = JsonSerializer.Deserialize<List<ExternalSourceRepositoryPayload>>(sourceJson, JsonCommonExt.Options);
         if (configSources == default)
             throw new SourceCorruptedException();
         if (configSources.Count <= 0)
@@ -168,7 +169,7 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
         if (File.Exists(file))
         {
             string json = File.ReadAllText(file);
-            ExternalSourceRepositoryPayload? result = JsonSerializer.Deserialize<ExternalSourceRepositoryPayload>(json, _jsonSerializerOptions);
+            ExternalSourceRepositoryPayload? result = JsonSerializer.Deserialize<ExternalSourceRepositoryPayload>(json, JsonCommonExt.Options);
             if (result != default)
                 return result.ToApplicationPayload();
         }
@@ -179,7 +180,7 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
     {
         string file = Path.Combine(_sourceCached, $"{id}.{version}.json");
         string sourceJson = File.ReadAllText(_sourceFile);
-        List<ExternalSourceRepositoryPayload>? configSources = JsonSerializer.Deserialize<List<ExternalSourceRepositoryPayload>>(sourceJson, _jsonSerializerOptions);
+        List<ExternalSourceRepositoryPayload>? configSources = JsonSerializer.Deserialize<List<ExternalSourceRepositoryPayload>>(sourceJson, JsonCommonExt.Options);
         if (configSources == default)
             throw new SourceCorruptedException();
         if (configSources.Count <= 0)
@@ -191,7 +192,7 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
                 continue;
             var package = await GetPackageInfoForAsync(id, version, item.ToApplicationPayload(), ct);
             if (package == default) continue;
-            await _atomicFileSystem.WriteAtomicAsync(file, JsonSerializer.Serialize(item, _jsonSerializerOptions), ct);
+            await _atomicFileSystem.WriteAtomicAsync(file, JsonSerializer.Serialize(item, JsonCommonExt.Options), ct);
             return item.ToApplicationPayload();
         }
         return default;
@@ -209,7 +210,7 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
     private List<ExternalSourceRepositoryPayload> LoadSources()
     {
         string sourceJson = File.ReadAllText(_sourceFile);
-        List<ExternalSourceRepositoryPayload>? configSources = JsonSerializer.Deserialize<List<ExternalSourceRepositoryPayload>>(sourceJson, _jsonSerializerOptions);
+        List<ExternalSourceRepositoryPayload>? configSources = JsonSerializer.Deserialize<List<ExternalSourceRepositoryPayload>>(sourceJson, JsonCommonExt.Options);
         if (configSources == default)
             throw new SourceCorruptedException();
         if (configSources.Count <= 0)
@@ -248,7 +249,7 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
     public async Task<PackageManifestPayload?> FindMostRecentPackage(string id, CancellationToken ct = default)
     {
         string sourceJson = File.ReadAllText(_sourceFile);
-        List<ExternalSourceRepositoryPayload>? configSources = JsonSerializer.Deserialize<List<ExternalSourceRepositoryPayload>>(sourceJson, _jsonSerializerOptions);
+        List<ExternalSourceRepositoryPayload>? configSources = JsonSerializer.Deserialize<List<ExternalSourceRepositoryPayload>>(sourceJson, JsonCommonExt.Options);
         if (configSources == default)
             throw new SourceCorruptedException();
         if (configSources.Count <= 0)
@@ -290,7 +291,7 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
             string content = await httpResponse.Content.ReadAsStringAsync(ct);
             if (!httpResponse.IsSuccessStatusCode)
                 httpResponse.EnsureSuccessStatusCode(); // TODO: THROW Deserialize Error
-            var manifest = JsonSerializer.Deserialize<PluginManifestExtPayload>(content, _jsonSerializerOptions);
+            var manifest = JsonSerializer.Deserialize<PluginManifestExtPayload>(content, JsonCommonExt.Options);
             if (manifest == default)
                 throw new Exception(""); // TODO: THROW Deserialize Error
             return manifest;
@@ -322,7 +323,7 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
         if (!httpResponse.IsSuccessStatusCode)
             httpResponse.EnsureSuccessStatusCode(); // TODO: THROW Deserialize Error
         string content = await httpResponse.Content.ReadAsStringAsync(ct);
-        var manifest = JsonSerializer.Deserialize<List<PluginManifestExtPayload>>(content, _jsonSerializerOptions);
+        var manifest = JsonSerializer.Deserialize<List<PluginManifestExtPayload>>(content, JsonCommonExt.Options);
         if (manifest == default)
             throw new Exception(""); // TODO: THROW Deserialize Error
         return manifest.Select(p => NuGetVersion.Parse(p.Version)).ToArray();
@@ -336,7 +337,7 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
         if (!httpResponse.IsSuccessStatusCode)
             httpResponse.EnsureSuccessStatusCode(); // TODO: THROW Deserialize Error
         string content = await httpResponse.Content.ReadAsStringAsync(ct);
-        var manifest = JsonSerializer.Deserialize<PluginManifestExtPayload>(content, _jsonSerializerOptions);
+        var manifest = JsonSerializer.Deserialize<PluginManifestExtPayload>(content, JsonCommonExt.Options);
         if (manifest == default)
             throw new Exception(""); // TODO: THROW Deserialize Error
         return manifest;
@@ -373,7 +374,7 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
         if (!httpResponse.IsSuccessStatusCode)
             httpResponse.EnsureSuccessStatusCode(); // TODO: THROW Deserialize Error
         string content = await httpResponse.Content.ReadAsStringAsync(ct);
-        var result = JsonSerializer.Deserialize<SearchResponse<PluginManifestExtPayload>>(content, _jsonSerializerOptions);
+        var result = JsonSerializer.Deserialize<SearchResponse<PluginManifestExtPayload>>(content, JsonCommonExt.Options);
         if (result == default)
             throw new Exception("NO RESULT DEFAULT"); // TODO: THROW Deserialize Error
         return new()
@@ -431,7 +432,7 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
     public async Task<Dictionary<RepositorySourcePayload, SearchResponse<PackageManifestPayload>>> SearchAllSourcesAsync(SearchRequest data, CancellationToken ct = default)
     {
         string sourceJson = File.ReadAllText(_sourceFile);
-        List<ExternalSourceRepositoryPayload>? configSources = JsonSerializer.Deserialize<List<ExternalSourceRepositoryPayload>>(sourceJson, _jsonSerializerOptions);
+        List<ExternalSourceRepositoryPayload>? configSources = JsonSerializer.Deserialize<List<ExternalSourceRepositoryPayload>>(sourceJson, JsonCommonExt.Options);
         if (configSources == default)
             throw new SourceCorruptedException();
         if (configSources.Count <= 0)
@@ -468,7 +469,7 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
         if (!httpResponse.IsSuccessStatusCode)
             httpResponse.EnsureSuccessStatusCode(); // TODO: THROW Deserialize Error
         string content = await httpResponse.Content.ReadAsStringAsync(ct);
-        var versions = JsonSerializer.Deserialize<string[]>(content, _jsonSerializerOptions);
+        var versions = JsonSerializer.Deserialize<string[]>(content, JsonCommonExt.Options);
         if (versions == default)
             throw new Exception(""); // TODO: THROW Deserialize Error
 

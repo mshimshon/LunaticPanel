@@ -6,7 +6,7 @@ using LunaticPanel.PackageManager.Pulses.States;
 using LunaticPanel.PackageManager.Tests.Application.Mock;
 using StatePulse.Net;
 using System;
-using LunaticPanel.Core.Utils.Logging;
+
 using Microsoft.Extensions.DependencyInjection;
 using MaksimShimshon.Mediator;
 using NuGet.Versioning;

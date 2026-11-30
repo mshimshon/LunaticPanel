@@ -1,4 +1,5 @@
-﻿using LunaticPanel.Core.Utils.Abstraction.LinuxCommand;
+﻿using LunaticPanel.Core.Abstraction.Extensions;
+using LunaticPanel.Core.Utils.Abstraction.LinuxCommand;
 using LunaticPanel.Package.Server.Application.Payloads;
 using LunaticPanel.Package.Server.Application.Payloads.Enums;
 using LunaticPanel.Package.Server.Application.Payloads.Responses;
@@ -20,14 +21,6 @@ internal sealed class PackageValidationService : IPackageValidatorService
 {
     private const string URL_PATTERN_VAL = @"^https?://[^?#]+\.lpkg(?:\?.*)?$";
     private readonly HttpClient _http;
-    private readonly JsonSerializerOptions _jsonSerializerOptions = new()
-    {
-#if DEBUG
-        WriteIndented = true,
-#endif
-        ReferenceHandler = ReferenceHandler.IgnoreCycles,
-        PropertyNameCaseInsensitive = true,
-    };
     private readonly ILinuxCommand _linuxCommand;
 
     public PackageValidationService(IHttpClientFactory httpClientFactory, ILinuxCommand linuxCommand)
@@ -151,7 +144,7 @@ internal sealed class PackageValidationService : IPackageValidatorService
             if (entry == null)
                 throw new FileNotFoundException("manifest.json not found in package");
             using var stream = entry.Open();
-            return JsonSerializer.Deserialize<ManifestExternalPayload>(stream, _jsonSerializerOptions)!;
+            return JsonSerializer.Deserialize<ManifestExternalPayload>(stream, JsonCommonExt.Options)!;
         }
         catch (FileNotFoundException)
         {

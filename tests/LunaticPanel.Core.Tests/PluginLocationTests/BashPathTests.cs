@@ -1,11 +1,12 @@
-﻿using LunaticPanel.Core.Utils.Abstraction.Plugin.Location.Exceptions;
+﻿using LunaticPanel.Core.Abstraction.Plugin;
+using LunaticPanel.Core.Abstraction.Plugin.Exceptions;
 using LunaticPanel.Core.Utils.Plugin;
 
 namespace LunaticPanel.Core.Tests.PluginLocationTests;
 
 public class BashPathTests
 {
-    private PluginLocation _pluginConfiguration = default!;
+    private IPluginLocation _pluginConfiguration = default!;
     internal static string _baseRuntime = Path.Combine($"{Path.DirectorySeparatorChar}", "var", "lib", "lunaticpanel", ".plugins", "runtime");
     public BashPathTests()
     {

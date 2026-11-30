@@ -1,11 +1,11 @@
 ﻿using LunaticPanel.Core.Abstraction.Messaging.EventBus;
-using LunaticPanel.Core.Extensions;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
 using LunaticPanel.Engine.Keys.System;
 using LunaticPanel.PackageManager.Pulses.Actions;
 using LunaticPanel.PackageManager.Keys;
 using StatePulse.Net;
 using LunaticPanel.Core.Abstraction.Exceptions;
+using LunaticPanel.Core.Abstraction.Extensions;
 
 namespace LunaticPanel.PackageManager.Pulses.Effects;
 

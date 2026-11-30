@@ -1,3 +1,4 @@
+using LunaticPanel.Core.Abstraction.Extensions;
 using LunaticPanel.Engine.Plugin;
 using System;
 using System.IO.Compression;
@@ -8,11 +9,6 @@ namespace LunaticPanel.Engine.Tests.Extensions;
 
 public static class PackageExt
 {
-    internal static JsonSerializerOptions _jsonSerializerOptions = new JsonSerializerOptions()
-    {
-        PropertyNameCaseInsensitive = true,
-        AllowTrailingCommas = true
-    };
     public static PluginManifestEntity CreateManifest(string id,
     string title,
     string version,
@@ -44,7 +40,7 @@ public static class PackageExt
             using (var stream = entry.Open())
             using (var writer = new StreamWriter(stream, Encoding.UTF8))
             {
-                writer.Write(JsonSerializer.Serialize(toPack, _jsonSerializerOptions));
+                writer.Write(JsonSerializer.Serialize(toPack, JsonCommonExt.Options));
             }
         }
         toPack.PackageFileLocation = filePath;
@@ -61,7 +57,7 @@ public static class PackageExt
             using (var stream = entry.Open())
             using (var writer = new StreamWriter(stream, Encoding.UTF8))
             {
-                writer.Write(JsonSerializer.Serialize(toPack, _jsonSerializerOptions));
+                writer.Write(JsonSerializer.Serialize(toPack, JsonCommonExt.Options));
             }
         }
     }

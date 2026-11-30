@@ -1,4 +1,5 @@
-﻿using LunaticPanel.PackageManager.Application.Payloads;
+﻿using LunaticPanel.Core.Abstraction.Extensions;
+using LunaticPanel.PackageManager.Application.Payloads;
 using LunaticPanel.PackageManager.Infrastructure.Services.Payloads;
 using System.IO.Compression;
 using System.Text.Json;
@@ -8,14 +9,7 @@ namespace LunaticPanel.PackageManager.Infrastructure.Extensions;
 
 internal static class PackageFileExt
 {
-    private static JsonSerializerOptions _jsonSerializerOptions = new()
-    {
-#if DEBUG
-        WriteIndented = true,
-#endif
-        ReferenceHandler = ReferenceHandler.IgnoreCycles,
-        PropertyNameCaseInsensitive = true,
-    };
+
     public static PackagePayload GetPackageInformation(string file)
     {
         var manifest = ReadManifestFromArchive(file);
@@ -39,6 +33,6 @@ internal static class PackageFileExt
         if (entry == null)
             throw new Exception("manifest.json not found in package");
         using var stream = entry.Open();
-        return JsonSerializer.Deserialize<PluginManifestExtPayload>(stream, _jsonSerializerOptions)!;
+        return JsonSerializer.Deserialize<PluginManifestExtPayload>(stream, JsonCommonExt.Options)!;
     }
 }
