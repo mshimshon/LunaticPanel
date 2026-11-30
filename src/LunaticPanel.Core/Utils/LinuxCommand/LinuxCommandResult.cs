@@ -1,4 +1,5 @@
-﻿using LunaticPanel.Core.Utils.Abstraction.LinuxCommand;
+﻿using LunaticPanel.Core.Abstraction.Extensions;
+using LunaticPanel.Core.Utils.Abstraction.LinuxCommand;
 using LunaticPanel.Core.Utils.Abstraction.LinuxCommand.Exceptions;
 using System.Text;
 using System.Text.Json;
@@ -56,14 +57,7 @@ public sealed class LinuxCommandResult : ILinuxCommandResult
 
             if (resultObj != default)
                 return (T)resultObj;
-            JsonSerializerOptions jsonSerializerOptions = new JsonSerializerOptions()
-            {
-                PropertyNameCaseInsensitive = true,
-                AllowTrailingCommas = true,
-                ReferenceHandler = ReferenceHandler.IgnoreCycles,
-                ReadCommentHandling = JsonCommentHandling.Skip
-            };
-            var expectResult = JsonSerializer.Deserialize<T>(input, jsonSerializerOptions);
+            var expectResult = JsonSerializer.Deserialize<T>(input, JsonCommonExt.Options);
             if (expectResult == null)
                 throw new PayloadFailedToDeserializeException(input, "Command failed result is null.");
             return expectResult;

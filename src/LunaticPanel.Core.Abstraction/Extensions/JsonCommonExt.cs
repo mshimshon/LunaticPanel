@@ -12,6 +12,7 @@ public static class JsonCommonExt
         NewLine = "\n",
         WriteIndented = true,
         PropertyNameCaseInsensitive = true,
+        AllowTrailingCommas = true,
         ReadCommentHandling = JsonCommentHandling.Skip
     };
 }

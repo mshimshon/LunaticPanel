@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using LunaticPanel.Core.Abstraction.Extensions;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace LunaticPanel.Core.Abstraction.Messaging.Common;
@@ -46,19 +47,19 @@ public class BusMessageData
         bool isPrimitive = IsPrimitiveLike(DataType);
         if (isArray)
         {
-            JsonArrayData = JsonSerializer.SerializeToNode(Data)!.AsArray();
+            JsonArrayData = JsonSerializer.SerializeToNode(Data, JsonCommonExt.Options)!.AsArray();
             ValueType = BusMessageDataType.Array;
 
         }
         else if (isPrimitive)
         {
-            JsonValueData = JsonSerializer.SerializeToNode(Data)!.AsValue();
+            JsonValueData = JsonSerializer.SerializeToNode(Data, JsonCommonExt.Options)!.AsValue();
             ValueType = BusMessageDataType.Value;
 
         }
         else
         {
-            JsonObjectData = JsonSerializer.SerializeToNode(Data)!.AsObject();
+            JsonObjectData = JsonSerializer.SerializeToNode(Data, JsonCommonExt.Options)!.AsObject();
             ValueType = BusMessageDataType.Object;
         }
 

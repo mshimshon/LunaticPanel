@@ -1,3 +1,4 @@
+using LunaticPanel.Core.Abstraction.Extensions;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
 using LunaticPanel.DebugTool.Extensions;
 using LunaticPanel.DebugTool.Payloads;
@@ -344,7 +345,7 @@ internal sealed class DeploymentService
                 string bootstrapProgressFile = Path.Combine(_tempLocation, "snapshots", $"{plugin.Snap}_bootstrap.json");
                 if (!File.Exists(bootstrapProgressFile))
                     throw new Exception($"'{bootstrapProgressFile}' does not exist run --hard-reset to fully clear cache.");
-                bootstrapDefinition = JsonSerializer.Deserialize<List<JsonObject>>(File.ReadAllText(bootstrapProgressFile))!;
+                bootstrapDefinition = JsonSerializer.Deserialize<List<JsonObject>>(File.ReadAllText(bootstrapProgressFile), JsonCommonExt.Options)!;
 
                 _skipStep = false;
                 continue;
@@ -365,7 +366,7 @@ internal sealed class DeploymentService
                 var bootstrapProgressFile = Path.Combine(_tempLocation, "snapshots", $"{plugin.Snap}_bootstrap.json");
                 if (File.Exists(bootstrapProgressFile))
                     File.Delete(bootstrapProgressFile);
-                File.WriteAllText(bootstrapProgressFile, JsonSerializer.Serialize(bootstrapDefinition));
+                File.WriteAllText(bootstrapProgressFile, JsonSerializer.Serialize(bootstrapDefinition, JsonCommonExt.Options));
                 await CreateSnapshot(plugin.Snap, ct);
 
             }
@@ -478,7 +479,7 @@ internal sealed class DeploymentService
         Console.Out.WriteLine($"Payload Found ? {payloadFound} ({finalData != default})");
         if (finalData == default)
             throw new Exception($"Failed to get manifest for {dotnetProject}");
-        PackToolResultExternalPayload? resultReponse = JsonSerializer.Deserialize<PackToolResultExternalPayload>(finalData);
+        PackToolResultExternalPayload? resultReponse = JsonSerializer.Deserialize<PackToolResultExternalPayload>(finalData, JsonCommonExt.Options);
         if (resultReponse == default || resultReponse.Data == default)
             throw new Exception($"Failed to get manifest for {dotnetProject}");
         return resultReponse.Data;
@@ -496,7 +497,7 @@ internal sealed class DeploymentService
         {
             ["KnownPlugins"] = new JsonArray(defs.ToArray<JsonNode>())
         };
-        string json = JsonSerializer.Serialize(root);
+        string json = JsonSerializer.Serialize(root, JsonCommonExt.Options);
         File.WriteAllText(cliPublishTmp, json);
         await CopyFileAsync(_deployEnvironmentName, cliPublishTmp, "/var/lib/lunaticpanel/config/bootstrap.json");
 

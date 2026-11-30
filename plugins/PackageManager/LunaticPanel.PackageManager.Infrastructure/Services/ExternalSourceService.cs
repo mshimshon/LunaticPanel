@@ -367,7 +367,7 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
     {
         var relative = "lpkg/v1/package/search";
         var apiEndpoint = source.Source.EndsWith("/") ? $"{source.Source}{relative}" : $"/{source.Source}/{relative}";
-        string payloadData = JsonSerializer.Serialize(data);
+        string payloadData = JsonSerializer.Serialize(data, JsonCommonExt.Options);
         var payload = new StringContent(payloadData, Encoding.UTF8, "application/json");
         _crazyReport.Report(payloadData);
         var httpResponse = await _client.PostAsync($"{apiEndpoint}", payload);

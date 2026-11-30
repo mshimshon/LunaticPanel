@@ -63,7 +63,7 @@ internal class BootstrapFileController : IBootstrapFileController
     {
         await _atomicFileSystem.WriteAtomicAsync(_bootstrapLocation, p =>
         {
-            var knownPlugins = JsonSerializer.Deserialize<List<BootstrapStatusEntity>>(p)!;
+            var knownPlugins = JsonSerializer.Deserialize<List<BootstrapStatusEntity>>(p, JsonCommonExt.Options)!;
             var entity = knownPlugins.FirstOrDefault(p => p.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
             if (entity == default) return p;
             knownPlugins.Remove(entity);
