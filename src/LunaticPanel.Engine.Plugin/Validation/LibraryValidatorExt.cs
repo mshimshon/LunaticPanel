@@ -1,12 +1,12 @@
 ﻿using LunaticPanel.Core.Abstraction.Exceptions;
 using LunaticPanel.Core.Abstraction.Plugin;
-using LunaticPanel.Core.PluginValidator.Exceptions;
+using LunaticPanel.Engine.Plugin.Validation.Exceptions;
 using NuGet.Versioning;
 using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 
-namespace LunaticPanel.Core.PluginValidator;
+namespace LunaticPanel.Engine.Plugin.Validation;
 
 
 public static class LibraryValidatorExt

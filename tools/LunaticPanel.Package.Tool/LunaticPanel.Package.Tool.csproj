@@ -48,7 +48,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\LunaticPanel.Core.Abstraction\LunaticPanel.Core.Abstraction.csproj" />
-    <ProjectReference Include="..\..\src\LunaticPanel.Core.PluginValidator\LunaticPanel.Core.PluginValidator.csproj" />
     <ProjectReference Include="..\..\src\LunaticPanel.Core\LunaticPanel.Core.csproj" />
     <ProjectReference Include="..\..\src\LunaticPanel.Engine.Plugin\LunaticPanel.Engine.Plugin.csproj" />
   </ItemGroup>

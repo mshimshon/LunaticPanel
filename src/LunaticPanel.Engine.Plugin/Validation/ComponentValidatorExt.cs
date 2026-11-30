@@ -3,7 +3,7 @@ using LunaticPanel.Core.Abstraction.Plugin;
 using LunaticPanel.Core.Abstraction.Widgets;
 using Microsoft.AspNetCore.Components;
 
-namespace LunaticPanel.Core.PluginValidator;
+namespace LunaticPanel.Engine.Plugin.Validation;
 
 public static class ComponentValidatorExt
 {

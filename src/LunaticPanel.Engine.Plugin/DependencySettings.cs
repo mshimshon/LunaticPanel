@@ -1,4 +1,4 @@
-﻿using LunaticPanel.Core.PluginValidator;
+﻿using LunaticPanel.Engine.Plugin.Validation;
 using System.Reflection;
 
 namespace LunaticPanel.Engine.Plugin;

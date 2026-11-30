@@ -1,5 +1,5 @@
 ﻿using LunaticPanel.Core.Abstraction.Extensions;
-using LunaticPanel.Core.PluginValidator;
+
 using LunaticPanel.Engine.Plugin;
 using LunaticPanel.Engine.Plugin.Validation;
 using LunaticPanel.Package.Tool.Exceptions;

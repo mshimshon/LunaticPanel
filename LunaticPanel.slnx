@@ -52,7 +52,6 @@
   </Folder>
   <Project Path="src/LunaticPanel.Core.Abstraction/LunaticPanel.Core.Abstraction.csproj" Id="7e195f8a-1e26-4614-9faa-e3227850601a" />
   <Project Path="src/LunaticPanel.Core.Analyzer/LunaticPanel.Core.Analyzer.csproj" Id="e13603f4-70bc-4ed3-b15e-803aabf0385c" />
-  <Project Path="src/LunaticPanel.Core.PluginValidator/LunaticPanel.Core.PluginValidator.csproj" Id="c601a408-7fe7-4c21-8e08-f3d09fd5e1d6" />
   <Project Path="src/LunaticPanel.Core/LunaticPanel.Core.csproj" />
   <Project Path="src/LunaticPanel.Engine.Keys/LunaticPanel.Engine.Keys.csproj" />
   <Project Path="src/LunaticPanel.Engine.Plugin/LunaticPanel.Engine.Plugin.csproj" Id="fe55f553-393c-40aa-b992-a186735b7367" />

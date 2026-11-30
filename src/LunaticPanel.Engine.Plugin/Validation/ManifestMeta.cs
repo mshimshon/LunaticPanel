@@ -1,4 +1,4 @@
-﻿namespace LunaticPanel.Core.PluginValidator;
+﻿namespace LunaticPanel.Engine.Plugin.Validation;
 
 public enum ManifestMeta
 {

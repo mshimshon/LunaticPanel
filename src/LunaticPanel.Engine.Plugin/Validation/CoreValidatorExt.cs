@@ -3,7 +3,7 @@ using LunaticPanel.Core.Abstraction.Plugin;
 using NuGet.Versioning;
 using System.Reflection;
 
-namespace LunaticPanel.Core.PluginValidator;
+namespace LunaticPanel.Engine.Plugin.Validation;
 
 public static class CoreValidatorExt
 {

@@ -1,6 +1,6 @@
 ﻿using LunaticPanel.Core.Abstraction.Exceptions;
 
-namespace LunaticPanel.Core.PluginValidator.Exceptions;
+namespace LunaticPanel.Engine.Plugin.Validation.Exceptions;
 
 public sealed class PluginMetadataExtractionMalformedException : HostCodedException
 {

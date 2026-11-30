@@ -1,8 +1,10 @@
-﻿namespace LunaticPanel.Core.PluginValidator;
+﻿namespace LunaticPanel.Engine.Plugin.Validation;
 
 public static class CoreDependencies
 {
-    public static string[] OptionalCoreAssemblies { get; } = {
+    public static string[] OptionalCoreAssemblies { get; } =
+    {
+        "LunaticPanel.Engine.Plugin"
     };
 
     public static string[] RequiredCoreAssemblies { get; } = {

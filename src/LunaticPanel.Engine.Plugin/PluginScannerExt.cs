@@ -1,6 +1,6 @@
 ﻿using LunaticPanel.Core.Abstraction.Extensions;
-using LunaticPanel.Core.PluginValidator;
 
+using LunaticPanel.Engine.Plugin.Validation;
 using McMaster.NETCore.Plugins;
 using NuGet.Versioning;
 using System.ComponentModel;

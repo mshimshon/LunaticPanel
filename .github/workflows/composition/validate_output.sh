@@ -28,6 +28,7 @@ ALLOWED_FILES=(
   "/tmp/artifacts/output/LunaticPanel.Package.Tool.$VERSION.nupkg"
   "/tmp/artifacts/output/LunaticPanel.PackageManager.Keys.$VERSION.nupkg"
   "/tmp/artifacts/output/LunaticPanel.Engine.Keys.$VERSION.nupkg"
+  "/tmp/artifacts/output/LunaticPanel.Engine.Plugin.$VERSION.nupkg"
   "/tmp/artifacts/output/_.$VERSION.md"
   "/tmp/artifacts/output/build.env"
   "/tmp/artifacts/output/lunaticpanel_$VERSION.tar.gz"

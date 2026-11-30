@@ -1,6 +1,4 @@
-﻿using LunaticPanel.Core.PluginValidator;
-
-namespace LunaticPanel.Engine.Plugin.Validation;
+﻿namespace LunaticPanel.Engine.Plugin.Validation;
 
 public static class DependenciesValidationExt
 {

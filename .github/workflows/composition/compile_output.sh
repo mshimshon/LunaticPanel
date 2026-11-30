@@ -26,7 +26,7 @@ mkdir -p "$BUILD_LUNAPKG"
 KEY_PROJECTS=(
   "./src/LunaticPanel.Core.Analyzer/LunaticPanel.Core.Analyzer.csproj"
   "./src/LunaticPanel.Core.Abstraction/LunaticPanel.Core.Abstraction.csproj"
-  "./src/LunaticPanel.Core.PluginValidator/LunaticPanel.Core.PluginValidator.csproj"
+  "./src/LunaticPanel.Engine.Plugin/LunaticPanel.Engine.Plugin.csproj"
   "./src/LunaticPanel.Core/LunaticPanel.Core.csproj"
   "./tools/LunaticPanel.Package.Server/LunaticPanel.Package.Server.csproj"
   "./tools/LunaticPanel.Package.Tool/LunaticPanel.Package.Tool.csproj"
