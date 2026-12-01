@@ -42,6 +42,7 @@ internal class PanelUpdateService : IPanelUpdateService
     private readonly bool _autoRestart = true;
     private readonly bool _previewEnabled = true;
     private readonly Uri _baseRemoteUrl;
+    private readonly Uri _baseRemoteReleaseUrl;
     private readonly Uri _previewCheckUrl;
     private readonly Uri _stableCheckUrl;
     private readonly string _downloadLocation;
@@ -75,6 +76,7 @@ internal class PanelUpdateService : IPanelUpdateService
         if (bool.TryParse(Environment.GetEnvironmentVariable("LP_OPT_OUT_PREVIEW"), out var previewOptOut))
             _previewEnabled = !previewOptOut;
         _baseRemoteUrl = new Uri("https://update.lunaticpanel.com/release/");
+        _baseRemoteReleaseUrl = new Uri("https://github.com/mshimshon/LunaticPanel/releases/download/");
         _previewCheckUrl = new Uri(_baseRemoteUrl, "preview.txt");
         _stableCheckUrl = new Uri(_baseRemoteUrl, "stable.txt");
         _downloadLocation = Pathf.CombineReady(_updateDiscoveryLocator.UpgradeRoot, "download");
@@ -240,8 +242,9 @@ internal class PanelUpdateService : IPanelUpdateService
         string lastDownloaded = Path.Combine(_downloadLocation, "cache.txt");
         string officialPanel = Path.Combine(_downloadLocation, "lunaticpanel_latest.tar.gz");
         string officialPanelPlugins = Path.Combine(_downloadLocation, "lunaticpanel_plugins_latest.tar.gz");
-        var panelUrl = new Uri(_baseRemoteUrl, $"lunaticpanel_{version}.tar.gz");
-        var pluginUrl = new Uri(_baseRemoteUrl, $"lunaticpanel_plugins_{version}.tar.gz");
+        // https://github.com/mshimshon/LunaticPanel/releases/download/v0.7.0-preview.6/lunapackage_server_0.7.0-preview.6.tar.gz
+        var panelUrl = new Uri(_baseRemoteReleaseUrl, $"{version}/lunaticpanel_{version}.tar.gz");
+        var pluginUrl = new Uri(_baseRemoteReleaseUrl, $"{version}/lunaticpanel_plugins_{version}.tar.gz");
         await DownloadFile(client, panelUrl.ToString(), officialPanel, ct);
         await DownloadFile(client, pluginUrl.ToString(), officialPanelPlugins, ct);
 

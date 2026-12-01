@@ -287,7 +287,6 @@
             "args": [
                 "--deploy",
                 "--debug",
-                "--clean",
                 "--no-open",
                 "--close-cli",
                 "--hot-reload",

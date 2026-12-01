@@ -40,21 +40,21 @@ public class SourceRepositoryTests
     public async Task SourceRepositoryAdd_ShouldPass()
     {
         await _service.AddAsync(_packageSources.First(), TestContext.Current.CancellationToken);
-        await _atomicFileSystem.Received().WriteAtomicAsync(Arg.Any<string>(), Arg.Any<Func<string, string>>(), Arg.Any<CancellationToken>(), Arg.Any<string?>(), Arg.Any<string?>());
+        await _atomicFileSystem.Received().WriteAtomicAsync(Arg.Any<string>(), Arg.Any<Func<string, Task<string>>>(), Arg.Any<CancellationToken>(), Arg.Any<string?>(), Arg.Any<string?>());
     }
 
     [Fact]
     public async Task SourceRepositoryDisableAsync_ShouldPass()
     {
         await _service.DisableAsync(_packageSources.First(), TestContext.Current.CancellationToken);
-        await _atomicFileSystem.Received().WriteAtomicAsync(Arg.Any<string>(), Arg.Any<Func<string, string>>(), Arg.Any<CancellationToken>(), Arg.Any<string?>(), Arg.Any<string?>());
+        await _atomicFileSystem.Received().WriteAtomicAsync(Arg.Any<string>(), Arg.Any<Func<string, Task<string>>>(), Arg.Any<CancellationToken>(), Arg.Any<string?>(), Arg.Any<string?>());
     }
 
     [Fact]
     public async Task SourceRepositoryEnableAsync_ShouldPass()
     {
         await _service.EnableAsync(_packageSources.First(), TestContext.Current.CancellationToken);
-        await _atomicFileSystem.Received().WriteAtomicAsync(Arg.Any<string>(), Arg.Any<Func<string, string>>(), Arg.Any<CancellationToken>(), Arg.Any<string?>(), Arg.Any<string?>());
+        await _atomicFileSystem.Received().WriteAtomicAsync(Arg.Any<string>(), Arg.Any<Func<string, Task<string>>>(), Arg.Any<CancellationToken>(), Arg.Any<string?>(), Arg.Any<string?>());
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public class SourceRepositoryTests
     public async Task SourceRepositoryRemoveAsync_ShouldPass()
     {
         await _service.RemoveAsync(_packageSources.First(), TestContext.Current.CancellationToken);
-        await _atomicFileSystem.Received().WriteAtomicAsync(Arg.Any<string>(), Arg.Any<Func<string, string>>(), Arg.Any<CancellationToken>(), Arg.Any<string?>(), Arg.Any<string?>());
+        await _atomicFileSystem.Received().WriteAtomicAsync(Arg.Any<string>(), Arg.Any<Func<string, Task<string>>>(), Arg.Any<CancellationToken>(), Arg.Any<string?>(), Arg.Any<string?>());
     }
 
 

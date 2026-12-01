@@ -98,13 +98,4 @@ tar -czf "$OUT/lunaticpanel_$VERSION.tar.gz" -C $BUILD_WEB .
 tar -czf "$OUT/lunapackage_server_$VERSION.tar.gz" -C $BUILD_LUNAPKG .
 tar -czf "$OUT/lunaticpanel_plugins_$VERSION.tar.gz" -C $OUT/ $(cd $OUT && ls *.lpkg)
 
-if [ -f /tmp/artifacts/output/preview.txt ]; then
-    cp /tmp/artifacts/output/preview.txt /tmp/artifacts/cdn/
-fi
-if [ "$BRANCH" = "main-dev" ]; then
-  echo "$VERSION" > $OUT/preview.txt
-else
-  echo "$VERSION" > $OUT/stable.txt
-fi
-
 

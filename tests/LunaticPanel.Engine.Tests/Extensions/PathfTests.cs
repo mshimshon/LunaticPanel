@@ -78,7 +78,7 @@ public class PathfTests : IDisposable
             expected = Path.Combine([Path.GetTempPath(), "lunaticpanel", "pathf", .. targetPath, "file.me"]);
         var actual = Pathf.CombineReadyFile([Pathf.DirectorySeparatorChar, "tmp", "my", "path"], "file.me", UnixFileMode.UserWrite | UnixFileMode.UserRead);
         Assert.Equal(expected, actual);
-        Assert.True(Directory.Exists(Pathf.Combine(targetPath)));
+        Assert.True(Directory.Exists(Pathf.Combine([Pathf.DirectorySeparatorChar, .. targetPath])));
     }
 
 
