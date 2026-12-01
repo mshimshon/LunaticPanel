@@ -12,11 +12,6 @@ namespace LunaticPanel.Engine.Plugin;
 
 public static class PluginScannerExt
 {
-    internal static JsonSerializerOptions _jsonSerializerOptions = new JsonSerializerOptions()
-    {
-        PropertyNameCaseInsensitive = true,
-        AllowTrailingCommas = true
-    };
     public static IReadOnlyList<string> ScanAndFindPlugins(string locationForPlugins, Type[] sharedType, AssemblyName[] sharedAssemblies)
     {
         var results = new List<string>();
