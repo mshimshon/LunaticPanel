@@ -19,7 +19,7 @@ internal static class MSBuildExt
         Console.Out.WriteLine($"Temp Publish Target At '{cliProjectOutput}'");
         if (Directory.Exists(cliProjectOutput))
             Directory.Delete(cliProjectOutput, true);
-        string cmd = $"publish \"{project}\" -c Debug -r linux-x64 {(selfContained ? "--self-contained true" : "")} -o \"{cliProjectOutput}\" /p:Optimize=false /p:Configuration=Debug /p:DebugType=portable /p:CopyOutputSymbolsToPublishDirectory=true";
+        string cmd = $"publish \"{project}\" -c Debug -r linux-x64 {(selfContained ? "--self-contained true" : "")} -o \"{cliProjectOutput}\" /p:Optimize=false /p:Configuration=Debug /p:DebugType=portable /p:CopyOutputSymbolsToPublishDirectory=true ";
         if (version != default)
             cmd += $"/p:InformationalVersion={version} /p:Version={version} /p:FileVersion={version.Version.ToString(3)} /p:AssemblyVersion={version.Major}.0.0";
 

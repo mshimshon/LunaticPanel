@@ -327,7 +327,7 @@ public static class LibraryValidatorExt
         var asmVersion = meta[ManifestMeta.AssemblyVersion] ?? throw new PluginMetadataExtractionMalformedException(ManifestMeta.AssemblyVersion.ToString(), $"'{dll}' AssemblyVersion tag not found."); ;
         var tAsmVersion = NuGetVersion.Parse(asmVersion);
         if (tAsmVersion.Major != tVersion.Major || tAsmVersion.Revision > 0 || tAsmVersion.Minor != 0 || tAsmVersion.Patch != 0)
-            throw new PluginMetadataExtractionMalformedException(ManifestMeta.AssemblyVersion.ToString(), $"'{dll}' AssemblyFileVersion tag '{tAsmVersion.Major}.0.0.0' is not same as '{tVersion.Major}.0.0.0'.");
+            throw new PluginMetadataExtractionMalformedException(ManifestMeta.AssemblyVersion.ToString(), $"'{dll}' AssemblyVersion tag '{tAsmVersion.Major}.0.0.0' is not same as '{tVersion.Major}.0.0.0' tAsmVersion=({tAsmVersion}).");
 
         var fileVersion = meta[ManifestMeta.FileVersion] ?? throw new PluginMetadataExtractionMalformedException(ManifestMeta.FileVersion.ToString(), $"'{dll}' FileVersion tag not found.");
         var tFileVersion = NuGetVersion.Parse(fileVersion);

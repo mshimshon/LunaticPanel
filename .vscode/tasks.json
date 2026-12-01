@@ -112,7 +112,7 @@
             "label": "Full Rebuild",
             "dependsOrder": "sequence",
             "dependsOn": [
-                "LPCLI with Plugins (Skip Service Build)",
+                "LPCLI with Plugins (Full Build)",
                 "Install VSCODE Debugger",
                 "Open Panel Logging",
                 "Open LunaPackage Server Logging"
@@ -123,7 +123,7 @@
             "label": "Partial Rebuild (Skip Services)",
             "dependsOrder": "sequence",
             "dependsOn": [
-                "LPCLI with Plugins (Full Build)",
+                "LPCLI with Plugins (Skip Service Build)",
                 "Install VSCODE Debugger",
                 "Open Panel Logging",
                 "Open LunaPackage Server Logging"
