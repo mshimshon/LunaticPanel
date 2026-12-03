@@ -27,46 +27,5 @@ internal static class ProcessExt
             }))
             .ExecuteAsync();
         return stdoutBuilder.ToString();
-        // TODO: Clean
-        var psi = new ProcessStartInfo
-        {
-            FileName = fileName,
-            Arguments = arguments,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-            CreateNoWindow = true
-        };
-
-        using var process = new Process { StartInfo = psi };
-        process.Start();
-
-
-        var stdoutTask = Task.Run(async () =>
-        {
-            string? line;
-            while ((line = await process.StandardOutput.ReadLineAsync()) != null)
-            {
-                stdoutBuilder.AppendLine(line);
-                Console.WriteLine(line);
-            }
-        });
-
-        var stderrTask = Task.Run(async () =>
-        {
-            string? line;
-            while ((line = await process.StandardError.ReadLineAsync()) != null)
-            {
-                stderrBuilder.AppendLine(line);
-                Console.Error.WriteLine(line);
-            }
-        });
-
-        await Task.WhenAll(stdoutTask, stderrTask, process.WaitForExitAsync());
-
-        if (process.ExitCode != 0)
-            throw new Exception($"Process '{fileName} {arguments}' failed with exit code {process.ExitCode}.");
-
-        return stdoutBuilder.ToString();
     }
 }

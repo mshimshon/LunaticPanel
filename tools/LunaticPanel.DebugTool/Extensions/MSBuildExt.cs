@@ -1,21 +1,18 @@
-﻿using NuGet.Versioning;
+﻿using LunaticPanel.Core.Abstraction.Extensions;
+using NuGet.Versioning;
 
 namespace LunaticPanel.DebugTool.Extensions;
 
 internal static class MSBuildExt
 {
-    public static async Task PublishProjectAsync(string project, bool selfContained, NuGetVersion? version)
+    public static async Task PublishProjectAsync(string project, string output, bool selfContained, NuGetVersion? version)
     {
         Console.Out.WriteLine($"PublishProjectAsync ");
         Console.Out.WriteLine($"Publishing '{project}'");
         string filename = Path.GetFileNameWithoutExtension(project);
-        var tmp = Path.GetTempPath();
-        var cliTmp = Path.Combine(tmp, "lpcli", "temp");
-        var cliPublishTmp = Path.Combine(cliTmp, "publish");
+        var cliPublishTmp = Pathf.CombineReady(output, "publish");
         Console.Out.WriteLine($"Temp Publish At '{cliPublishTmp}'");
-        if (!Directory.Exists(cliPublishTmp))
-            Directory.CreateDirectory(cliPublishTmp);
-        var cliProjectOutput = Path.Combine(cliPublishTmp, filename);
+        var cliProjectOutput = Pathf.Combine(cliPublishTmp, filename);
         Console.Out.WriteLine($"Temp Publish Target At '{cliProjectOutput}'");
         if (Directory.Exists(cliProjectOutput))
             Directory.Delete(cliProjectOutput, true);
@@ -29,18 +26,14 @@ internal static class MSBuildExt
         await ProcessExt.RunProcessAsync("dotnet", cmd);
     }
 
-    public static async Task BuildProjectAsync(string project)
+    public static async Task BuildProjectAsync(string project, string output)
     {
         Console.Out.WriteLine($"BuildProjectAsync ");
         Console.Out.WriteLine($"Building '{project}'");
         string filename = Path.GetFileNameWithoutExtension(project);
-        var tmp = Path.GetTempPath();
-        var cliTmp = Path.Combine(tmp, "lpcli", "temp");
-        var cliPublishTmp = Path.Combine(cliTmp, "build");
+        var cliPublishTmp = Pathf.CombineReady(output, "build");
         Console.Out.WriteLine($"Temp Build At '{cliPublishTmp}'");
-        if (!Directory.Exists(cliPublishTmp))
-            Directory.CreateDirectory(cliPublishTmp);
-        var cliProjectOutput = Path.Combine(cliPublishTmp, filename);
+        var cliProjectOutput = Pathf.Combine(cliPublishTmp, filename);
         Console.Out.WriteLine($"Temp Build Target At '{cliProjectOutput}'");
         if (Directory.Exists(cliProjectOutput))
             Directory.Delete(cliProjectOutput, true);

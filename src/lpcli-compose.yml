@@ -7,8 +7,8 @@ apt:
   - "screen"
   - "curl"
 services:
-    - dotnet_project: "./LunaticPanel.Hybrid/LunaticPanel.Hybrid.Web/LunaticPanel.Hybrid.Web.csproj"
-      service_name: "lunaticpanel"
+    - service_name: "lunaticpanel"
+      dotnet_project: "./LunaticPanel.Hybrid/LunaticPanel.Hybrid.Web/LunaticPanel.Hybrid.Web.csproj"
       # https:// to the location of deb release file we want.
       # deb_url: ""
       startup_parameters: "--urls \"http://localhost:10001;\""

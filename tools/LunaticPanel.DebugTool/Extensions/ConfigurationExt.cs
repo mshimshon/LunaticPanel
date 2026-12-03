@@ -1,4 +1,6 @@
-﻿using LunaticPanel.DebugTool.Payloads;
+﻿using LunaticPanel.Core.Abstraction.Extensions;
+using LunaticPanel.Core.Utils.Abstraction.Logging;
+using LunaticPanel.DebugTool.Payloads;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 
@@ -25,12 +27,16 @@ internal static class ConfigurationExt
         Console.WriteLine($"lpcli --snap \"name\" | start executing steps from the snapshot step in compose.");
         Console.WriteLine($"lpcli --close-cli | will not wait on CTRL+C cli will exit once task has been completed.");
         Console.WriteLine($"lpcli --hot-reload | if WSL distro exist for lp only rebuild project and reinstall services (unless --skip-services) and plugin and restart services.");
+        Console.WriteLine($"lpcli --panel-version | use a specific panel version for the install, no effect after first build in hot-reload.");
+        Console.WriteLine($"lpcli --skip-panel | used mainly for main host project development, will skip panel installation at all times.");
+        Console.WriteLine($"lpcli --preview | when --panel-version not specified panel will install the latest version including preview.");
+        Console.WriteLine($"lpcli --wsl | target wsl instance name.");
     }
     private static void ValidateParameters(string[] args, string workingDir)
     {
         PrintHelp();
-        string ymlExt = Path.Combine(workingDir, "lpcli-compose.yml");
-        string yamlExt = Path.Combine(workingDir, "lpcli-compose.yaml");
+        string ymlExt = Pathf.Combine(workingDir, "lpcli-compose.yml");
+        string yamlExt = Pathf.Combine(workingDir, "lpcli-compose.yaml");
         bool foundLocalYML = File.Exists(ymlExt) || File.Exists(yamlExt);
         if (!foundLocalYML)
             throw new Exception($"'{workingDir}' doesn't contain a 'lpcli-compose.yml' ");
@@ -52,7 +58,15 @@ internal static class ConfigurationExt
         }
         return default;
     }
-
+    private static string GetParameterValue(this string[] args, string key, string defaultValue)
+    {
+        int snapIndex = args.IndexOf(key, StringComparer.OrdinalIgnoreCase);
+        if (snapIndex >= 0)
+        {
+            return args[snapIndex + 1];
+        }
+        return defaultValue;
+    }
     private static bool HasFlag(this string[] args, string key)
      => args.Any(p => p.Equals(key, StringComparison.OrdinalIgnoreCase));
     public static ConfigurationPayload GenerateConfiguration(string[] args)
@@ -77,8 +91,12 @@ internal static class ConfigurationExt
             WorkingDir = workingDir,
             DebugMode = DebugMode,
             Snap = snap,
+            EnvironmentName = args.GetParameterValue("--wsl", "lpcli_deploy"),
             HotReload = args.HasFlag("--hot-reload"),
             OpenOnly = targetedOpens,
+            SkipPanel = args.HasFlag("--skip-panel"),
+            PanelVersion = args.GetParameterValue("--panel-version"),
+            Preview = args.HasFlag("--preview"),
             ExitAtLaunch = args.HasFlag("--close-cli"),
             AutoKill = args.HasFlag("--auto-kill"),
             NoOpen = args.HasFlag("--no-open"),
@@ -107,16 +125,16 @@ internal static class ConfigurationExt
         };
         foreach (var item in result.Compose.Services)
         {
-            PrintDebug($"{item.ToString()}");
+            PrintDebug($"{item}");
         }
 
         foreach (var item in result.Compose.Plugins)
         {
-            PrintDebug($"{item.ToString()}");
+            PrintDebug($"{item}");
         }
         foreach (var item in result.Compose.PostProcessing)
         {
-            PrintDebug($"{item.ToString()}");
+            PrintDebug($"{item}");
         }
         return result;
     }
@@ -282,7 +300,7 @@ internal static class ConfigurationExt
         //{
         //    Plugins = compose.Plugins.Select(p => p with
         //    {
-        //        Local = p.Local != default ? Path.GetFullPath(Path.Combine(workingDir, p.Local)) : default
+        //        Local = p.Local != default ? Path.GetFullPath(Pathf.Combine(workingDir, p.Local)) : default
         //    }).ToList(),
         //    Services = compose.Services.Select(p => ProcessService(p, workingDir)).ToDictionary()
         //};
@@ -292,8 +310,8 @@ internal static class ConfigurationExt
     {
         return p with
         {
-            DotnetProject = p.DotnetProject != default ? Path.GetFullPath(Path.Combine(workingDir, p.DotnetProject)) : default,
-            ExecStart = Path.Combine(p.WorkingDir!, p.ExecStart!).Replace('\\', '/').Replace("/./", "/")
+            DotnetProject = p.DotnetProject != default ? Path.GetFullPath(Pathf.Combine(workingDir, p.DotnetProject)) : default,
+            ExecStart = Pathf.Combine(p.WorkingDir!, p.ExecStart!).Replace('\\', '/').Replace("/./", "/")
             // TODO: TEST GET FULLPATH
         };
     }
@@ -302,7 +320,7 @@ internal static class ConfigurationExt
     {
         return p with
         {
-            DotnetProject = p.DotnetProject != default ? Path.GetFullPath(Path.Combine(workingDir, p.DotnetProject)) : default
+            DotnetProject = p.DotnetProject != default ? Path.GetFullPath(Pathf.Combine(workingDir, p.DotnetProject)) : default
         };
     }
 
@@ -311,9 +329,9 @@ internal static class ConfigurationExt
         return p with
         {
 
-            DotnetProject = p.DotnetProject != default ? Path.GetFullPath(Path.Combine(workingDir, p.DotnetProject)) : default,
-            File = p.File != default ? Path.GetFullPath(Path.Combine(workingDir, p.File)) : default,
-            Folder = p.Folder != default ? Path.GetFullPath(Path.Combine(workingDir, p.Folder)) : default,
+            DotnetProject = p.DotnetProject != default ? Path.GetFullPath(Pathf.Combine(workingDir, p.DotnetProject)) : default,
+            File = p.File != default ? Path.GetFullPath(Pathf.Combine(workingDir, p.File)) : default,
+            Folder = p.Folder != default ? Path.GetFullPath(Pathf.Combine(workingDir, p.Folder)) : default,
         };
     }
 
@@ -337,8 +355,8 @@ internal static class ConfigurationExt
     {
         bool isDotnet = !string.IsNullOrWhiteSpace(p.DotnetProject);
         bool isDeb = !string.IsNullOrWhiteSpace(p.DebUrl);
-        if (!isDotnet && !isDeb)
-            throw new Exception($"Service must either be dotnet project or deb url.");
+        bool isNeither = !isDeb && !isDotnet;
+
         if (isDotnet && !File.Exists(p.DotnetProject))
             throw new Exception($"{p.DotnetProject} does not exist.");
         if (string.IsNullOrWhiteSpace(p.ServiceName))
@@ -347,6 +365,8 @@ internal static class ConfigurationExt
             throw new Exception($"Service '{p.ServiceName}' ({nameof(p.WorkingDir)}) is required.");
         if (string.IsNullOrWhiteSpace(p.ExecStart))
             throw new Exception($"Service '{p.ServiceName}' ({nameof(p.ExecStart)}) is required.");
+        if (isNeither)
+            CrazyReportConsole.ReportInfo($"Service '{p.ServiceName}' is using neither dotnet project nor deb file... the service is expected to be available.");
     }
 
     private static void PostProcessingJobValidation(PostProcessingComposePayload p)

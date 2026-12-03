@@ -269,6 +269,7 @@
                 "--no-open",
                 "--close-cli",
                 "--skip-wsl",
+                "--preview",
                 "--no-interaction"
             ],
             "problemMatcher": "$msCompile"
@@ -290,6 +291,7 @@
                 "--no-open",
                 "--close-cli",
                 "--hot-reload",
+                "--preview",
                 "--no-interaction"
             ],
             "problemMatcher": "$msCompile"
@@ -313,6 +315,7 @@
                 "--close-cli",
                 "--no-open",
                 "--skip-wsl",
+                "--preview",
                 "--skip-services",
                 "--no-interaction"
             ],

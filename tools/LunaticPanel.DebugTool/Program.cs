@@ -1,10 +1,11 @@
-﻿using LunaticPanel.DebugTool.Engine;
+﻿using LunaticPanel.Core.Abstraction.Extensions;
+using LunaticPanel.DebugTool.Engine;
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 Console.InputEncoding = System.Text.Encoding.UTF8;
 var tmp = Path.GetTempPath();
-var cliTmp = Path.Combine(tmp, "lpcli");
-var lockFile = Path.Combine(cliTmp, "cli.lock");
+var cliTmp = Pathf.Combine(tmp, "lpcli");
+var lockFile = Pathf.Combine(cliTmp, "cli.lock");
 FileStream? lockStream = default;
 try
 {
