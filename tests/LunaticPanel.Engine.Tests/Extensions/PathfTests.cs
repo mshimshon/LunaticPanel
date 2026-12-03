@@ -132,6 +132,61 @@ public class PathfTests : IDisposable
         Assert.False(File.Exists(expected));
     }
 
+    [Theory]
+    [InlineData("folder/file", "folder\\file")]
+    [InlineData("/absolute/path/to/file", "\\absolute\\path\\to\\file")]
+    [InlineData("", "")]
+    public void ToWindowsPath_ReplacesForwardSlash(string input, string expected)
+    {
+        var result = Pathf.ToWindowsPath(input);
+        Assert.Equal(expected, result);
+    }
+
+    [Fact]
+    public void ToWindowsPath_Throws_WhenNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => Pathf.ToWindowsPath(null!));
+    }
+
+    [Theory]
+    [InlineData("folder/file", 'd', "D:\\folder\\file")]
+    [InlineData("/leading/slash/file", 'E', "E:\\leading\\slash\\file")]
+    [InlineData("", 'F', "F:\\")]
+    public void ToWindowsPath_WithDriveLetter_ConvertsCorrectly(string input, char drive, string expected)
+    {
+        var result = Pathf.ToWindowsPath(input, drive);
+        Assert.Equal(expected, result);
+    }
+
+    [Fact]
+    public void ToWindowsPath_WithDriveLetter_InvalidChar_Throws()
+    {
+        Assert.Throws<ArgumentException>(() => Pathf.ToWindowsPath("path", '1'));
+        Assert.Throws<ArgumentException>(() => Pathf.ToWindowsPath("path", '$'));
+    }
+
+    [Theory]
+    [InlineData("C:\\foo\\bar", "/c/foo/bar")]
+    [InlineData("/unix/path/without/drive", "/unix/path/without/drive")]
+    [InlineData("\\server\\share\\file", "/server/share/file")]
+    public void ToPosixPath_ConvertsCorrectly(string input, string expected)
+    {
+        var result = Pathf.ToPosixPath(input);
+        Assert.Equal(expected, result);
+    }
+
+    [Fact]
+    public void ToPosixPath_TrailingSlashTrimmed_OnDrivePath()
+    {
+        var result = Pathf.ToPosixPath("D:\\folder\\");
+        Assert.Equal("/d/folder", result);
+    }
+
+    [Fact]
+    public void ToPosixPath_Throws_WhenNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => Pathf.ToPosixPath(null!));
+    }
 
     [Fact]
     public void RemoveExistingFile_NonExistant_ShouldPass()
