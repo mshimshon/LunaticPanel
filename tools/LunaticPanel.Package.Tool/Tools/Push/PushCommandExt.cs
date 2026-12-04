@@ -42,7 +42,7 @@ public static class PushCommandExt
         }
         catch (Exception ex)
         {
-            throw new PushHeadersIncorrectException();
+            throw new HeadersIncorrectException();
         }
 
         PluginManifestEntity manifest = await PluginValidatorCommandExt.ValidatePackageAsync(input);
