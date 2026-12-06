@@ -3,8 +3,12 @@
 internal sealed record ConfigurationPayload
 {
     public string WorkingDir { get; init; } = default!;
+    public string EnvironmentName { get; init; } = default!;
     public bool ExitAtLaunch { get; init; }
     public bool DebugMode { get; init; }
+    public bool SkipPanel { get; init; }
+    public string? PanelVersion { get; init; }
+    public bool Preview { get; init; }
     public bool HotReload { get; init; }
     public bool SkipSubSystemRebuild { get; init; }
     public bool SkipServiceRebuild { get; init; }

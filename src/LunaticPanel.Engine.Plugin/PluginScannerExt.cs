@@ -19,7 +19,7 @@ public static class PluginScannerExt
         Console.WriteLine($"Plugin Root: {locationForPlugins}");
         foreach (var dir in Directory.EnumerateDirectories(locationForPlugins))
         {
-            var dll = FindPluginDllInDirectory(dir, sharedType, sharedAssemblies, p => processed.Add(p));
+            var dll = FindPluginDllInDirectory(dir, sharedType, sharedAssemblies, processed.Add);
             if (dll == default)
             {
                 Console.Out.WriteLine($"No Plugin Found In: {dir}");

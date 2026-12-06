@@ -18,32 +18,38 @@ internal sealed class DeploymentService
     private readonly string _operatingSystemImgFile;
     private readonly string _serviceInstalledFile;
     private readonly string _wslDataFolder;
-    private readonly string _deployEnvironmentName = "lpcli_deploy";
+    private string DeployEnvironmentName => Configuration.EnvironmentName;
     private readonly string[] _systemDependencies = [
-        "wget"
+            "wget"
+        ];
+
+    private readonly string[] _officialPlugins = [
+            "LunaticPanel.PackageManager"
         ];
     private readonly string _tempLocation;
     private bool _skipStep = false;
+    private NuGetVersion? _targetPanel;
     public ConfigurationPayload Configuration { get; }
     public DeploymentService(ConfigurationPayload configuration)
     {
+        Configuration = configuration;
         var tmp = Path.GetTempPath();
-        _tempLocation = Path.Combine(tmp, "lpcli", "temp");
-        var snapLocation = Path.Combine(_tempLocation, "snapshots");
-        var cliWSLDataTmp = Path.Combine(_tempLocation, "data");
+        _tempLocation = Pathf.Combine(tmp, "lpcli", Configuration.EnvironmentName);
+        var snapLocation = Pathf.Combine(_tempLocation, "snapshots");
+        var cliWSLDataTmp = Pathf.Combine(_tempLocation, "data");
         if (!Directory.Exists(cliWSLDataTmp))
             Directory.CreateDirectory(cliWSLDataTmp);
-        _operatingSystemImgFile = Path.Combine(_tempLocation, "os_debian.tar.gz");
-        _serviceInstalledFile = Path.Combine(_tempLocation, "os_debian_service.tar.gz");
+        _operatingSystemImgFile = Pathf.Combine(_tempLocation, "os_debian.tar.gz");
+        _serviceInstalledFile = Pathf.Combine(_tempLocation, "os_debian_service.tar.gz");
         _wslDataFolder = cliWSLDataTmp;
-        Configuration = configuration;
         if (!string.IsNullOrWhiteSpace(Configuration.Snap))
         {
-            var snapshotLocation = Path.Combine(snapLocation, $"{Configuration.Snap}.tar.gz");
+            var snapshotLocation = Pathf.Combine(snapLocation, $"{Configuration.Snap}.tar.gz");
             _skipStep = File.Exists(snapshotLocation);
             CrazyReportConsole.ReportInfo($"Snapshot Mode ({_skipStep}): {Configuration.Snap} ({snapshotLocation})");
         }
-
+        if (Configuration.PanelVersion != default)
+            _targetPanel = NuGetVersion.Parse(Configuration.PanelVersion);
     }
 
     public async Task CleanUp(bool soft, CancellationToken ct = default)
@@ -52,28 +58,28 @@ internal sealed class DeploymentService
         CrazyReportConsole.ReportInfo($"Temp: {_tempLocation}");
         if (!soft)
         {
-            bool deployExist = await WslDistroExists(_deployEnvironmentName);
+            bool deployExist = await WslDistroExists(DeployEnvironmentName);
             if (deployExist)
-                await DestroyAsync(_deployEnvironmentName);
+                await DestroyAsync(DeployEnvironmentName);
             if (Directory.Exists(_tempLocation))
                 Directory.Delete(_tempLocation, true);
         }
         else
         {
-            if (Directory.Exists(Path.Combine(_tempLocation, "archives")))
-                Directory.Delete(Path.Combine(_tempLocation, "archives"), true);
-            if (Directory.Exists(Path.Combine(_tempLocation, "build")))
-                Directory.Delete(Path.Combine(_tempLocation, "build"), true);
-            if (Directory.Exists(Path.Combine(_tempLocation, "lpkgs")))
-                Directory.Delete(Path.Combine(_tempLocation, "lpkgs"), true);
-            if (Directory.Exists(Path.Combine(_tempLocation, "lpkgs_unpack")))
-                Directory.Delete(Path.Combine(_tempLocation, "lpkgs_unpack"), true);
-            if (Directory.Exists(Path.Combine(_tempLocation, "publish")))
-                Directory.Delete(Path.Combine(_tempLocation, "publish"), true);
-            if (Directory.Exists(Path.Combine(_tempLocation, "systemd")))
-                Directory.Delete(Path.Combine(_tempLocation, "systemd"), true);
-            if (File.Exists(Path.Combine(_tempLocation, "bootstrap.json")))
-                File.Delete(Path.Combine(_tempLocation, "bootstrap.json"));
+            if (Directory.Exists(Pathf.Combine(_tempLocation, "archives")))
+                Directory.Delete(Pathf.Combine(_tempLocation, "archives"), true);
+            if (Directory.Exists(Pathf.Combine(_tempLocation, "build")))
+                Directory.Delete(Pathf.Combine(_tempLocation, "build"), true);
+            if (Directory.Exists(Pathf.Combine(_tempLocation, "lpkgs")))
+                Directory.Delete(Pathf.Combine(_tempLocation, "lpkgs"), true);
+            if (Directory.Exists(Pathf.Combine(_tempLocation, "lpkgs_unpack")))
+                Directory.Delete(Pathf.Combine(_tempLocation, "lpkgs_unpack"), true);
+            if (Directory.Exists(Pathf.Combine(_tempLocation, "publish")))
+                Directory.Delete(Pathf.Combine(_tempLocation, "publish"), true);
+            if (Directory.Exists(Pathf.Combine(_tempLocation, "systemd")))
+                Directory.Delete(Pathf.Combine(_tempLocation, "systemd"), true);
+            if (File.Exists(Pathf.Combine(_tempLocation, "bootstrap.json")))
+                File.Delete(Pathf.Combine(_tempLocation, "bootstrap.json"));
         }
 
 
@@ -82,22 +88,24 @@ internal sealed class DeploymentService
 
     public async Task HotReloadAsync(CancellationToken ct = default)
     {
-        bool lp_exist = await WslDistroExists(_deployEnvironmentName);
+        if (!Configuration.SkipPanel && Configuration.PanelVersion == default)
+            await GetOfficialTargetVersion(ct);
+
+        bool lp_exist = await WslDistroExists(DeployEnvironmentName);
         if (!lp_exist)
         {
             CrazyReportConsole.ReportInfo("No WSL Instance Exist, Creating...");
             await DeployAsync(ct);
             return;
         }
-        await StartAsync(_deployEnvironmentName);
+        await StartAsync(DeployEnvironmentName);
         await StopServicesAsync(ct);
         if (!Configuration.SkipServiceRebuild)
             await BuildAndCopyServicesAsync(ct);
 
-
         CrazyReportConsole.ReportInfo("Clearing PreInstalled Plugin Folder.");
-        await RunAsync(_deployEnvironmentName, "[ -d /var/lib/lunaticpanel/.plugins ] && rm -rf /var/lib/lunaticpanel/.plugins || true");
-        await RunAsync(_deployEnvironmentName, "[ -d /srv/lunaticpanel/plugins ] && rm -R /srv/lunaticpanel/plugins || true");
+        await RunAsync(DeployEnvironmentName, "[ -d /var/lib/lunaticpanel/.plugins ] && rm -rf /var/lib/lunaticpanel/.plugins || true");
+        await RunAsync(DeployEnvironmentName, "[ -d /srv/lunaticpanel/plugins ] && rm -R /srv/lunaticpanel/plugins || true");
         foreach (var plugin in Configuration.Compose.Plugins)
             await InstallPlugin(plugin, ct);
 
@@ -106,6 +114,9 @@ internal sealed class DeploymentService
 
     public async Task DeployAsync(CancellationToken ct = default)
     {
+        if (!Configuration.SkipPanel && Configuration.PanelVersion == default)
+            await GetOfficialTargetVersion(ct);
+
         bool isFresh = false;
         Console.Out.WriteLine("Checking Distro Availability");
         bool debianExist = await WslDistroExists("Debian");
@@ -141,10 +152,10 @@ internal sealed class DeploymentService
             else
             {
                 Console.Out.WriteLine($"Use Existing '{_operatingSystemImgFile}'.");
-                bool deployExist = await WslDistroExists(_deployEnvironmentName);
+                bool deployExist = await WslDistroExists(DeployEnvironmentName);
                 if (deployExist)
                 {
-                    await DestroyAsync(_deployEnvironmentName);
+                    await DestroyAsync(DeployEnvironmentName);
                 }
             }
 
@@ -163,39 +174,35 @@ internal sealed class DeploymentService
             else
             {
                 Console.Out.WriteLine($"Use Existing '{_serviceInstalledFile}'.");
-                bool deployExist = await WslDistroExists(_deployEnvironmentName);
+                bool deployExist = await WslDistroExists(DeployEnvironmentName);
                 if (deployExist)
-                    await DestroyAsync(_deployEnvironmentName);
+                    await DestroyAsync(DeployEnvironmentName);
 
-                await ImportAsync(_deployEnvironmentName, _wslDataFolder, _serviceInstalledFile);
+                await ImportAsync(DeployEnvironmentName, _wslDataFolder, _serviceInstalledFile);
             }
         }
         else
         {
-            bool deployExist = await WslDistroExists(_deployEnvironmentName);
+            bool deployExist = await WslDistroExists(DeployEnvironmentName);
             if (deployExist)
-                await DestroyAsync(_deployEnvironmentName);
-            await ImportAsync(_deployEnvironmentName, _wslDataFolder, Path.Combine(_tempLocation, "snapshots", $"{Configuration.Snap}.tar.gz"));
+                await DestroyAsync(DeployEnvironmentName);
+            await ImportAsync(DeployEnvironmentName, _wslDataFolder, Pathf.CombineReadyFile([_tempLocation, "snapshots"], $"{Configuration.Snap}.tar.gz"));
         }
-
-
-
-
 
         await InstallPlugins(ct);
         await RunPostProcessing(ct);
-        await ShudownAsync(_deployEnvironmentName);
-        await StartAsync(_deployEnvironmentName);
+        await ShudownAsync(DeployEnvironmentName);
+        await StartAsync(DeployEnvironmentName);
         //foreach (var item in Configuration.Compose.Services)
         //    await RunAsync(_deployEnvironmentName, $"systemctl status {item.ServiceName} || true");
 
-        await RunAsync(_deployEnvironmentName, $"cat /var/lib/lunaticpanel/config/bootstrap.json");
+        await RunAsync(DeployEnvironmentName, $"cat /var/lib/lunaticpanel/config/bootstrap.json");
         await FinalizeDeployment();
     }
     private async Task RunPostProcessing(CancellationToken ct = default)
     {
         var tmp = Path.GetTempPath();
-        var cliArchivesTmp = Path.Combine(_tempLocation, "archives");
+        var cliArchivesTmp = Pathf.Combine(_tempLocation, "archives");
         if (Directory.Exists(cliArchivesTmp))
             Directory.Delete(cliArchivesTmp, true);
         Directory.CreateDirectory(cliArchivesTmp);
@@ -221,40 +228,40 @@ internal sealed class DeploymentService
             }
             else if (!string.IsNullOrWhiteSpace(pp.Command))
             {
-                await RunAsync(_deployEnvironmentName, pp.Command!);
+                await RunAsync(DeployEnvironmentName, pp.Command!);
                 continue;
             }
             else if (!string.IsNullOrWhiteSpace(pp.DotnetProject) && !string.IsNullOrWhiteSpace(pp.PublishTo))
             {
                 Configuration.PrintDebug($"[PostProcessing]::Detected Dotnet Project to publish.");
 
-                await PublishProjectAsync(pp.DotnetProject!, true, ppVersion);
+                await PublishProjectAsync(pp.DotnetProject!, _tempLocation, true, ppVersion);
                 string filename = Path.GetFileNameWithoutExtension(pp.DotnetProject);
-                var cliPublishTmp = Path.Combine(_tempLocation, "publish");
-                finalizeFrom = Path.Combine(cliPublishTmp, filename);
+                var cliPublishTmp = Pathf.Combine(_tempLocation, "publish");
+                finalizeFrom = Pathf.Combine(cliPublishTmp, filename);
                 targetTo = pp.PublishTo;
                 Configuration.PrintDebug($"[PostProcessing]::'{finalizeFrom}' -> '{targetTo}'.");
             }
             else if (!string.IsNullOrWhiteSpace(pp.DotnetProject) && !string.IsNullOrWhiteSpace(pp.BuildTo))
             {
                 Configuration.PrintDebug($"[PostProcessing]::Detected Dotnet Project to build.");
-                await BuildProjectAsync(pp.DotnetProject!);
+                await BuildProjectAsync(pp.DotnetProject!, _tempLocation);
                 string filename = Path.GetFileNameWithoutExtension(pp.DotnetProject);
-                var cliPublishTmp = Path.Combine(_tempLocation, "build");
-                finalizeFrom = Path.Combine(cliPublishTmp, filename);
+                var cliPublishTmp = Pathf.Combine(_tempLocation, "build");
+                finalizeFrom = Pathf.Combine(cliPublishTmp, filename);
                 targetTo = pp.BuildTo;
                 Configuration.PrintDebug($"[PostProcessing]::'{finalizeFrom}' -> '{targetTo}'.");
             }
             else if (!string.IsNullOrWhiteSpace(pp.DotnetProject) && !string.IsNullOrWhiteSpace(pp.PluginPackTo))
             {
                 Configuration.PrintDebug($"[PostProcessing]::Detected Dotnet Project to Pack as LPKG.");
-                await PublishProjectAsync(pp.DotnetProject!, false, ppVersion);
+                await PublishProjectAsync(pp.DotnetProject!, _tempLocation, false, ppVersion);
                 string filename = Path.GetFileNameWithoutExtension(pp.DotnetProject);
-                var cliPublishTmp = Path.Combine(_tempLocation, "publish");
-                var buildLocation = Path.Combine(cliPublishTmp, filename);
-                var cliLpkgTmp = Path.Combine(_tempLocation, "lpkgs");
+                var cliPublishTmp = Pathf.Combine(_tempLocation, "publish");
+                var buildLocation = Pathf.Combine(cliPublishTmp, filename);
+                var cliLpkgTmp = Pathf.Combine(_tempLocation, "lpkgs");
                 var item = await PackProjectAsync(pp.DotnetProject, ct);
-                var lpkgFileLocation = Path.Combine(cliLpkgTmp, $"{item.Id}.{item.Version}.lpkg");
+                var lpkgFileLocation = Pathf.Combine(cliLpkgTmp, $"{item.Id}.{item.Version}.lpkg");
                 finalizeFrom = lpkgFileLocation;
                 if (pp.PluginPackTo.EndsWith(".lpkg"))
                     targetTo = pp.PluginPackTo;
@@ -263,7 +270,7 @@ internal sealed class DeploymentService
                 else
                     targetTo = pp.PluginPackTo + $"/{item.Id}.{item.Version}.lpkg";
 
-                await CopyFileAsync(_deployEnvironmentName, finalizeFrom, targetTo);
+                await CopyFileAsync(DeployEnvironmentName, finalizeFrom, targetTo);
 
                 Configuration.PrintDebug($"[PostProcessing]::'{finalizeFrom}' -> '{targetTo}'.");
                 continue;
@@ -310,13 +317,13 @@ internal sealed class DeploymentService
                     else throw new Exception($"{pp.Archive} not supported format.");
                 else
                     throw new Exception($"{finalizeFrom} does not exist.");
-                await CopyFileAsync(_deployEnvironmentName, tmpArchivePath, targetTo);
+                await CopyFileAsync(DeployEnvironmentName, tmpArchivePath, targetTo);
                 File.Delete(tmpArchivePath);
             }
             else if (File.Exists(finalizeFrom))
-                await CopyFileAsync(_deployEnvironmentName, finalizeFrom, targetTo);
+                await CopyFileAsync(DeployEnvironmentName, finalizeFrom, targetTo);
             else if (Directory.Exists(finalizeFrom))
-                await CopyDirAsync(_deployEnvironmentName, finalizeFrom, targetTo);
+                await CopyDirAsync(DeployEnvironmentName, finalizeFrom, targetTo);
             else
                 throw new Exception($"3: Invalid pp command {pp}");
 
@@ -326,7 +333,7 @@ internal sealed class DeploymentService
     private async Task<PackToolPluginManifestExternalPayload> InstallPlugin(PluginComposePayload plugin, CancellationToken ct = default)
     {
         NuGetVersion? pluginVersion = plugin.Version != default ? NuGetVersion.Parse(plugin.Version) : default;
-        await PublishProjectAsync(plugin.DotnetProject!, false, pluginVersion);
+        await PublishProjectAsync(plugin.DotnetProject!, _tempLocation, false, pluginVersion);
         var manifestTmp = await PackProjectAsync(plugin, ct);
         await InstallPluginInSubSystem(plugin, manifestTmp, ct);
         return manifestTmp;
@@ -342,7 +349,7 @@ internal sealed class DeploymentService
             if (_skipStep && !string.IsNullOrWhiteSpace(plugin.Snap) && plugin.Snap == Configuration.Snap)
             {
                 Configuration.PrintDebug($"[Plugin]::Snapshot Step Match Stop Skipping.");
-                string bootstrapProgressFile = Path.Combine(_tempLocation, "snapshots", $"{plugin.Snap}_bootstrap.json");
+                string bootstrapProgressFile = Pathf.Combine(_tempLocation, "snapshots", $"{plugin.Snap}_bootstrap.json");
                 if (!File.Exists(bootstrapProgressFile))
                     throw new Exception($"'{bootstrapProgressFile}' does not exist run --hard-reset to fully clear cache.");
                 bootstrapDefinition = JsonSerializer.Deserialize<List<JsonObject>>(File.ReadAllText(bootstrapProgressFile), JsonCommonExt.Options)!;
@@ -363,7 +370,7 @@ internal sealed class DeploymentService
                     continue;
                 }
                 Configuration.PrintDebug("[Plugin]::Snapshot Step Creating...");
-                var bootstrapProgressFile = Path.Combine(_tempLocation, "snapshots", $"{plugin.Snap}_bootstrap.json");
+                var bootstrapProgressFile = Pathf.Combine(_tempLocation, "snapshots", $"{plugin.Snap}_bootstrap.json");
                 if (File.Exists(bootstrapProgressFile))
                     File.Delete(bootstrapProgressFile);
                 File.WriteAllText(bootstrapProgressFile, JsonSerializer.Serialize(bootstrapDefinition, JsonCommonExt.Options));
@@ -417,15 +424,15 @@ internal sealed class DeploymentService
         string linuxFolder = manifestExternalPayload.Id.ToLower().Replace('.', '_');
         string filename = Path.GetFileNameWithoutExtension(csproj.DotnetProject!);
         var tmp = Path.GetTempPath();
-        var cliLpkgUnpackTmp = Path.Combine(_tempLocation, "lpkgs_unpack");
-        var cliLpkgDir = Path.Combine(cliLpkgUnpackTmp, linuxFolder);
-        var cliLpkgTmp = Path.Combine(_tempLocation, "lpkgs");
+        var cliLpkgUnpackTmp = Pathf.Combine(_tempLocation, "lpkgs_unpack");
+        var cliLpkgDir = Pathf.Combine(cliLpkgUnpackTmp, linuxFolder);
+        var cliLpkgTmp = Pathf.Combine(_tempLocation, "lpkgs");
 
-        var clilpkgLocal = Path.Combine(cliLpkgTmp, $"{manifestExternalPayload.Id}.{manifestExternalPayload.Version}.lpkg");
+        var clilpkgLocal = Pathf.Combine(cliLpkgTmp, $"{manifestExternalPayload.Id}.{manifestExternalPayload.Version}.lpkg");
         // /usr/lib/lunaticpanel/plugins
         //await CopyDirAsync(_deployEnvironmentName, cliLpkgDir, $"/srv/lunaticpanel/plugins/{linuxFolder}");
         ///var/lib/lunatic_panel_package/lpkgs
-        await CopyFileAsync(_deployEnvironmentName, clilpkgLocal, $"/srv/lunaticpanel/plugins/{manifestExternalPayload.Id}.{manifestExternalPayload.Version}.lpkg");
+        await CopyFileAsync(DeployEnvironmentName, clilpkgLocal, $"/srv/lunaticpanel/plugins/{manifestExternalPayload.Id}.{manifestExternalPayload.Version}.lpkg");
         //await RunAsync(_deployEnvironmentName, $"ls /srv/lunaticpanel/plugins/");
         // await CopyFileAsync(_deployEnvironmentName, clilpkgLocal, $"/var/lib/lunaticpanel_lpkg_localserver/lpkgs/awaiting/{manifestExternalPayload.Id}.{manifestExternalPayload.Version}.lpkg");
 
@@ -437,21 +444,21 @@ internal sealed class DeploymentService
     {
         string filename = Path.GetFileNameWithoutExtension(dotnetProject!);
         var tmp = Path.GetTempPath();
-        var cliPublishTmp = Path.Combine(_tempLocation, "publish");
-        var cliLpkgTmp = Path.Combine(_tempLocation, "lpkgs");
-        var cliLpkgUnpackTmp = Path.Combine(_tempLocation, "lpkgs_unpack");
+        var cliPublishTmp = Pathf.Combine(_tempLocation, "publish");
+        var cliLpkgTmp = Pathf.Combine(_tempLocation, "lpkgs");
+        var cliLpkgUnpackTmp = Pathf.Combine(_tempLocation, "lpkgs_unpack");
         if (!Directory.Exists(cliLpkgUnpackTmp))
             Directory.CreateDirectory(cliLpkgUnpackTmp);
-        var cliLpkgDir = Path.Combine(cliPublishTmp, filename);
+        var cliLpkgDir = Pathf.Combine(cliPublishTmp, filename);
         string currentFolder = AppDomain.CurrentDomain.BaseDirectory;
-        var cliPackingTool = Path.Combine(currentFolder, "LunaticPanel.Package.Tool.exe");
+        var cliPackingTool = Pathf.Combine(currentFolder, "LunaticPanel.Package.Tool.exe");
         bool useDotnetCli = false;
         var cmd = string.Empty;
         if (!File.Exists(cliPackingTool))
         {
             CrazyReportConsole.ReportWarning($"{cliPackingTool} not found falling back to dotnet LunaticPanel.Package.Tool.dll");
 
-            cliPackingTool = Path.Combine(currentFolder, "LunaticPanel.Package.Tool.dll");
+            cliPackingTool = Pathf.Combine(currentFolder, "LunaticPanel.Package.Tool.dll");
             cmd = $"{cliPackingTool} ";
             useDotnetCli = true;
         }
@@ -488,7 +495,7 @@ internal sealed class DeploymentService
     private async Task BuildAndPublishBootstrap(List<JsonObject> defs, CancellationToken ct = default)
     {
         var tmp = Path.GetTempPath();
-        var cliPublishTmp = Path.Combine(_tempLocation, "bootstrap.json");
+        var cliPublishTmp = Pathf.Combine(_tempLocation, "bootstrap.json");
         if (File.Exists(cliPublishTmp))
             File.Delete(cliPublishTmp);
 
@@ -499,25 +506,11 @@ internal sealed class DeploymentService
         };
         string json = JsonSerializer.Serialize(root, JsonCommonExt.Options);
         File.WriteAllText(cliPublishTmp, json);
-        await CopyFileAsync(_deployEnvironmentName, cliPublishTmp, "/var/lib/lunaticpanel/config/bootstrap.json");
+        await CopyFileAsync(DeployEnvironmentName, cliPublishTmp, "/var/lib/lunaticpanel/config/bootstrap.json");
 
 
     }
-    private async Task InstallServicesAsync(CancellationToken ct = default)
-    {
-        Console.Out.WriteLine("Requires Fresh Service Deployment.");
-        bool deployExist = await WslDistroExists(_deployEnvironmentName);
-        if (deployExist)
-        {
-            await DestroyAsync(_deployEnvironmentName);
-        }
-        await ImportAsync(_deployEnvironmentName, _wslDataFolder, _operatingSystemImgFile);
-        await PrintDistros();
-        await DeployServicesAsync(ct);
-        await ExportAsync(_deployEnvironmentName, _serviceInstalledFile);
-        await PrintDistros();
-        await StartAsync(_deployEnvironmentName);
-    }
+
     private async Task<bool> InstallDistro(CancellationToken ct = default)
     {
         Console.Out.WriteLine("Requires Fresh Distro.");
@@ -540,11 +533,11 @@ internal sealed class DeploymentService
             else
                 toOpen = Configuration.Compose.Services.Where(p => p.Show);
             foreach (var item in toOpen)
-                serviceShown.Add(ShowServiceAsync(_deployEnvironmentName, item.ServiceName!));
+                serviceShown.Add(ShowServiceAsync(DeployEnvironmentName, item.ServiceName!));
 
         }
         if (Configuration.OpenShell)
-            serviceShown.Add(ShowShellAsync(_deployEnvironmentName));
+            serviceShown.Add(ShowShellAsync(DeployEnvironmentName));
         if (!Configuration.ExitAtLaunch)
         {
             await WaitForCtrlCAsync();
@@ -558,7 +551,7 @@ internal sealed class DeploymentService
         if (Configuration.AutoKill)
             foreach (var item in processes)
                 item.Kill();
-        await ShudownAsync(_deployEnvironmentName);
+        await ShudownAsync(DeployEnvironmentName);
 
     }
     public Task WaitForCtrlCAsync()
@@ -602,59 +595,121 @@ internal sealed class DeploymentService
     }
     private async Task StopServicesAsync(CancellationToken ct = default)
     {
-        await RunAsync(_deployEnvironmentName, $"systemctl daemon-reload");
+        await RunAsync(DeployEnvironmentName, $"systemctl daemon-reload");
         foreach (var item in Configuration.Compose.Services)
         {
-            await RunAsync(_deployEnvironmentName, $"systemctl stop {item.ServiceName}");
+            await RunAsync(DeployEnvironmentName, $"systemctl stop {item.ServiceName}");
         }
     }
     private async Task RestartServicesAsync(CancellationToken ct = default)
     {
-        await RunAsync(_deployEnvironmentName, $"systemctl daemon-reload");
+        await RunAsync(DeployEnvironmentName, $"systemctl daemon-reload");
         foreach (var item in Configuration.Compose.Services)
         {
-            await RunAsync(_deployEnvironmentName, $"systemctl restart {item.ServiceName}");
+            await RunAsync(DeployEnvironmentName, $"systemctl restart {item.ServiceName}");
+        }
+    }
+    private async Task GetOfficialTargetVersion(CancellationToken ct = default)
+    {
+        HttpClient http = new();
+        try
+        {
+            NuGetVersion targetV;
+            var stable = await http.GetStringAsync("https://update.lunaticpanel.com/release/stable.txt");
+            var stableStr = stable.ClearNewLines().ClearSpaces();
+            CrazyReportConsole.ReportInfo($"Latest Stable is {stableStr}");
+            targetV = NuGetVersion.Parse(stableStr);
+            if (Configuration.Preview)
+            {
+                var preview = await http.GetStringAsync("https://update.lunaticpanel.com/release/preview.txt");
+                var previewStr = preview.ClearNewLines().ClearSpaces();
+                var previewV = NuGetVersion.Parse(preview.ClearNewLines().ClearSpaces());
+                CrazyReportConsole.ReportInfo($"Latest Preview is {previewStr}");
+                if (previewV > targetV)
+                    targetV = previewV;
+            }
+            _targetPanel = targetV;
+        }
+        catch (System.Exception)
+        {
+            throw;
+        }
+        finally
+        {
+            http.Dispose();
+        }
+
+    }
+
+    #region "Services"
+    private async Task InstallServicesAsync(CancellationToken ct = default)
+    {
+        Console.Out.WriteLine("Requires Fresh Service Deployment.");
+        bool deployExist = await WslDistroExists(DeployEnvironmentName);
+        if (deployExist)
+        {
+            await DestroyAsync(DeployEnvironmentName);
+        }
+        await ImportAsync(DeployEnvironmentName, _wslDataFolder, _operatingSystemImgFile);
+        await PrintDistros();
+        await DeployServicesAsync(ct);
+        await ExportAsync(DeployEnvironmentName, _serviceInstalledFile);
+        await PrintDistros();
+        await StartAsync(DeployEnvironmentName);
+    }
+
+    private async Task InstallOfficialPanelAsync(CancellationToken ct = default)
+    {
+        var cliDownloadTarget = Pathf.Combine(_tempLocation, "download");
+        var fileTarget = Pathf.CombineReadyFile(cliDownloadTarget, $"{_targetPanel}.install");
+        if (!File.Exists(fileTarget)) // Never Redownload Existing
+        {
+            string cmd = $"wget -qO /tmp/panel_setup.sh https://raw.githubusercontent.com/mshimshon/LunaticPanel/main/panel_setup.sh && /bin/bash /tmp/panel_setup.sh '{string.Join(' ', _officialPlugins)}' {_targetPanel}";
+            await RunAsync(DeployEnvironmentName, cmd);
+            File.Create(fileTarget);
         }
     }
 
     private async Task BuildAndCopyServicesAsync(CancellationToken ct = default)
     {
-        foreach (var item in Configuration.Compose.Services.Where(p => File.Exists(p.DotnetProject)))
+        if (!Configuration.SkipPanel)
+            await InstallOfficialPanelAsync(ct);
+        foreach (var item in Configuration.Compose.Services.Where(p => !string.IsNullOrWhiteSpace(p.DotnetProject)).Where(p => File.Exists(p.DotnetProject)))
             await PublishDotnetService(item);
-        foreach (var item in Configuration.Compose.Services.Where(p => File.Exists(p.DotnetProject)))
+
+        foreach (var item in Configuration.Compose.Services.Where(p => !string.IsNullOrWhiteSpace(p.DotnetProject)).Where(p => File.Exists(p.DotnetProject)))
             await CopyDotnetServices(item);
-
-
     }
 
     private async Task DeployServicesAsync(CancellationToken ct = default)
     {
-        await BuildAndCopyServicesAsync(ct);
         foreach (var item in Configuration.Compose.Services.Where(p => p.DebUrl != default))
             await DownloadInstallDep(item);
+
+        await BuildAndCopyServicesAsync(ct);
 
         foreach (var item in Configuration.Compose.Services)
         {
             string serviceFile = GenerateServiceFile(item);
-            await CopyFileAsync(_deployEnvironmentName, serviceFile, $"/etc/systemd/system/{item.ServiceName}.service");
+            await CopyFileAsync(DeployEnvironmentName, serviceFile, $"/etc/systemd/system/{item.ServiceName}.service");
         }
-        await RunAsync(_deployEnvironmentName, $"systemctl daemon-reload");
+        await RunAsync(DeployEnvironmentName, $"systemctl daemon-reload");
 
         foreach (var item in Configuration.Compose.Services)
-            await RunAsync(_deployEnvironmentName, $"systemctl enable {item.ServiceName}");
+            await RunAsync(DeployEnvironmentName, $"systemctl enable {item.ServiceName}");
 
-        await ShudownAsync(_deployEnvironmentName);
+        await ShudownAsync(DeployEnvironmentName);
 
     }
 
     private string GenerateServiceFile(ServiceComposePayload serviceComposePayload)
     {
         var tmp = Path.GetTempPath();
-        var cliSysmdTmp = Path.Combine(_tempLocation, "systemd");
+        var cliSysmdTmp = Pathf.Combine(_tempLocation, "systemd");
         if (Directory.Exists(cliSysmdTmp))
             Directory.Delete(cliSysmdTmp, true);
         Directory.CreateDirectory(cliSysmdTmp);
-        var serviceFileTmp = Path.Combine(cliSysmdTmp, Path.GetFileName(Path.GetTempFileName()));
+        var serviceFileTmp = Pathf.Combine(cliSysmdTmp, Path.GetFileName(Path.GetTempFileName()));
         var commandBuilder = new StringBuilder();
 
 
@@ -671,11 +726,10 @@ internal sealed class DeploymentService
         commandBuilder.AppendLine($"ExecStart={serviceComposePayload.ExecStart} {serviceComposePayload.StartupParameters ?? ""}");
         commandBuilder.AppendLine("Restart=always");
         commandBuilder.AppendLine("RestartSec=5s");
+
         foreach (var item in serviceComposePayload.Environment)
-        {
             commandBuilder.AppendLine($"Environment={item}");
 
-        }
         commandBuilder.AppendLine($"LogsDirectory={serviceComposePayload.ServiceName}");
         commandBuilder.AppendLine(); // Empty line separator
         commandBuilder.AppendLine("[Install]");
@@ -686,42 +740,43 @@ internal sealed class DeploymentService
         return serviceFileTmp;
     }
 
-    private async Task DownloadInstallDep(ServiceComposePayload serviceComposePayload)
-    {
-        await RunAsync(_deployEnvironmentName, $"wget '{serviceComposePayload.DebUrl!}' -O '/tmp/{serviceComposePayload.ServiceName}.deb");
-        await RunAsync(_deployEnvironmentName, $"apt install -y '/tmp/{serviceComposePayload.ServiceName}.deb");
-    }
-
     private async Task PublishDotnetService(ServiceComposePayload serviceComposePayload)
     {
         NuGetVersion? version = serviceComposePayload.Version != default ? NuGetVersion.Parse(serviceComposePayload.Version) : default;
 
-        await PublishProjectAsync(serviceComposePayload.DotnetProject!, true, version);
+        await PublishProjectAsync(serviceComposePayload.DotnetProject!, _tempLocation, true, version);
     }
 
     private async Task CopyDotnetServices(ServiceComposePayload serviceComposePayload)
     {
         string filename = Path.GetFileNameWithoutExtension(serviceComposePayload.DotnetProject!);
-        var tmp = Path.GetTempPath();
-        var cliPublishTmp = Path.Combine(_tempLocation, "publish");
-        var cliProjectOutput = Path.Combine(cliPublishTmp, filename);
-        await RunAsync(_deployEnvironmentName, $"[ -d {serviceComposePayload.WorkingDir!} ] && rm -rf {serviceComposePayload.WorkingDir!} || true");
-        await CopyDirAsync(_deployEnvironmentName, cliProjectOutput, serviceComposePayload.WorkingDir!);
-        await RunAsync(_deployEnvironmentName, $"ls '{serviceComposePayload.WorkingDir}'");
-        //
+        var cliPublishTmp = Pathf.Combine(_tempLocation, "publish");
+        var cliProjectOutput = Pathf.Combine(cliPublishTmp, filename);
+        await RunAsync(DeployEnvironmentName, $"[ -d {serviceComposePayload.WorkingDir!} ] && rm -rf {serviceComposePayload.WorkingDir!} || true");
+        await CopyDirAsync(DeployEnvironmentName, cliProjectOutput, serviceComposePayload.WorkingDir!);
+        await RunAsync(DeployEnvironmentName, $"ls '{serviceComposePayload.WorkingDir}'");
         Console.Out.WriteLine($"Service Target -> '{serviceComposePayload.ExecStart}'");
-        await RunAsync(_deployEnvironmentName, $"[ -f '{serviceComposePayload.ExecStart}' ] || exit 1");
-        await RunAsync(_deployEnvironmentName, $"chmod +x '{serviceComposePayload.ExecStart}'");
+        await RunAsync(DeployEnvironmentName, $"[ -f '{serviceComposePayload.ExecStart}' ] || exit 1");
+        await RunAsync(DeployEnvironmentName, $"chmod +x '{serviceComposePayload.ExecStart}'");
     }
+
+    #endregion
+
+    private async Task DownloadInstallDep(ServiceComposePayload serviceComposePayload)
+    {
+        await RunAsync(DeployEnvironmentName, $"wget '{serviceComposePayload.DebUrl!}' -O '/tmp/{serviceComposePayload.ServiceName}.deb");
+        await RunAsync(DeployEnvironmentName, $"apt install -y '/tmp/{serviceComposePayload.ServiceName}.deb");
+    }
+
     private async Task CreateSnapshot(string snap, CancellationToken ct = default)
     {
-        string file = Path.Combine(_tempLocation, "snapshots", $"{snap}.tar.gz");
-        if (!Directory.Exists(Path.Combine(_tempLocation, "snapshots")))
-            Directory.CreateDirectory(Path.Combine(_tempLocation, "snapshots"));
+        string file = Pathf.Combine(_tempLocation, "snapshots", $"{snap}.tar.gz");
+        if (!Directory.Exists(Pathf.Combine(_tempLocation, "snapshots")))
+            Directory.CreateDirectory(Pathf.Combine(_tempLocation, "snapshots"));
         if (File.Exists(file))
             File.Delete(file);
-        await ShudownAsync(_deployEnvironmentName);
-        await ExportAsync(_deployEnvironmentName, file);
-        await StartAsync(_deployEnvironmentName);
+        await ShudownAsync(DeployEnvironmentName);
+        await ExportAsync(DeployEnvironmentName, file);
+        await StartAsync(DeployEnvironmentName);
     }
 }

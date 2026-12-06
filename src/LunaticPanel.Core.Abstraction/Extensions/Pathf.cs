@@ -34,6 +34,43 @@ public static class Pathf
         return path;
     }
 
+
+    public static string ToWindowsPath(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        return path.Replace('/', '\\');
+    }
+
+    public static string ToWindowsPath(string path, char driveLetter)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        if (!char.IsAsciiLetter(driveLetter))
+            throw new ArgumentException("Drive letter must be A-Z.", nameof(driveLetter));
+
+        string trimmed = path.TrimStart('/', '\\').Replace('/', '\\');
+        return $"{char.ToUpperInvariant(driveLetter)}:\\{trimmed}";
+    }
+
+    /// <summary>
+    /// Converts a Windows path to a Git Bash / MSYS2 style POSIX path (e.g., C:\foo -> /c/foo).
+    /// </summary>
+    public static string ToPosixPath(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+
+        string normalized = path.Replace('\\', '/');
+
+        // Only treat as a drive letter if the colon is the second character (e.g., "C:/...")
+        if (normalized.Length >= 2 && normalized[1] == ':' && char.IsAsciiLetter(normalized[0]))
+        {
+            char drive = char.ToLowerInvariant(normalized[0]);
+            string rest = normalized.Length > 2 ? normalized[2..].TrimStart('/') : string.Empty;
+            return $"/{drive}/{rest}".TrimEnd('/');
+        }
+
+        return normalized;
+    }
+
     /// <summary>
     /// Ensures the specified directory exists and returns a file path within it.
     /// A trailing directory separator is added when missing. The file itself is not created.

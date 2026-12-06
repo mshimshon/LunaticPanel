@@ -6,6 +6,7 @@ using LunaticPanel.Core.Abstraction.Messaging.EngineBus;
 using LunaticPanel.Core.Abstraction.Messaging.EventBus;
 using LunaticPanel.Core.Abstraction.Messaging.EventScheduledBus;
 using LunaticPanel.Core.Abstraction.Messaging.QuerySystem;
+using LunaticPanel.Core.Abstraction.Plugin;
 using LunaticPanel.Core.Abstraction.Tools;
 using LunaticPanel.Core.Abstraction.Tools.EventScheduler;
 using LunaticPanel.Core.Abstraction.Widgets;
@@ -15,6 +16,7 @@ using LunaticPanel.Core.Messaging.EventBus;
 using LunaticPanel.Core.Messaging.EventScheduledBus;
 using LunaticPanel.Core.Messaging.QuerySystem;
 using LunaticPanel.Core.Utils;
+using LunaticPanel.Core.Utils.Abstraction.Logging;
 using LunaticPanel.Engine.Bootstraper;
 using LunaticPanel.Engine.Bootstraper.Engine;
 using LunaticPanel.Engine.Infrastructure;
@@ -28,7 +30,9 @@ using MaksimShimshon.Mediator;
 using Microsoft.AspNetCore.Builder;
 using MudBlazor;
 using MudBlazor.Services;
+using NuGet.Versioning;
 using StatePulse.Net;
+using System.Reflection;
 namespace LunaticPanel.Engine;
 
 public static class RegisterServicesExt
@@ -37,10 +41,37 @@ public static class RegisterServicesExt
     private readonly static EventBusRegistry _eventBusRegistry = new();
     private readonly static EventScheduledBusRegistry _eventScheduledBusRegistry = new();
     private readonly static QueryBusRegistry _queryBusRegistry = new();
+    private static NuGetVersion? _version;
+    public static NuGetVersion Version
+    {
+        get
+        {
+            if (_version == default)
+            {
+                var panelVersion = typeof(IPlugin).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+                _version = NuGetVersion.Parse(panelVersion);
+            }
+            return _version;
+        }
+    }
     public static IBootstrap BuildBootstrap(this WebApplicationBuilder builder)
     {
         builder.Services.AddLunaticPanelServices();
         return new Bootstraper.Engine.Bootstraper(builder.Services, builder.Configuration);
+    }
+
+    public static void PrintStartupBanner(this WebApplicationBuilder builder)
+    {
+        CrazyReportConsole.ReportInfo("  ─────────────────────────────────────────────────────────────────────────────────────────────────");
+        CrazyReportConsole.ReportWarning("  ██╗     ██╗   ██╗███╗   ██╗ █████╗ ████████╗██╗ ██████╗██████╗  █████╗ ███╗   ██╗███████╗██╗     ");
+        CrazyReportConsole.ReportWarning("  ██║     ██║   ██║████╗  ██║██╔══██╗╚══██╔══╝██║██╔════╝██╔══██╗██╔══██╗████╗  ██║██╔════╝██║     ");
+        CrazyReportConsole.ReportWarning("  ██║     ██║   ██║██╔██╗ ██║███████║   ██║   ██║██║     ██████╔╝███████║██╔██╗ ██║█████╗  ██║     ");
+        CrazyReportConsole.ReportWarning("  ██║     ██║   ██║██║╚██╗██║██╔══██║   ██║   ██║██║     ██╔═══╝ ██╔══██║██║╚██╗██║██╔══╝  ██║     ");
+        CrazyReportConsole.ReportWarning("  ███████╗╚██████╔╝██║ ╚████║██║  ██║   ██║   ██║╚██████╗██║     ██║  ██║██║ ╚████║███████╗███████╗");
+        CrazyReportConsole.ReportWarning("  ╚══════╝ ╚═════╝ ╚═╝  ╚═══╝╚═╝  ╚═╝   ╚═╝   ╚═╝ ╚═════╝╚═╝     ╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝╚══════╝");
+        CrazyReportConsole.ReportInfo($"  ─────────────────────────────────────────────────────────────────────────────────────────────────");
+        CrazyReportConsole.ReportInfo($"   LunaticPanel •  Version {Version}");
+        CrazyReportConsole.ReportInfo($"  ─────────────────────────────────────────────────────────────────────────────────────────────────");
     }
     public static IServiceCollection AddLunaticPanelServices(this IServiceCollection services)
     {

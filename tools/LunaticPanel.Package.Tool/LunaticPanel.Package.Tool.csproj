@@ -6,7 +6,7 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<PackAsTool>true</PackAsTool>
-		<ToolCommandName>lpkg-cli</ToolCommandName>
+		<ToolCommandName>lpkg</ToolCommandName>
 		<Title>$(AssemblyName)</Title>
 		<Version>$(GlobalVersion)</Version>
 		<InformationalVersion>$(GlobalVersion)</InformationalVersion>

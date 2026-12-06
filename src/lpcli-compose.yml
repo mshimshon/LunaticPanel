@@ -7,8 +7,8 @@ apt:
   - "screen"
   - "curl"
 services:
-    - dotnet_project: "./LunaticPanel.Hybrid/LunaticPanel.Hybrid.Web/LunaticPanel.Hybrid.Web.csproj"
-      service_name: "lunaticpanel"
+    - service_name: "lunaticpanel"
+      dotnet_project: "./LunaticPanel.Hybrid/LunaticPanel.Hybrid.Web/LunaticPanel.Hybrid.Web.csproj"
       # https:// to the location of deb release file we want.
       # deb_url: ""
       startup_parameters: "--urls \"http://localhost:10001;\""
@@ -31,8 +31,6 @@ services:
         - "DOTNET_TieredPGO=0" # Turn off aggressive Profile-Guided dynamic optimizations
         - "DOTNET_HotReload_Enabled=0" # Lock engine metadata tables into live-editable states
       show: true
-      depends_on:
-          - lpkg_localserver
 
     - dotnet_project: "../tools/LunaticPanel.Package.LocalServer/LunaticPanel.Package.LocalServer.csproj"
       service_name: "lpkg_localserver"
