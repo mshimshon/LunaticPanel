@@ -1,10 +1,14 @@
+using LunaticPanel.Core.Abstraction.Plugin;
+using LunaticPanel.Core.Utils.Abstraction.Logging;
 using LunaticPanel.Engine;
 using LunaticPanel.Engine.Bootstraper;
 using LunaticPanel.Engine.Bootstraper.Engine;
 using MudBlazor;
 using System.Diagnostics;
+using System.Reflection;
 using App = LunaticPanel.Hybrid.Web.App;
 var builder = WebApplication.CreateBuilder(args);
+builder.PrintStartupBanner();
 bool waitForDebugger = args.Contains("--debugger", StringComparer.OrdinalIgnoreCase) || bool.TryParse(Environment.GetEnvironmentVariable("LP_WAIT_FOR_DEBUGGER"), out var wait) && wait;
 if (waitForDebugger)
 {
