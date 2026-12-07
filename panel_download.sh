@@ -90,7 +90,7 @@ if [ -n "$PLUGINS_ARG" ]; then
     PLUGIN_DOWNLOAD_URL="https://github.com/${REPO}/releases/download/${LATEST_TAG}/${EXPECTED_LPKG}"
 
     echo "📥 Downloading plugin: ${EXPECTED_LPKG}..."
-    wget --tries=3 "$PLUGIN_DOWNLOAD_URL" -O "${SETUP_DIR}/preinstalled/${EXPECTED_LPKG}"
+    wget --tries=3 "$PLUGIN_DOWNLOAD_URL" -O "${SETUP_DIR}/preinstalled/${EXPECTED_LPKG}" || exit 1
 
     if [ ! -s "${SETUP_DIR}/preinstalled/${EXPECTED_LPKG}" ]; then
       echo "Error: Downloaded plugin archive ${EXPECTED_LPKG} failed or is empty." >&2
