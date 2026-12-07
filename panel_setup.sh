@@ -146,7 +146,6 @@ fi
 # --- PHASE 1: DOWNLOAD ENGINE ---
 SCRIPT_DOWNLOAD="panel_download.sh"
 
-echo "⚠️ Local execution script ./${SCRIPT_DOWNLOAD} is missing!"
 echo "📥 Downloading fresh script from the main branch of ${REPO}..."
 
 wget -qO "./${SCRIPT_DOWNLOAD}" "https://raw.githubusercontent.com/${REPO}/main/${SCRIPT_DOWNLOAD}"
@@ -166,7 +165,6 @@ echo "⚙️ Executing download sequence..."
 # --- PHASE 2: INSTALL ENGINE (Triggers only if Phase 1 succeeds) ---
 SCRIPT_INSTALL="panel_install.sh"
 
-  echo "⚠️ Local execution script ./${SCRIPT_INSTALL} is missing!"
   echo "📥 Downloading fresh script from the main branch of ${REPO}..."
 
   wget -qO "./${SCRIPT_INSTALL}" "https://raw.githubusercontent.com/${REPO}/main/${SCRIPT_INSTALL}"

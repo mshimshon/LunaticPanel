@@ -36,7 +36,7 @@ fi
 mkdir -p "$WORKING_DIR"
 
 mkdir -p "$SETUP_DIR/extracted"
-mkdir -p "$SETUP_DIR/preinstalled"
+mkdir -p "$SETUP_DIR/plugins"
 rm -rf "$SETUP_DIR/extracted"/{*,.[!.]*,..?*} 2>/dev/null || true
 
 # Verify the core DLL exists in the target directory
@@ -53,14 +53,14 @@ cp -r "$SETUP_DIR/extracted"/. "$WORKING_DIR"/ || exit 1
     echo "Panel Installed => $WORKING_DIR"
 ls  "$WORKING_DIR"
 
-lpkg_files=("${SETUP_DIR}/preinstalled"/*.lpkg)
+lpkg_files=("${SETUP_DIR}/plugins"/*.lpkg)
 mkdir -p "$WORKING_DIR/plugins"
 
 if [ -f "${lpkg_files[0]}" ]; then
     echo "Found plugins. Copying modules..."
-    cp "${SETUP_DIR}/preinstalled"/*.lpkg "$WORKING_DIR/plugins"/ || exit 1
+    cp "${SETUP_DIR}/plugins"/*.lpkg "$WORKING_DIR/plugins"/ || exit 1
 else
-    echo "Preinstalled directory is empty or has no .lpkg files. Skipping safely."
+    echo "plugins directory is empty or has no .lpkg files. Skipping safely."
 fi
 
 rm -rf "$SETUP_DIR"/{*,.[!.]*,..?*} 2>/dev/null || true
