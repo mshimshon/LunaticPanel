@@ -516,7 +516,7 @@ internal sealed class DeploymentService
         Console.Out.WriteLine("Requires Fresh Distro.");
         await InstallOfficialDebian();
         await SubsystemConfigure(ct);
-        await InstallDotnetAsync(DeployEnvironmentName, ct);
+        await InstallDotnetAsync("Debian", ct);
         await ShudownAsync("Debian");
         await ExportAsync("Debian", _operatingSystemImgFile);
         await DestroyAsync("Debian");
