@@ -91,52 +91,62 @@ public class PluginDiscovery : IPluginDiscovery, IDisposable
         }
     }
 
-    internal bool ValidateInstalledPackage(PluginManifestEntity testing, PluginManifestEntity current)
+    internal bool ValidateInstalledPackage(PluginManifestEntity incoming, PluginManifestEntity current)
     {
-        var testingVersion = NuGetVersion.Parse(testing.Version);
+        var incomingVersion = NuGetVersion.Parse(incoming.Version);
         var installedVersion = NuGetVersion.Parse(current.Version);
         var installedPanelVersion = NuGetVersion.Parse(current.PanelVersion);
-        bool preInstalledMoreRecent = testingVersion > installedVersion;
-        if (preInstalledMoreRecent)
-            System.Console.WriteLine($"Incoming Package '{testing.Id} v{testing.Version}' is more recent than current '{current.Id} v{current.Version}'".Yellow());
+
+        bool incomingIsMoreRecent = incomingVersion > installedVersion;
+        if (incomingIsMoreRecent)
+            System.Console.WriteLine($"Incoming Package '{incoming.Id} v{incoming.Version}' is more recent than current '{current.Id} v{current.Version}'".Yellow());
 
         bool installedIncompatiblePanel = installedPanelVersion.Major != _currentPanelVersion.Major || installedPanelVersion > _currentPanelVersion;
-
         if (installedIncompatiblePanel)
-            System.Console.WriteLine($"Current Package '{current.Id} v{installedVersion}' is more recent panel SDK is now incompatible.".Yellow());
+            System.Console.WriteLine($"Current Package '{current.Id} v{installedVersion}' panel SDK ({installedPanelVersion}) is incompatible with ({_currentPanelVersion}).".Yellow());
 
-        return !preInstalledMoreRecent && !installedIncompatiblePanel;
+        return !incomingIsMoreRecent && !installedIncompatiblePanel;
     }
-
-    public bool PreInstalledRequiresRestore(string dir, PluginManifestEntity shipped, bool mustExist)
+    public bool PreInstalledRequiresRestore(string dir, PluginManifestEntity shipped)
     {
-        bool found = false;
-        bool validated = true;
-        string[] foundPackages = Directory.GetFiles(dir, $"*.lpkg", SearchOption.TopDirectoryOnly);
+        string[] foundPackages = Directory.GetFiles(dir, "*.lpkg", SearchOption.TopDirectoryOnly);
+        NuGetVersion keeping = NuGetVersion.Parse(shipped.Version);
+        string? keepLocation = null;
+
         foreach (var lpkg in foundPackages)
         {
             var manifest = PluginScannerExt.ReadManifestFromPackage(lpkg);
-            var installedVersion = NuGetVersion.Parse(manifest.Version);
-            var installedPanelVersion = NuGetVersion.Parse(manifest.PanelVersion);
             if (!manifest.Id.Equals(shipped.Id, StringComparison.OrdinalIgnoreCase))
                 continue;
-            bool delete = false;
-            if (found)
+
+            var foundVersion = NuGetVersion.Parse(manifest.Version);
+            var foundPanel = NuGetVersion.Parse(manifest.PanelVersion);
+
+            if (foundPanel.Major != _currentPanelVersion.Major || foundPanel > _currentPanelVersion)
             {
-                System.Console.WriteLine($"'{manifest.Id} duplicated found, restoring...".Yellow());
-                delete = true;
-            }
-            if (!delete)
-                delete = !ValidateInstalledPackage(shipped, manifest);
-            if (delete)
-            {
+                CrazyReportConsole.ReportWarning($"'{manifest.Id}' installed ({foundPanel}) incompatible with panel ({_currentPanelVersion})");
                 File.Delete(lpkg);
-                validated = false;
             }
-            if (!found)
-                found = true;
+            else if (keeping > foundVersion)
+            {
+                CrazyReportConsole.ReportWarning($"'{manifest.Id}' installed ({foundVersion}) is less recent than ({keeping})");
+                File.Delete(lpkg);
+            }
+            else
+            {
+                if (keepLocation != null)
+                {
+                    CrazyReportConsole.ReportWarning($"'{manifest.Id}' selected ({keeping}) is less recent or same than duplicated plugin ({foundVersion})");
+                    File.Delete(keepLocation);
+                }
+
+                CrazyReportConsole.ReportInfo($"'{manifest.Id}' taking ({foundVersion})");
+                keeping = foundVersion;
+                keepLocation = lpkg;
+            }
         }
-        return (mustExist && !found) || !validated;
+
+        return keepLocation == null;
     }
     public void ClearDirectoryFromPackage(string dir, PluginManifestEntity target)
     {
@@ -178,7 +188,7 @@ public class PluginDiscovery : IPluginDiscovery, IDisposable
 
         foreach (var preInstalled in _preInstalled)
         {
-            bool restoreRequired = PreInstalledRequiresRestore(dirInstalled, preInstalled, true);
+            bool restoreRequired = PreInstalledRequiresRestore(dirInstalled, preInstalled);
             if (restoreRequired)
             {
                 ClearDirectoryFromPackage(dirApply, preInstalled);

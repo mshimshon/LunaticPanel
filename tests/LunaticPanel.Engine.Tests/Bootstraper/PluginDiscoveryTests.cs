@@ -342,17 +342,17 @@ public class PluginDiscoveryTests : IDisposable
 
 
     [Fact]
-    public void PreInstalledRequiresRestore_ShouldRemoveDuplicateMarkedInvalid()
+    public void PreInstalledRequiresRestore_ShouldRemoveDuplicateKeepValid()
     {
         string id = "Package.Core";
         string version = "1.0.0";
         var panelTargetString = _pluginDiscovery._currentPanelVersion.ToString();
         var manifest = PackageExt.CreateFakePackage(id, id, version, panelTargetString, _pluginDiscoveryLocation.PluginLifecycleInstalledLocation);
         var manifest2 = PackageExt.CreateFakePackage(id, id, "1.2.0", panelTargetString, _pluginDiscoveryLocation.PluginLifecycleInstalledLocation);
-        bool requiresRestore = _pluginDiscovery.PreInstalledRequiresRestore(_pluginDiscoveryLocation.PluginLifecycleInstalledLocation, manifest, true);
-        Assert.True(File.Exists(manifest.PackageFileLocation));
-        Assert.False(File.Exists(manifest2.PackageFileLocation));
-        Assert.True(requiresRestore);
+        bool requiresRestore = _pluginDiscovery.PreInstalledRequiresRestore(_pluginDiscoveryLocation.PluginLifecycleInstalledLocation, manifest);
+        Assert.False(File.Exists(manifest.PackageFileLocation));
+        Assert.True(File.Exists(manifest2.PackageFileLocation));
+        Assert.False(requiresRestore);
     }
 
 
