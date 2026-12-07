@@ -25,7 +25,7 @@ PLUGINS_ARG="$1"
 
 # 2. Clear and recreate the setup directory hierarchy
 rm -rf "$SETUP_DIR"
-mkdir -p "$SETUP_DIR/preinstalled"
+mkdir -p "$SETUP_DIR/plugins"
 mkdir -p "$SETUP_DIR/extracted"
 # =================
 
@@ -71,8 +71,12 @@ echo "🚀 Proceeding to downloads..."
 # Fixed URL string: added '$' and missing '/'
 DOWNLOAD_TARGET="https://github.com/${REPO}/releases/download/${LATEST_TAG}/${MAIN_ARCHIVE}"
 echo "📥 Downloading main payload from: ${DOWNLOAD_TARGET}"
-wget -qO "${SETUP_DIR}/bin.tar.gz" "$DOWNLOAD_TARGET"
 
+if ! WGET_ERR=$(wget --tries=3 -O "${SETUP_DIR}/bin.tar.gz" "$DOWNLOAD_TARGET" 2>&1); then
+  echo "❌ Error: Failed to download core archive from ${DOWNLOAD_TARGET}" >&2
+  echo "$WGET_ERR" >&2
+  exit 1
+fi
 if [ ! -s "${SETUP_DIR}/bin.tar.gz" ]; then
   echo "Error: Downloaded core archive is empty or failed." >&2
   exit 1
@@ -90,9 +94,9 @@ if [ -n "$PLUGINS_ARG" ]; then
     PLUGIN_DOWNLOAD_URL="https://github.com/${REPO}/releases/download/${LATEST_TAG}/${EXPECTED_LPKG}"
 
     echo "📥 Downloading plugin: ${EXPECTED_LPKG}..."
-    wget --tries=3 "$PLUGIN_DOWNLOAD_URL" -O "${SETUP_DIR}/preinstalled/${EXPECTED_LPKG}" || exit 1
+    wget --tries=3 "$PLUGIN_DOWNLOAD_URL" -O "${SETUP_DIR}/plugins/${EXPECTED_LPKG}" || exit 1
 
-    if [ ! -s "${SETUP_DIR}/preinstalled/${EXPECTED_LPKG}" ]; then
+    if [ ! -s "${SETUP_DIR}/plugins/${EXPECTED_LPKG}" ]; then
       echo "Error: Downloaded plugin archive ${EXPECTED_LPKG} failed or is empty." >&2
       exit 1
     fi
