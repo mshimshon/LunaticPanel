@@ -12,15 +12,6 @@ namespace LunaticPanel.Package.Tool.Tools.Plugin;
 
 internal static class PluginUtilitiesExt
 {
-
-    private static JsonSerializerOptions _jsonSerializerOptions = new()
-    {
-#if DEBUG
-        WriteIndented = true,
-#endif
-        ReferenceHandler = ReferenceHandler.IgnoreCycles,
-        PropertyNameCaseInsensitive = true,
-    };
     public static PluginManifestEntity ReadManifestFromArchive(string input)
     {
         Console.Out.WriteLine($"Trying Read Manifest From {input}".Cyan());

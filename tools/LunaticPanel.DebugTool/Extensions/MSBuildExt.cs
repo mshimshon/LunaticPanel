@@ -5,6 +5,17 @@ namespace LunaticPanel.DebugTool.Extensions;
 
 internal static class MSBuildExt
 {
+    public static async Task InstallDotnetAsync(string deployName, CancellationToken ct = default)
+    {
+        await SubsystemExt.RunAsync(deployName, "apt update -y || exit 1");
+        await SubsystemExt.RunAsync(deployName, "apt-get install -y wget tar ca-certificates libicu-dev || exit 1");
+        await SubsystemExt.RunAsync(deployName, "wget https://dot.net/v1/dotnet-install.sh -O /tmp/dotnet-install.sh || exit 1");
+        await SubsystemExt.RunAsync(deployName, "chmod +x /tmp/dotnet-install.sh || exit 1");
+        await SubsystemExt.RunAsync(deployName, "/tmp/dotnet-install.sh --channel 10.0 --runtime aspnetcore --install-dir /usr/share/dotnet || exit 1");
+        await SubsystemExt.RunAsync(deployName, "ln -sf /usr/share/dotnet/dotnet /usr/bin/dotnet || exit 1");
+        await SubsystemExt.RunAsync(deployName, "dotnet --list-runtimes || exit 1");
+    }
+
     public static async Task PublishProjectAsync(string project, string output, bool selfContained, NuGetVersion? version)
     {
         Console.Out.WriteLine($"PublishProjectAsync ");
