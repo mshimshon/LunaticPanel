@@ -1,4 +1,5 @@
 using LunaticPanel.Core.Abstraction.Extensions;
+using LunaticPanel.Core.Utils.Abstraction.Logging;
 using LunaticPanel.Engine.Infrastructure.Interfaces;
 using System;
 using System.Text.Json;
@@ -44,7 +45,10 @@ public class PluginStateController : IPluginStateController
     {
         EnsureCreated();
         var json = File.ReadAllText(_fileLocation);
+        CrazyReportConsole.Report($"Loading Bootstrap State '{_fileLocation}'");
+
         var result = JsonSerializer.Deserialize<List<BootstrapStatusEntity>>(json, JsonCommonExt.Options)!;
+        CrazyReportConsole.ReportInfo($"Loaded Bootstrap State '{result.Count}' Known Plugins");
         return Task.FromResult(result);
     }
 

@@ -297,6 +297,7 @@ public class PluginDiscovery : IPluginDiscovery, IDisposable
     public async Task Load_Runtime(IConfiguration configuration, CancellationToken ct = default)
     {
         _bootstrapState = await _pluginStateController.LoadFile();
+        CrazyReportConsole.Report("Loading Runtime Plugins");
         foreach (var toLoad in _runtimeTargets)
         {
             var runtimeManifestFile = Path.Combine(toLoad, "manifest.json");
@@ -304,25 +305,29 @@ public class PluginDiscovery : IPluginDiscovery, IDisposable
             var runtimeManifest = PluginScannerExt.ParseManifest(manifestContent);
             var mandatory = _preInstalled.Any(p => p.Id.Equals(runtimeManifest.Id, StringComparison.OrdinalIgnoreCase));
             var committedState = _bootstrapState.SingleOrDefault(p => p.Id.Equals(runtimeManifest.Id, StringComparison.OrdinalIgnoreCase));
+            CrazyReportConsole.Report($"Analyzing {runtimeManifest.Id} v{runtimeManifest.Version}");
             if (committedState == default)
             {
                 committedState = new BootstrapStatusEntity(runtimeManifest, mandatory ? BootstrapStartupState.Enabled : BootstrapStartupState.Disabled, null);
                 _bootstrapState.Add(committedState);
             }
+            CrazyReportConsole.Report($"Current State {committedState.StartupState}.");
 
-            if (committedState.StartupState == BootstrapStartupState.Disabled)
-            {
-                CrazyReportConsole.ReportWarning($"{runtimeManifest.Id} is disabled at startup.");
-                continue;
-            }
+
             // Force Enable PreInstalled
             if (committedState.StartupState == BootstrapStartupState.Disabled && mandatory)
             {
                 CrazyReportConsole.ReportWarning($"{runtimeManifest.Id} is mandatory and cannot be disabled.");
                 _bootstrapState.Remove(committedState);
-                _bootstrapState.Add(committedState with { StartupState = mandatory ? BootstrapStartupState.Enabled : committedState.StartupState });
-            }
+                committedState = committedState with { StartupState = mandatory ? BootstrapStartupState.Enabled : committedState.StartupState };
+                _bootstrapState.Add(committedState);
 
+            }
+            if (committedState.StartupState == BootstrapStartupState.Disabled)
+            {
+                CrazyReportConsole.ReportWarning($"{runtimeManifest.Id} is disabled at startup.");
+                continue;
+            }
             try
             {
                 CrazyReportConsole.Report($"Creating Reference Loader for {runtimeManifest.Id}");
