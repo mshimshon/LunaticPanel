@@ -54,7 +54,12 @@
             </MudButton>
         }
 
-
+        @if (ViewModel.Data.Failure != default)
+        {
+            <MudAlert Severity=@Severity.Error>
+                @ViewModel.Data.Failure
+            </MudAlert>
+        }
 
         @if (!ViewModel.HasUpdateScheduled && ViewModel.HasUpdateAvailable)
         {

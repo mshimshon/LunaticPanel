@@ -281,7 +281,8 @@ public class PluginDiscovery : IPluginDiscovery, IDisposable
         foreach (var toSeal in runtimeDirs)
         {
             var runtimeManifestFile = Path.Combine(toSeal, "manifest.json");
-            var runtimeManifest = PluginScannerExt.ParseManifest(File.ReadAllText(runtimeManifestFile));
+            var manifestJson = File.ReadAllText(runtimeManifestFile);
+            var runtimeManifest = PluginScannerExt.ParseManifest(manifestJson);
             var installed = _installed.SingleOrDefault(p => p.Id.Equals(runtimeManifest.Id, StringComparison.OrdinalIgnoreCase));
             if (installed != default)
             {
