@@ -146,20 +146,18 @@ fi
 # --- PHASE 1: DOWNLOAD ENGINE ---
 SCRIPT_DOWNLOAD="panel_download.sh"
 
-if [ ! -f "./${SCRIPT_DOWNLOAD}" ]; then
-  echo "⚠️ Local execution script ./${SCRIPT_DOWNLOAD} is missing!"
-  echo "📥 Downloading fresh script from the main branch of ${REPO}..."
+echo "⚠️ Local execution script ./${SCRIPT_DOWNLOAD} is missing!"
+echo "📥 Downloading fresh script from the main branch of ${REPO}..."
 
-  wget -qO "./${SCRIPT_DOWNLOAD}" "https://raw.githubusercontent.com/${REPO}/main/${SCRIPT_DOWNLOAD}"
+wget -qO "./${SCRIPT_DOWNLOAD}" "https://raw.githubusercontent.com/${REPO}/main/${SCRIPT_DOWNLOAD}"
 
-  if [ ! -s "./${SCRIPT_DOWNLOAD}" ] || grep -q "404: Not Found" "./${SCRIPT_DOWNLOAD}"; then
-    echo "Error: Failed to fetch ${SCRIPT_DOWNLOAD} from GitHub main branch." >&2
-    rm -f "./${SCRIPT_DOWNLOAD}"
-    exit 1
-  fi
-  chmod +x "./${SCRIPT_DOWNLOAD}"
-  echo "✅ ${SCRIPT_DOWNLOAD} successfully retrieved and made executable."
+if [ ! -s "./${SCRIPT_DOWNLOAD}" ] || grep -q "404: Not Found" "./${SCRIPT_DOWNLOAD}"; then
+echo "Error: Failed to fetch ${SCRIPT_DOWNLOAD} from GitHub main branch." >&2
+rm -f "./${SCRIPT_DOWNLOAD}"
+exit 1
 fi
+chmod +x "./${SCRIPT_DOWNLOAD}"
+echo "✅ ${SCRIPT_DOWNLOAD} successfully retrieved and made executable."
 
 echo "⚙️ Executing download sequence..."
 /bin/bash "./${SCRIPT_DOWNLOAD}" "$@" || exit 1
@@ -168,7 +166,6 @@ echo "⚙️ Executing download sequence..."
 # --- PHASE 2: INSTALL ENGINE (Triggers only if Phase 1 succeeds) ---
 SCRIPT_INSTALL="panel_install.sh"
 
-if [ ! -f "./${SCRIPT_INSTALL}" ]; then
   echo "⚠️ Local execution script ./${SCRIPT_INSTALL} is missing!"
   echo "📥 Downloading fresh script from the main branch of ${REPO}..."
 
@@ -181,7 +178,6 @@ if [ ! -f "./${SCRIPT_INSTALL}" ]; then
   fi
   chmod +x "./${SCRIPT_INSTALL}"
   echo "✅ ${SCRIPT_INSTALL} successfully retrieved and made executable."
-fi
 
 echo "⚙️ Executing installation sequence..."
 /bin/bash "./${SCRIPT_INSTALL}" "$@" || exit 1
