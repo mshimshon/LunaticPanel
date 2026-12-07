@@ -44,7 +44,6 @@ if command -v dotnet &> /dev/null && dotnet --list-runtimes | grep -q "Microsoft
 else
     echo ".NET ${TARGET_DOTNET_VERSION} runtime missing or not detected. Running official Microsoft installer..."
     apt-get install -y wget tar ca-certificates
-
     # 2. Download official Microsoft .NET installation script
     wget https://dot.net/v1/dotnet-install.sh -O /tmp/dotnet-install.sh
     chmod +x /tmp/dotnet-install.sh
