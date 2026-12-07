@@ -12,6 +12,7 @@ public sealed record BootstrapStatusEntity
         StartupState = startupState;
         Failure = failure;
     }
+
     public string Id => Manifest.Id;
 
     private NuGetVersion? _version;

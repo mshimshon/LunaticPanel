@@ -304,18 +304,14 @@ public class PluginDiscovery : IPluginDiscovery, IDisposable
             var manifestContent = File.ReadAllText(runtimeManifestFile);
             var runtimeManifest = PluginScannerExt.ParseManifest(manifestContent);
             var mandatory = _preInstalled.Any(p => p.Id.Equals(runtimeManifest.Id, StringComparison.OrdinalIgnoreCase));
-            var committedState = _bootstrapState.SingleOrDefault(p => p.Id.Equals(runtimeManifest.Id, StringComparison.OrdinalIgnoreCase));
+            BootstrapStatusEntity committedState = _bootstrapState.SingleOrDefault(p => p.Id.Equals(runtimeManifest.Id, StringComparison.OrdinalIgnoreCase));
             CrazyReportConsole.Report($"Analyzing {runtimeManifest.Id} v{runtimeManifest.Version}");
             if (committedState == default)
             {
                 committedState = new BootstrapStatusEntity(runtimeManifest, mandatory ? BootstrapStartupState.Enabled : BootstrapStartupState.Disabled, null);
                 _bootstrapState.Add(committedState);
             }
-            CrazyReportConsole.Report($"Current State {committedState.StartupState}.");
-
-
-            // Force Enable PreInstalled
-            if (committedState.StartupState == BootstrapStartupState.Disabled && mandatory)
+            else if (committedState.StartupState == BootstrapStartupState.Disabled && mandatory)
             {
                 CrazyReportConsole.ReportWarning($"{runtimeManifest.Id} is mandatory and cannot be disabled.");
                 _bootstrapState.Remove(committedState);
@@ -323,6 +319,17 @@ public class PluginDiscovery : IPluginDiscovery, IDisposable
                 _bootstrapState.Add(committedState);
 
             }
+            else
+            {
+                _bootstrapState.Remove(committedState);
+                committedState = new BootstrapStatusEntity(runtimeManifest, committedState.StartupState, committedState.Failure);
+                _bootstrapState.Add(committedState);
+            }
+            CrazyReportConsole.Report($"Current State {committedState.StartupState}.");
+
+
+            // Force Enable PreInstalled
+
             if (committedState.StartupState == BootstrapStartupState.Disabled)
             {
                 CrazyReportConsole.ReportWarning($"{runtimeManifest.Id} is disabled at startup.");
