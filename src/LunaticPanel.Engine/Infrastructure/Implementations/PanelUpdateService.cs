@@ -380,17 +380,17 @@ internal class PanelUpdateService : IPanelUpdateService
 
     private async Task<NuGetVersion> GetLatestVersion(HttpClient client, CancellationToken ct = default)
     {
-        var responseStable = await client.GetAsync(_stableCheckUrl);
+        var responseStable = await client.GetAsync(_stableCheckUrl, ct);
         responseStable.EnsureSuccessStatusCode();
-        string versionStableRaw = await responseStable.Content.ReadAsStringAsync();
+        string versionStableRaw = await responseStable.Content.ReadAsStringAsync(ct);
         versionStableRaw = versionStableRaw.ClearNewLines().ClearSpaces();
         var latest = NuGetVersion.Parse(versionStableRaw);
         _crazyReport.Report($"Remote Panel Version is {versionStableRaw}");
         if (_previewEnabled)
         {
-            var responsePreview = await client.GetAsync(_previewCheckUrl);
-            responseStable.EnsureSuccessStatusCode();
-            string versionPreviewRaw = await responsePreview.Content.ReadAsStringAsync();
+            var responsePreview = await client.GetAsync(_previewCheckUrl, ct);
+            responsePreview.EnsureSuccessStatusCode();
+            string versionPreviewRaw = await responsePreview.Content.ReadAsStringAsync(ct);
             var previewLatest = NuGetVersion.Parse(versionPreviewRaw);
             if (previewLatest > latest)
                 latest = previewLatest;
