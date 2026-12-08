@@ -43,7 +43,7 @@ internal class CrazyReport : ICrazyReport
     {
         ErrorCatch(() =>
         {
-            Console.Error.WriteLine($"{CrazyReportConsole.Prefix(CrazyReportLevel.Reports, lineNo, file, method)}:{line}");
+            Console.Error.WriteLine($"[{_circuitId}]{CrazyReportConsole.Prefix(CrazyReportLevel.Reports, lineNo, file, method)}{line}");
             Log(line, LogLevel.Trace);
         });
     }
@@ -51,7 +51,7 @@ internal class CrazyReport : ICrazyReport
     {
         ErrorCatch(() =>
         {
-            Console.Error.WriteLine($"{CrazyReportConsole.Prefix(CrazyReportLevel.Errors, lineNo, file, method)}: {line}".Red());
+            Console.Error.WriteLine($"[{_circuitId}]{CrazyReportConsole.Prefix(CrazyReportLevel.Errors, lineNo, file, method)}{line}".Red());
             Log(line, LogLevel.Error);
         });
     }
@@ -59,7 +59,7 @@ internal class CrazyReport : ICrazyReport
     {
         ErrorCatch(() =>
         {
-            Console.WriteLine($"{CrazyReportConsole.Prefix(CrazyReportLevel.Reports, lineNo, file, method)}: {line}");
+            Console.WriteLine($"{CrazyReportConsole.Prefix(CrazyReportLevel.Reports, lineNo, file, method)}{line}");
             Log(line, LogLevel.Information);
         });
     }
@@ -67,7 +67,7 @@ internal class CrazyReport : ICrazyReport
     {
         ErrorCatch(() =>
         {
-            Console.WriteLine($"{CrazyReportConsole.Prefix(CrazyReportLevel.Success, lineNo, file, method)}: {line}".Green());
+            Console.WriteLine($"[{_circuitId}]{CrazyReportConsole.Prefix(CrazyReportLevel.Success, lineNo, file, method)}{line}".Green());
             Log(line, LogLevel.Debug);
         });
     }
@@ -76,7 +76,7 @@ internal class CrazyReport : ICrazyReport
     {
         ErrorCatch(() =>
         {
-            Console.Error.WriteLine($"{CrazyReportConsole.Prefix(CrazyReportLevel.Warnings, lineNo, file, method)}: {line}".Yellow());
+            Console.Error.WriteLine($"[{_circuitId}]::{CrazyReportConsole.Prefix(CrazyReportLevel.Warnings, lineNo, file, method)}{line}".Yellow());
             Log(line, LogLevel.Warning);
         });
     }

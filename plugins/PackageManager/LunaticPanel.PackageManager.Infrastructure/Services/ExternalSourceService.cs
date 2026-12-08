@@ -100,10 +100,10 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
             await using (var output = File.Create(tempPath))
             {
                 await input.CopyToAsync(output);
-                await _atomicFileSystem.MoveAsync(tempPath, Path.Combine(_sourceApiCached, $"{id}.{version}.lpkg"), overwrite: true);
             }
         }
-
+        var finalOutput = Pathf.CombineReadyFile(_sourceApiCached, $"{id}.{version}.lpkg");
+        await _atomicFileSystem.MoveAsync(tempPath, finalOutput, overwrite: true);
     }
     public Task DownloadToCache(string id, string version, RepositorySourcePayload source, CancellationToken ct = default)
         => DownloadTo(id, version, source, _sourceCached, ct);
