@@ -76,7 +76,11 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
         var httpResponse = await _client.GetAsync($"{apiEndpoint}/{id}/{version}");
         string content = await httpResponse.Content.ReadAsStringAsync(ct);
         if (!httpResponse.IsSuccessStatusCode)
-            httpResponse.EnsureSuccessStatusCode(); // TODO: THROW Deserialize Error
+        {
+            _crazyReport.ReportError($"Failed to Hit '{apiEndpoint}/{id}/{version}'");
+            httpResponse.EnsureSuccessStatusCode();
+
+        }
         var target = JsonSerializer.Deserialize<PluginDownloadExtTargetPayload>(content, JsonCommonExt.Options);
         if (target == default)
             throw new Exception(""); // TODO: THROW Deserialize Error
@@ -84,7 +88,12 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
         var tempPath = Path.GetTempFileName();
 
         using var response = await _client.GetAsync(target.Target, HttpCompletionOption.ResponseHeadersRead);
-        response.EnsureSuccessStatusCode();
+        if (!response.IsSuccessStatusCode)
+        {
+            _crazyReport.ReportError($"Failed to Download '{target.Target}'");
+            response.EnsureSuccessStatusCode();
+
+        }
 
         await using (var input = await response.Content.ReadAsStreamAsync())
         {
@@ -290,7 +299,11 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
             var httpResponse = await _client.GetAsync($"{apiEndpoint}/{id}");
             string content = await httpResponse.Content.ReadAsStringAsync(ct);
             if (!httpResponse.IsSuccessStatusCode)
-                httpResponse.EnsureSuccessStatusCode(); // TODO: THROW Deserialize Error
+            {
+                _crazyReport.ReportError($"Failed to Hit '{apiEndpoint}/{id}'");
+                httpResponse.EnsureSuccessStatusCode();
+
+            }
             var manifest = JsonSerializer.Deserialize<PluginManifestExtPayload>(content, JsonCommonExt.Options);
             if (manifest == default)
                 throw new Exception(""); // TODO: THROW Deserialize Error
@@ -321,7 +334,11 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
         var apiEndpoint = source.Source.EndsWith("/") ? $"{source.Source}{relative}" : $"/{source.Source}/{relative}";
         var httpResponse = await _client.GetAsync($"{apiEndpoint}/{id}");
         if (!httpResponse.IsSuccessStatusCode)
-            httpResponse.EnsureSuccessStatusCode(); // TODO: THROW Deserialize Error
+        {
+            _crazyReport.ReportError($"Failed to Hit '{apiEndpoint}/{id}'");
+            httpResponse.EnsureSuccessStatusCode();
+
+        }
         string content = await httpResponse.Content.ReadAsStringAsync(ct);
         var manifest = JsonSerializer.Deserialize<List<PluginManifestExtPayload>>(content, JsonCommonExt.Options);
         if (manifest == default)
@@ -335,7 +352,11 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
         var apiEndpoint = source.Source.EndsWith("/") ? $"{source.Source}{relative}" : $"/{source.Source}/{relative}";
         var httpResponse = await _client.GetAsync($"{apiEndpoint}/{id}/{version}");
         if (!httpResponse.IsSuccessStatusCode)
-            httpResponse.EnsureSuccessStatusCode(); // TODO: THROW Deserialize Error
+        {
+            _crazyReport.ReportError($"Failed to Hit '{apiEndpoint}/{id}'");
+            httpResponse.EnsureSuccessStatusCode();
+
+        }
         string content = await httpResponse.Content.ReadAsStringAsync(ct);
         var manifest = JsonSerializer.Deserialize<PluginManifestExtPayload>(content, JsonCommonExt.Options);
         if (manifest == default)
@@ -372,7 +393,11 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
         _crazyReport.Report(payloadData);
         var httpResponse = await _client.PostAsync($"{apiEndpoint}", payload);
         if (!httpResponse.IsSuccessStatusCode)
-            httpResponse.EnsureSuccessStatusCode(); // TODO: THROW Deserialize Error
+        {
+            _crazyReport.ReportError($"Failed to Hit '{apiEndpoint}'");
+            httpResponse.EnsureSuccessStatusCode();
+
+        }
         string content = await httpResponse.Content.ReadAsStringAsync(ct);
         var result = JsonSerializer.Deserialize<SearchResponse<PluginManifestExtPayload>>(content, JsonCommonExt.Options);
         if (result == default)
@@ -467,7 +492,11 @@ internal class ExternalSourceService : IExternalSourceService, IDisposable
         var apiEndpoint = source.Source.EndsWith("/") ? $"{source.Source}{relative}" : $"/{source.Source}/{relative}";
         var httpResponse = await _client.GetAsync($"{apiEndpoint}");
         if (!httpResponse.IsSuccessStatusCode)
-            httpResponse.EnsureSuccessStatusCode(); // TODO: THROW Deserialize Error
+        {
+            _crazyReport.ReportError($"Failed to Hit '{apiEndpoint}'");
+            httpResponse.EnsureSuccessStatusCode();
+
+        }
         string content = await httpResponse.Content.ReadAsStringAsync(ct);
         var versions = JsonSerializer.Deserialize<string[]>(content, JsonCommonExt.Options);
         if (versions == default)

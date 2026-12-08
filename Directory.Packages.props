@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <VersionRelease>-preview.6</VersionRelease>
+    <VersionRelease>-preview.18</VersionRelease>
     <VersionMajor>0</VersionMajor>
     <VersionMinor>7</VersionMinor>
     <VersionPatch>0</VersionPatch>

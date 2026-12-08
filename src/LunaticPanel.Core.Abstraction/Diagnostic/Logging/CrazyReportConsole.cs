@@ -1,3 +1,6 @@
+using LunaticPanel.Core.Abstraction.Extensions;
+using System.Runtime.CompilerServices;
+
 namespace LunaticPanel.Core.Utils.Abstraction.Logging;
 /// <summary>
 /// Quick Global Coloring Console Logging.<br/>
@@ -6,13 +9,26 @@ namespace LunaticPanel.Core.Utils.Abstraction.Logging;
 /// </summary>
 public static class CrazyReportConsole
 {
-    private const string RESET = "\u001b[0m";
-    private const string RED = "\u001b[31m";
-    private const string GREEN = "\u001b[32m";
-    private const string YELLOW = "\u001b[33m";
-    private const string MAGENTA = "\u001b[35m";
-    private const string CYAN = "\u001b[36m";
-    private const string WHITE = "\u001b[37m";
+
+    private static readonly Dictionary<string, string> _exactMatches = new(StringComparer.Ordinal)
+    {
+        [".ctor"] = "Constructor",
+        [".cctor"] = "Static Constructor",
+        ["Finalize"] = "Destructor / Finalizer",
+        ["Invoke"] = "Delegate Invoke",
+        ["<Clone>$"] = "Record Clone (with)",
+        ["op_Addition"] = "Operator +",
+        ["op_Subtraction"] = "Operator -",
+        ["op_Multiply"] = "Operator *",
+        ["op_Division"] = "Operator /",
+        ["op_Equality"] = "Operator ==",
+        ["op_Inequality"] = "Operator !=",
+        ["op_Implicit"] = "Implicit Cast",
+        ["op_Explicit"] = "Explicit Cast",
+        ["op_UnaryNegation"] = "Unary Operator -",
+        ["op_LogicalNot"] = "Operator !"
+    };
+
     public static CrazyReportLevel[] LogLevel { get; set; } = [
             CrazyReportLevel.Errors,
             CrazyReportLevel.Highlights,
@@ -21,66 +37,78 @@ public static class CrazyReportConsole
             CrazyReportLevel.Success,
             CrazyReportLevel.Warnings
         ];
+    public static string Prefix(CrazyReportLevel severity, int lineNo, string callerFile, string methodCaller)
+    {
+        callerFile = Pathf.Normalize(callerFile, 'c');
+        string filename = Path.GetFileNameWithoutExtension(callerFile);
 
-    public static void Report(string line)
+        if (_exactMatches.ContainsKey(methodCaller))
+            methodCaller = _exactMatches[methodCaller];
+
+        string severityString = "Trace";
+        if (severity == CrazyReportLevel.Errors)
+            severityString = "ERR";
+        else if (severity == CrazyReportLevel.Highlights)
+            severityString = "ATT";
+        else if (severity == CrazyReportLevel.Info)
+            severityString = "INF";
+        else if (severity == CrazyReportLevel.Success)
+            severityString = "OK";
+        else if (severity == CrazyReportLevel.Warnings)
+            severityString = "WARN";
+        return $"[{severityString}]::[{DateTime.Now}]::[{filename}]::[{methodCaller}]::{lineNo}: ";
+    }
+
+    public static void Report(string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
     {
         if (LogLevel.Contains(CrazyReportLevel.Reports))
-            Console.Error.WriteLine($"{WHITE}{line}{RESET}");
+            Console.Error.WriteLine($"{Prefix(CrazyReportLevel.Reports, lineNo, file, method)}{line}".White());
     }
-    public static void Report(string format, params object[] arg)
-    {
-        if (LogLevel.Contains(CrazyReportLevel.Reports))
-            Console.Error.WriteLine($"{WHITE}{string.Format(format, arg)}{RESET}");
-    }
-    public static void ReportError(string line)
+    public static void ReportError(string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
     {
         if (LogLevel.Contains(CrazyReportLevel.Errors))
-            Console.Error.WriteLine($"{RED}{line}{RESET}");
+            Console.Error.WriteLine($"{Prefix(CrazyReportLevel.Errors, lineNo, file, method)}{line}".Red());
     }
-    public static void ReportError(string format, params object[] arg)
+
+
+    public static void ReportErrorException(string line, Exception ex, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
     {
         if (LogLevel.Contains(CrazyReportLevel.Errors))
-            Console.Error.WriteLine($"{RED}{string.Format(format, arg)}{RESET}");
+        {
+            Console.Error.WriteLine($"{Prefix(CrazyReportLevel.Errors, lineNo, file, method)}{ex.Message}".Red());
+            Console.Error.WriteLine($"{Prefix(CrazyReportLevel.Errors, lineNo, file, method)}{line}".Red());
+        }
     }
-    public static void ReportWarning(string line)
+
+
+    public static void ReportWarning(string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
     {
         if (LogLevel.Contains(CrazyReportLevel.Warnings))
-            Console.Error.WriteLine($"{YELLOW}{line}{RESET}");
+            Console.Error.WriteLine($"{Prefix(CrazyReportLevel.Reports, lineNo, file, method)}{line}".Yellow());
     }
-    public static void ReportWarning(string format, params object[] arg)
+    public static void ReportWarningException(string line, Exception ex, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
     {
         if (LogLevel.Contains(CrazyReportLevel.Warnings))
-            Console.Error.WriteLine($"{YELLOW}{string.Format(format, arg)}{RESET}");
+        {
+            Console.Error.WriteLine($"{Prefix(CrazyReportLevel.Warnings, lineNo, file, method)}{ex.Message}".Yellow());
+            Console.Error.WriteLine($"{Prefix(CrazyReportLevel.Warnings, lineNo, file, method)}{line}".Yellow());
+        }
     }
-    public static void ReportInfo(string line)
+    public static void ReportInfo(string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
     {
         if (LogLevel.Contains(CrazyReportLevel.Info))
-            Console.WriteLine($"{CYAN}{line}{RESET}");
+            Console.WriteLine($"{Prefix(CrazyReportLevel.Info, lineNo, file, method)}{line}".Cyan());
     }
-    public static void ReportInfo(string format, params object[] arg)
-    {
-        if (LogLevel.Contains(CrazyReportLevel.Info))
-            Console.WriteLine($"{CYAN}{string.Format(format, arg)}{RESET}");
-    }
-    public static void ReportSuccess(string line)
+    public static void ReportSuccess(string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
     {
         if (LogLevel.Contains(CrazyReportLevel.Success))
-            Console.WriteLine($"{GREEN}{line}{RESET}");
+            Console.WriteLine($"{Prefix(CrazyReportLevel.Success, lineNo, file, method)}{line}".Green());
     }
-    public static void ReportSuccess(string format, params object[] arg)
-    {
-        if (LogLevel.Contains(CrazyReportLevel.Success))
-            Console.WriteLine($"{GREEN}{string.Format(format, arg)}{RESET}");
-    }
-    public static void ReportHighlight(string line)
+
+    public static void ReportHighlight(string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
     {
         if (LogLevel.Contains(CrazyReportLevel.Highlights))
-            Console.Error.WriteLine($"{MAGENTA}{line}{RESET}");
-    }
-    public static void ReportHighlight(string format, params object[] arg)
-    {
-        if (LogLevel.Contains(CrazyReportLevel.Highlights))
-            Console.Error.WriteLine($"{MAGENTA}{string.Format(format, arg)}{RESET}");
+            Console.Error.WriteLine($"{Prefix(CrazyReportLevel.Highlights, lineNo, file, method)}{line}".Magenta());
     }
 
     public static void SafeReport(this ICrazyReport? crazyReport, string line)
@@ -89,107 +117,59 @@ public static class CrazyReportConsole
             crazyReport?.Report(line);
         else Report(line);
     }
-    public static void SafeReportException(this ICrazyReport? crazyReport, string line, Exception ex)
+    public static void SafeReportException(this ICrazyReport? crazyReport, string line, Exception ex, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
     {
         if (crazyReport != default)
-            crazyReport?.ReportException(line, ex);
-        else ReportError(line);
-    }
-    public static void SafeReport(this ICrazyReport? crazyReport, string format, params object[] arg)
-    {
-        if (crazyReport != default)
-            crazyReport?.Report(format, arg);
-        else Report(format, arg);
-    }
-    public static void SafeReportException(this ICrazyReport? crazyReport, string format, Exception ex, params object[] arg)
-    {
-        if (crazyReport != default)
-            crazyReport?.ReportException(format, ex, arg);
-        else Report(format, arg);
-    }
-    public static void SafeReportError(this ICrazyReport? crazyReport, string line)
-    {
-        if (crazyReport != default)
-            crazyReport?.ReportError(line);
-        else ReportError(line);
-    }
-    public static void SafeReportErrorException(this ICrazyReport? crazyReport, string line, Exception ex)
-    {
-        if (crazyReport != default)
-            crazyReport?.ReportErrorException(line, ex);
-        else ReportError(line);
-    }
-    public static void SafeReportError(this ICrazyReport? crazyReport, string format, params object[] arg)
-    {
-        if (crazyReport != default)
-            crazyReport?.ReportError(format, arg);
-        else ReportError(format, arg);
-    }
-    public static void SafeReportErrorException(this ICrazyReport? crazyReport, string format, Exception ex, params object[] arg)
-    {
-        if (crazyReport != default)
-            crazyReport?.ReportErrorException(format, ex, arg);
-        else ReportError(string.Format(format, arg));
-    }
-    public static void SafeReportWarning(this ICrazyReport? crazyReport, string line)
-    {
-        if (crazyReport != default)
-            crazyReport?.ReportWarning(line);
-        else ReportWarning(line);
-    }
-    public static void SafeReportWarningException(this ICrazyReport? crazyReport, string line, Exception ex)
-    {
-        if (crazyReport != default)
-            crazyReport?.ReportWarningException(line, ex);
-        else ReportWarning(line);
-    }
-    public static void SafeReportWarning(this ICrazyReport? crazyReport, string format, params object[] arg)
-    {
-        if (crazyReport != default)
-            crazyReport?.Report(format, arg);
-        else ReportWarning(format, arg);
-    }
-    public static void SafeReportWarningException(this ICrazyReport? crazyReport, string format, Exception ex, params object[] arg)
-    {
-        if (crazyReport != default)
-            crazyReport?.ReportWarningException(format, ex, arg);
-        else ReportWarning(format, arg);
-    }
-    public static void SafeReportInfo(this ICrazyReport? crazyReport, string line)
-    {
-        if (crazyReport != default)
-            crazyReport?.ReportInfo(line);
-        else ReportInfo(line);
-    }
-    public static void SafeReportInfoException(this ICrazyReport? crazyReport, string line, Exception ex)
-    {
-        if (crazyReport != default)
-            crazyReport?.ReportInfoException(line, ex);
-        else ReportInfo(line);
-    }
-    public static void SafeReportInfo(this ICrazyReport? crazyReport, string format, params object[] arg)
-    {
-        if (crazyReport != default)
-            crazyReport?.ReportInfo(format, arg);
-        else ReportInfo(format, arg);
-    }
-    public static void SafeReportInfoException(this ICrazyReport? crazyReport, string format, Exception ex, params object[] arg)
-    {
-        if (crazyReport != default)
-            crazyReport?.ReportInfoException(format, ex, arg);
-        else ReportInfo(format, arg);
+            crazyReport?.ReportException(line, ex, lineNo, file, method);
+        else ReportError(line, lineNo, file, method);
     }
 
-    public static void SafeReportSuccess(this ICrazyReport? crazyReport, string line)
+    public static void SafeReportError(this ICrazyReport? crazyReport, string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
     {
         if (crazyReport != default)
-            crazyReport?.ReportSuccess(line);
-        else ReportSuccess(line);
+            crazyReport?.ReportError(line, lineNo, file, method);
+        else ReportError(line, lineNo, file, method);
     }
-    public static void SafeReportSuccess(this ICrazyReport? crazyReport, string format, params object[] arg)
+    public static void SafeReportErrorException(this ICrazyReport? crazyReport, string line, Exception ex, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
     {
         if (crazyReport != default)
-            crazyReport?.ReportSuccess(format, arg);
-        else ReportSuccess(format, arg);
+            crazyReport?.ReportErrorException(line, ex, lineNo, file, method);
+        else ReportError(line, lineNo, file, method);
     }
+
+
+    public static void SafeReportWarning(this ICrazyReport? crazyReport, string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
+    {
+        if (crazyReport != default)
+            crazyReport?.ReportWarning(line, lineNo, file, method);
+        else ReportWarning(line, lineNo, file, method);
+    }
+    public static void SafeReportWarningException(this ICrazyReport? crazyReport, string line, Exception ex, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
+    {
+        if (crazyReport != default)
+            crazyReport?.ReportWarningException(line, ex, lineNo, file, method);
+        else ReportWarning(line, lineNo, file, method);
+    }
+
+
+    public static void SafeReportInfo(this ICrazyReport? crazyReport, string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
+    {
+        if (crazyReport != default)
+            crazyReport?.ReportInfo(line, lineNo, file, method);
+        else ReportInfo(line, lineNo, file, method);
+    }
+    public static void SafeReportInfoException(this ICrazyReport? crazyReport, string line, Exception ex, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
+    {
+        if (crazyReport != default)
+            crazyReport?.ReportInfoException(line, ex, lineNo, file, method);
+        else ReportInfo(line, lineNo, file, method);
+    }
+
+    public static void SafeReportSuccess(this ICrazyReport? crazyReport, string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
+    {
+        if (crazyReport != default)
+            crazyReport?.ReportSuccess(line, lineNo, file, method);
+        else ReportSuccess(line, lineNo, file, method);
+    }
+
 }

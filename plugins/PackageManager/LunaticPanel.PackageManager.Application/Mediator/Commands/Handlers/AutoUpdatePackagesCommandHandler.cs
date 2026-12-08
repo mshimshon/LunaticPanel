@@ -35,13 +35,13 @@ internal class AutoUpdatePackagesCommandHandler : IRequestHandler<AutoUpdatePack
         if (packagePanelMajor != panelMajor)
         {
 
-            crazyReport.SafeReportWarning("Cannot Auto Update for {0} due to Panel Major Mismatch", payload.Id);
+            crazyReport.SafeReportWarning($"Cannot Auto Update for {payload.Id} due to Panel Major Mismatch");
             return false;
         }
 
         if (packagePanelVersion > currentPanelVersion)
         {
-            crazyReport.SafeReportWarning("Cannot Auto Update for {0} the package was compiled against more recent panel {1}.", payload.Id, packagePanelVersion);
+            crazyReport.SafeReportWarning($"Cannot Auto Update for {payload.Id} the package was compiled against more recent panel {packagePanelVersion}.");
             return false;
         }
         return true;

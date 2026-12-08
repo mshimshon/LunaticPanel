@@ -1,6 +1,7 @@
 ﻿global using Microsoft.Extensions.DependencyInjection;
 using LunaticPanel.Core.Abstraction.Circuit;
 using LunaticPanel.Core.Abstraction.Exceptions;
+using LunaticPanel.Core.Abstraction.Extensions;
 using LunaticPanel.Core.Abstraction.Messaging.Common;
 using LunaticPanel.Core.Abstraction.Messaging.EngineBus;
 using LunaticPanel.Core.Abstraction.Messaging.EventBus;
@@ -62,16 +63,16 @@ public static class RegisterServicesExt
 
     public static void PrintStartupBanner(this WebApplicationBuilder builder)
     {
-        CrazyReportConsole.ReportInfo("  ─────────────────────────────────────────────────────────────────────────────────────────────────");
-        CrazyReportConsole.ReportWarning("  ██╗     ██╗   ██╗███╗   ██╗ █████╗ ████████╗██╗ ██████╗██████╗  █████╗ ███╗   ██╗███████╗██╗     ");
-        CrazyReportConsole.ReportWarning("  ██║     ██║   ██║████╗  ██║██╔══██╗╚══██╔══╝██║██╔════╝██╔══██╗██╔══██╗████╗  ██║██╔════╝██║     ");
-        CrazyReportConsole.ReportWarning("  ██║     ██║   ██║██╔██╗ ██║███████║   ██║   ██║██║     ██████╔╝███████║██╔██╗ ██║█████╗  ██║     ");
-        CrazyReportConsole.ReportWarning("  ██║     ██║   ██║██║╚██╗██║██╔══██║   ██║   ██║██║     ██╔═══╝ ██╔══██║██║╚██╗██║██╔══╝  ██║     ");
-        CrazyReportConsole.ReportWarning("  ███████╗╚██████╔╝██║ ╚████║██║  ██║   ██║   ██║╚██████╗██║     ██║  ██║██║ ╚████║███████╗███████╗");
-        CrazyReportConsole.ReportWarning("  ╚══════╝ ╚═════╝ ╚═╝  ╚═══╝╚═╝  ╚═╝   ╚═╝   ╚═╝ ╚═════╝╚═╝     ╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝╚══════╝");
-        CrazyReportConsole.ReportInfo($"  ─────────────────────────────────────────────────────────────────────────────────────────────────");
-        CrazyReportConsole.ReportInfo($"   LunaticPanel •  Version {Version}");
-        CrazyReportConsole.ReportInfo($"  ─────────────────────────────────────────────────────────────────────────────────────────────────");
+        Console.WriteLine("  ─────────────────────────────────────────────────────────────────────────────────────────────────".Cyan());
+        Console.WriteLine("  ██╗     ██╗   ██╗███╗   ██╗ █████╗ ████████╗██╗ ██████╗██████╗  █████╗ ███╗   ██╗███████╗██╗     ".Yellow());
+        Console.WriteLine("  ██║     ██║   ██║████╗  ██║██╔══██╗╚══██╔══╝██║██╔════╝██╔══██╗██╔══██╗████╗  ██║██╔════╝██║     ".Yellow());
+        Console.WriteLine("  ██║     ██║   ██║██╔██╗ ██║██║  ██║   ██║   ██║██║     ██║  █╔╝██║  ██║██╔██╗ ██║█████╗  ██║     ".Yellow());
+        Console.WriteLine("  ██║     ██║   ██║██╔██╗ ██║███████║   ██║   ██║██║     ██████╔╝███████║██╔██╗ ██║██═══╝  ██║     ".Yellow());
+        Console.WriteLine("  ███████╗╚██████╔╝██║ ╚████║██║  ██║   ██║   ██║╚██████╗██║     ██║  ██║██║ ╚████║███████╗███████╗".Yellow());
+        Console.WriteLine("  ╚══════╝ ╚═════╝ ╚═╝  ╚═══╝╚═╝  ╚═╝   ╚═╝   ╚═╝ ╚═════╝╚═╝     ╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝╚══════╝".Yellow());
+        Console.WriteLine($"  ─────────────────────────────────────────────────────────────────────────────────────────────────".Cyan());
+        Console.WriteLine($"   LunaticPanel •  Version {Version}".Green());
+        Console.WriteLine($"  ─────────────────────────────────────────────────────────────────────────────────────────────────".Cyan());
     }
     public static IServiceCollection AddLunaticPanelServices(this IServiceCollection services)
     {

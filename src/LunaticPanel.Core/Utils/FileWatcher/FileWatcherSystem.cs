@@ -34,7 +34,7 @@ internal class FileWatcherSystem<TAction> : IFileWatcherSystem<TAction> where TA
         _whatToWatch = whatToWatch;
         _onNotify = onNotify;
         var linuxWorkAroundFileName = Path.Combine(path, Path.GetRandomFileName());
-        _crazyReport?.ReportInfo("Creating TMP Fix Workaround: {0}", linuxWorkAroundFileName);
+        _crazyReport.SafeReportInfo($"Creating TMP Fix Workaround: {linuxWorkAroundFileName}");
         File.WriteAllText(linuxWorkAroundFileName, "");
         _fileSystemWatcher = new FileSystemWatcher(path, filePattern);
         _fileSystemWatcher!.EnableRaisingEvents = true;
@@ -46,14 +46,14 @@ internal class FileWatcherSystem<TAction> : IFileWatcherSystem<TAction> where TA
         _fileSystemWatcher.Renamed += DispatchNotify;
         _path = Path.Combine(path, filePattern);
         _queueWorker = Task.Run(() => WatchQueue(_cts.Token));
-        _crazyReport?.ReportInfo("Watching file {0} with following changes: {1}", _path, string.Join(", ", whatToWatch));
+        _crazyReport.SafeReportInfo($"Watching file {_path} with following changes: {string.Join(", ", whatToWatch)}");
     }
 
 
     private void DispatchNotify(object _, FileSystemEventArgs e)
     {
 
-        _crazyReport?.ReportInfo("Attempt to Enqueue ({1}) for {0}", _path, e.ChangeType);
+        _crazyReport.SafeReportInfo($"Attempt to Enqueue ({_path}) for {e.ChangeType}");
         FileWatchEvent eventTypeToWatch = e.ChangeType switch
         {
             WatcherChangeTypes.Created => FileWatchEvent.Created,
@@ -68,8 +68,8 @@ internal class FileWatcherSystem<TAction> : IFileWatcherSystem<TAction> where TA
         bool isWatchingTheEvent = isWatchingAnything || eventType == FileWatchEvent.Any ? isWatchingAnything : _whatToWatch.Contains(eventType);
         if (!isWatchingTheEvent)
         {
-            _crazyReport?.ReportWarning("isWatchingAnything {0};  isWatchingTheEvent {1};", isWatchingAnything, isWatchingTheEvent);
-            _crazyReport?.ReportWarning("Ignored {0} for {1} ", eventType, _path);
+            _crazyReport.SafeReportWarning($"isWatchingAnything {isWatchingAnything};  isWatchingTheEvent {isWatchingTheEvent};");
+            _crazyReport.SafeReportWarning($"Ignored {eventType} for {_path} ");
             return;
         }
         var version = _pendingByPath.AddOrUpdate(
@@ -85,7 +85,7 @@ internal class FileWatcherSystem<TAction> : IFileWatcherSystem<TAction> where TA
             Path = e.FullPath,
             Action = () => Notify(e, eventType)
         };
-        _crazyReport?.Report("Enqueue {0}", action.ToString());
+        _crazyReport.SafeReport($"Enqueue {action}");
         Enqueue(action);
 
 
@@ -105,7 +105,7 @@ internal class FileWatcherSystem<TAction> : IFileWatcherSystem<TAction> where TA
         }
         catch (Exception ex)
         {
-            _crazyReport?.ReportError("Error Running {0} with Exception {1}", action.GetType(), ex.Message);
+            _crazyReport.SafeReportError($"Error Running {action.GetType()} with Exception {ex.Message}");
         }
 
     }
@@ -132,13 +132,13 @@ internal class FileWatcherSystem<TAction> : IFileWatcherSystem<TAction> where TA
                     //_pendingByPath.TryGetValue(next.Path, )
                     _pendingByPath.TryGetValue(key, out long currentVersion);
                     bool isStaleAction = currentVersion == default || currentVersion > nextAction.Version;
-                    _crazyReport?.Report("Is Queue Action Stale? {0}", isStaleAction);
+                    _crazyReport.SafeReport($"Is Queue Action Stale? {isStaleAction}");
                     if (isStaleAction) continue;
                     await nextAction.Action().ConfigureAwait(false);
                 }
                 catch (Exception ex)
                 {
-                    _crazyReport?.ReportError("WatchQueue Error {0}", ex.Message);
+                    _crazyReport.SafeReportErrorException($"WatchQueue Error {ex.Message}", ex);
                     // TODO: Handle that shit
                 }
                 finally
@@ -147,7 +147,7 @@ internal class FileWatcherSystem<TAction> : IFileWatcherSystem<TAction> where TA
                     if (currentVersion != default && currentVersion == nextAction.Version)
                     {
                         if (_pendingByPath.TryRemove(key, out _))
-                            _crazyReport?.Report("WatchQueue Removing Version Tracking for {0} ({1} == {2})", nextAction.Path, currentVersion, nextAction.Version);
+                            _crazyReport.SafeReport($"WatchQueue Removing Version Tracking for '{nextAction.Path}' ({currentVersion} == {nextAction.Version})");
                     }
                 }
             }

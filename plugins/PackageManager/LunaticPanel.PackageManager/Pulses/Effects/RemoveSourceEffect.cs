@@ -23,9 +23,9 @@ internal class RemoveSourceEffect : IEffect<RemoveSourceAction>
     {
         try
         {
-            _crazyReport.Report("Removing {0}", action.Source.Source);
+            _crazyReport.Report($"Removing {action.Source.Source}");
             await _mediator.ExecuteAsync(new RepositorySourceRemoveCommand(action.Source), dispatcher.CancelToken);
-            _crazyReport.Report("{0} was removed", action.Source.Source);
+            _crazyReport.Report($"{action.Source.Source} was removed");
             await dispatcher.Prepare<LoadSourcesAction>().Await().DispatchAsync();
         }
         catch (Exception ex)

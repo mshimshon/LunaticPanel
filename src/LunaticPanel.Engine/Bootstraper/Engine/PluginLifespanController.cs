@@ -69,11 +69,11 @@ public class PluginLifespanController : IPluginLifespanController
             FileProvider = new PhysicalFileProvider(AssetDynamicDir),
             RequestPath = $"/_plugins/dynamic/{Manifest.Id}"
         };
-        CrazyReportConsole.ReportInfo("Location (Dynamic Assets): {0}", AssetDynamicDir);
+        CrazyReportConsole.ReportInfo($"Location (Dynamic Assets): {AssetDynamicDir}");
 
         _webApplication.UseStaticFiles(dynamicContentOption);
 
-        CrazyReportConsole.ReportInfo("Location (Static Assets): {0}", AssetStaticDir);
+        CrazyReportConsole.ReportInfo($"Location (Static Assets): {AssetStaticDir}");
         var options = new StaticFileOptions
         {
             FileProvider = new PhysicalFileProvider(AssetStaticDir),
@@ -109,7 +109,7 @@ public class PluginLifespanController : IPluginLifespanController
         CrazyReportConsole.ReportInfo("Triggering Before Runtime...");
         PrintPluginInfo();
         await Plugin.BeforeRuntimeStartAsync(_masterSp);
-        CrazyReportConsole.ReportSuccess("Plugin {0} has been initialized.", Manifest.Title);
+        CrazyReportConsole.ReportSuccess($"Plugin {Manifest.Title} has been initialized.");
     }
 
 }

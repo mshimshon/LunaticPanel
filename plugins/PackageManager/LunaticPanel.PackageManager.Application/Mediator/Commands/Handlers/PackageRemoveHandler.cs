@@ -22,9 +22,9 @@ internal class PackageRemoveHandler : IRequestHandler<PackageRemoveCommand>
         {
             _crazyReport.Report("Parsing Id");
             PackageId id = new(command.Id);
-            _crazyReport.Report("Disabling Plugin '{0}'", id.Value);
+            _crazyReport.Report($"Disabling Plugin '{id.Value}'");
             await _packageRepository.DisableAsync(id, ct);
-            _crazyReport.Report("Marking for Delete '{0}'", id.Value);
+            _crazyReport.Report($"Marking for Delete '{id.Value}'");
             await _packageRepository.DeleteAsync(id, ct);
             //TODO: HANDLE DOMAIN EXCEPTIONS
         }

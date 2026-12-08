@@ -1,6 +1,7 @@
 using System;
 using System.Formats.Tar;
 using System.IO.Compression;
+using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -40,15 +41,37 @@ public static class Pathf
         ArgumentNullException.ThrowIfNull(path);
         return path.Replace('/', '\\');
     }
-
-    public static string ToWindowsPath(string path, char driveLetter)
+    public static string Normalize(string path, char driveLetter)
     {
         ArgumentNullException.ThrowIfNull(path);
-        if (!char.IsAsciiLetter(driveLetter))
-            throw new ArgumentException("Drive letter must be A-Z.", nameof(driveLetter));
 
-        string trimmed = path.TrimStart('/', '\\').Replace('/', '\\');
-        return $"{char.ToUpperInvariant(driveLetter)}:\\{trimmed}";
+        string normalized = path.Replace('\\', '/');
+        if (!OperatingSystem.IsWindows() && (path.Contains('\\') || path.Contains(':')))
+            return ToPosixPath(path);
+        else if (OperatingSystem.IsWindows() && path.Contains('/'))
+            return ToWindowsPath(path, driveLetter);
+        return normalized;
+    }
+
+    public static string ToWindowsPath(string path, char fallbackDriveLetter)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        if (!char.IsAsciiLetter(fallbackDriveLetter))
+            throw new ArgumentException("Drive letter must be A-Z.", nameof(fallbackDriveLetter));
+
+        string slashed = path.Replace('/', '\\');
+
+        // Already has a Windows drive letter (e.g., "C:/foo", "C:\foo", or "C:foo")
+        if (slashed.Length >= 2 && slashed[1] == ':' && char.IsAsciiLetter(slashed[0]))
+        {
+            char drive = char.ToUpperInvariant(slashed[0]);
+            string rest = slashed[2..].TrimStart('\\');
+            return $"{drive}:\\{rest}";
+        }
+
+        // Rooted POSIX path without drive (e.g., "/Users/Admin" -> "C:\Users\Admin")
+        string trimmed = slashed.TrimStart('\\');
+        return $"{char.ToUpperInvariant(fallbackDriveLetter)}:\\{trimmed}";
     }
 
     /// <summary>

@@ -1,6 +1,7 @@
 ﻿using LunaticPanel.Core.Utils.Abstraction.Logging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using System.Runtime.CompilerServices;
 using static LunaticPanel.Core.Utils.Abstraction.Logging.ICrazyReport;
 namespace LunaticPanel.Core.Utils.Logging;
 
@@ -15,7 +16,6 @@ internal class CrazyReport<TClass> : CrazyReport, ICrazyReport<TClass> where TCl
 internal class CrazyReport : ICrazyReport
 {
     private string? _moduleName = "System";
-    private string? _className = "Object";
     private readonly IServiceProvider _serviceProvider;
     private ILogger? _logger;
     private Guid _circuitId;
@@ -35,108 +35,49 @@ internal class CrazyReport : ICrazyReport
         }
         catch (Exception ex)
         {
-            ReportErrorException("CRAZY REPORT INTERNAL ERROR: {0}", ex, ex.Message);
+            ReportErrorException($"CRAZY REPORT INTERNAL ERROR: {ex.Message}", ex);
         }
     }
-    public void Report(string line)
+    public void Report(string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
     {
         ErrorCatch(() =>
         {
-            Console.Error.WriteLine($"{GetPrefix()}:{line}");
+            Console.Error.WriteLine($"{CrazyReportConsole.Prefix(CrazyReportLevel.Reports, lineNo, file, method)}:{line}");
             Log(line, LogLevel.Trace);
         });
     }
-    public void Report(string format, params object[] arg)
+    public void ReportError(string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
     {
         ErrorCatch(() =>
         {
-            var line = string.Format(format, arg);
-            Console.Error.WriteLine($"{GetPrefix()}:{line}");
-            Log(line, LogLevel.Trace);
-        });
-    }
-    public void ReportError(string line)
-    {
-        ErrorCatch(() =>
-        {
-            Console.Error.WriteLine($"{RED}{GetPrefix()}: {line}{RESET}");
+            Console.Error.WriteLine($"{RED}{CrazyReportConsole.Prefix(CrazyReportLevel.Errors, lineNo, file, method)}: {line}{RESET}");
             Log(line, LogLevel.Error);
         });
     }
-    public void ReportError(string format, params object[] arg)
+    public void ReportInfo(string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
     {
         ErrorCatch(() =>
         {
-            var line = string.Format(format, arg);
-            Console.Error.WriteLine($"{RED}{GetPrefix()}: {line}{RESET}");
-            Log(line, LogLevel.Error);
-        });
-    }
-
-    public void ReportInfo(string line)
-    {
-        ErrorCatch(() =>
-        {
-            Console.WriteLine($"{DARK_CYAN}{GetPrefix()}: {line}{RESET}");
+            Console.WriteLine($"{DARK_CYAN}{CrazyReportConsole.Prefix(CrazyReportLevel.Reports, lineNo, file, method)}: {line}{RESET}");
             Log(line, LogLevel.Information);
         });
     }
-    public void ReportInfo(string format, params object[] arg)
+    public void ReportSuccess(string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
     {
         ErrorCatch(() =>
         {
-            var line = string.Format(format, arg);
-            Console.WriteLine($"{DARK_CYAN}{GetPrefix()}: {line}{RESET}");
-            Log(line, LogLevel.Information);
-        });
-    }
-    public void ReportSuccess(string line)
-    {
-        ErrorCatch(() =>
-        {
-            Console.WriteLine($"{DARK_GREEN}{GetPrefix()}: {line}{RESET}");
+            Console.WriteLine($"{DARK_GREEN}{CrazyReportConsole.Prefix(CrazyReportLevel.Success, lineNo, file, method)}: {line}{RESET}");
             Log(line, LogLevel.Debug);
         });
     }
-    public void ReportSuccess(string format, params object[] arg)
-    {
-        ErrorCatch(() =>
-        {
-            var line = string.Format(format, arg);
-            Console.WriteLine($"{DARK_GREEN}{GetPrefix()}: {line}{RESET}");
-            Log(line, LogLevel.Debug);
-        });
-    }
-    public void ReportWarning(string line)
-    {
-        ErrorCatch(() =>
-        {
-            Console.Error.WriteLine($"{DARK_YELLOW}{GetPrefix()}: {line}{RESET}");
-            Log(line, LogLevel.Warning);
-        });
-    }
-    public void ReportWarning(string format, params object[] arg)
-    {
-        ErrorCatch(() =>
-        {
-            var line = string.Format(format, arg);
-            Console.Error.WriteLine($"{DARK_YELLOW}{GetPrefix()}: {line}{RESET}", arg);
-            Log(line, LogLevel.Warning);
-        });
 
-    }
-    private string GetPrefix()
+    public void ReportWarning(string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
     {
-        List<string> prefixes = new() {
-            $"[{DateTime.Now.ToString()}]"
-        };
-        if (_circuitId != Guid.Empty)
-            prefixes.Add($"[{_circuitId}]");
-        if (!string.IsNullOrWhiteSpace(_moduleName))
-            prefixes.Add($"[{_moduleName}]");
-        if (!string.IsNullOrWhiteSpace(_className))
-            prefixes.Add($"[{_className}]");
-        return string.Join("::", prefixes);
+        ErrorCatch(() =>
+        {
+            Console.Error.WriteLine($"{DARK_YELLOW}{CrazyReportConsole.Prefix(CrazyReportLevel.Warnings, lineNo, file, method)}: {line}{RESET}");
+            Log(line, LogLevel.Warning);
+        });
     }
 
     public void SetModule(string moduleName) => _moduleName = moduleName;
@@ -149,55 +90,37 @@ internal class CrazyReport : ICrazyReport
     public void SetClass<TClass>()
         where TClass : class
     {
-        _className = typeof(TClass).Name;
         _logger = _serviceProvider.GetService<ILogger<TClass>>();
     }
-    private void HandleException(Exception ex, LogLevel logLevel, string line, Action<string> toReport)
+    private void HandleException(Exception ex, LogLevel logLevel, string line, Action<string, int, string, string> toReport, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
     {
-        var lineprocess = string.Format("[{1}] Message: {0}", line, ex.GetType());
-        toReport(lineprocess);
+        var lineprocess = string.Format("[{1}] Message: {0}", line, ex.GetType().Name);
+        toReport(lineprocess, lineNo, file, method);
         Log(ex, logLevel);
     }
-    private void HandleException(Exception ex, LogLevel logLevel, string format, object[] arg, Action<string, object[]> toReport)
-    {
-        var lineprocess = string.Format("[{1}] Message: {0}", format, ex.GetType());
-        toReport(lineprocess, arg);
-        Log(ex, logLevel);
-    }
-
     private void Log(string line, LogLevel logLevel)
     {
-        _logger?.Log(LogLevel.Error, line);
+        _logger?.Log(logLevel, line);
     }
 
     private void Log(Exception ex, LogLevel logLevel)
     {
-        _logger?.Log(LogLevel.Error, ex, ex.Message);
+        _logger?.Log(logLevel, ex, ex.Message);
     }
 
 
-    public void ReportException(string line, Exception ex)
-        => HandleException(ex, LogLevel.Information, line, Report);
+    public void ReportException(string line, Exception ex, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
+        => HandleException(ex, LogLevel.Information, line, Report, lineNo, file, method);
 
-    public void ReportException(string format, Exception ex, params object[] arg)
-        => HandleException(ex, LogLevel.Information, format, arg, Report);
+    public void ReportErrorException(string line, Exception ex, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
+        => HandleException(ex, LogLevel.Error, line, ReportError, lineNo, file, method);
 
-    public void ReportErrorException(string line, Exception ex)
-        => HandleException(ex, LogLevel.Error, line, ReportError);
 
-    public void ReportErrorException(string format, Exception ex, params object[] arg)
-        => HandleException(ex, LogLevel.Error, format, arg, ReportError);
+    public void ReportWarningException(string line, Exception ex, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
+        => HandleException(ex, LogLevel.Warning, line, ReportWarning, lineNo, file, method);
 
-    public void ReportWarningException(string line, Exception ex)
-        => HandleException(ex, LogLevel.Warning, line, ReportWarning);
 
-    public void ReportWarningException(string format, Exception ex, params object[] arg)
-        => HandleException(ex, LogLevel.Warning, format, arg, ReportWarning);
+    public void ReportInfoException(string line, Exception ex, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
+        => HandleException(ex, LogLevel.Information, line, ReportInfo, lineNo, file, method);
 
-    public void ReportInfoException(string line, Exception ex)
-        => HandleException(ex, LogLevel.Information, line, ReportInfo);
-
-    public void ReportInfoException(string format, Exception ex, params object[] arg)
-        => HandleException(ex, LogLevel.Information, format, arg, ReportInfo);
-    public void SetClass(string className) => _className = className;
 }

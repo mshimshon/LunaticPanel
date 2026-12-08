@@ -77,7 +77,7 @@ internal sealed class LinuxCommandSpawn
         }, default, ct), ct);
     }
 
-    // +-+-+-+END_COMMAND+-+-+-+ID+-+-+-+EXITCODE+-+-+-+  
+    // +-+-+-+END_COMMAND+-+-+-+ID+-+-+-+EXITCODE+-+-+-+
     private bool CheckCommandEnd(string line, out int exitCode, out Guid id)
     {
         exitCode = int.MinValue;
@@ -191,7 +191,7 @@ internal sealed class LinuxCommandSpawn
         }
         catch (OperationCanceledException)
         {
-            _crazyReport.ReportInfo("{0} {1} (Cancelled)", psi.FileName, psi.Arguments);
+            _crazyReport.ReportInfo($"{psi.FileName} {psi.Arguments} (Cancelled)");
             try
             {
                 if (!process.HasExited) process.Kill(entireProcessTree: true);
@@ -208,7 +208,7 @@ internal sealed class LinuxCommandSpawn
         }
         catch (Exception ex)
         {
-            _crazyReport.ReportError("{0} {1} = {2}", ex, psi.FileName, psi.Arguments, ex.Message);
+            _crazyReport.ReportErrorException($"{psi.FileName} {psi.Arguments} = {ex.Message}", ex);
             return new LinuxCommandResult()
             {
                 ExitCode = exitCode,

@@ -122,7 +122,7 @@ public class Bootstraper : IBootstrap, IPluginRegistry, IDisposable
                 restart = cnt != 0;
                 if (restart)
                 {
-                    CrazyReportConsole.ReportWarning("{0} has reported degradation of {1} bus features.", plugin.Manifest.Id, Math.Abs(cnt));
+                    CrazyReportConsole.ReportWarning($"{plugin.Manifest.Id} has reported degradation of {Math.Abs(cnt)} bus features.");
                     break;
                 }
             }

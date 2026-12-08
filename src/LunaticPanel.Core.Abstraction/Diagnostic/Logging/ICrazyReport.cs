@@ -1,4 +1,6 @@
-﻿namespace LunaticPanel.Core.Utils.Abstraction.Logging;
+﻿using System.Runtime.CompilerServices;
+
+namespace LunaticPanel.Core.Utils.Abstraction.Logging;
 
 
 public interface ICrazyReport
@@ -11,27 +13,17 @@ public interface ICrazyReport
     void SetModule(string moduleName);
     void SetModule<TClass>(string moduleName) where TClass : class;
     void SetClass<TClass>() where TClass : class;
-    void SetClass(string className);
 
-    void Report(string line);
-    void ReportException(string line, Exception ex);
-    void Report(string format, params object[] arg);
-    void ReportException(string format, Exception ex, params object[] arg);
-    void ReportError(string line);
-    void ReportErrorException(string line, Exception ex);
-    void ReportError(string format, params object[] arg);
-    void ReportErrorException(string format, Exception ex, params object[] arg);
-    void ReportWarning(string line);
-    void ReportWarningException(string line, Exception ex);
-    void ReportWarning(string format, params object[] arg);
-    void ReportWarningException(string format, Exception ex, params object[] arg);
-    void ReportInfo(string line);
-    void ReportInfoException(string line, Exception ex);
-    void ReportInfo(string format, params object[] arg);
-    void ReportInfoException(string format, Exception ex, params object[] arg);
+    void Report(string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown");
+    void ReportException(string line, Exception ex, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown");
+    void ReportError(string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown");
+    void ReportErrorException(string line, Exception ex, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown");
+    void ReportWarning(string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown");
+    void ReportWarningException(string line, Exception ex, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown");
+    void ReportInfo(string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown");
+    void ReportInfoException(string line, Exception ex, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown");
 
-    void ReportSuccess(string line);
-    void ReportSuccess(string format, params object[] arg);
+    void ReportSuccess(string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown");
 }
 
 public interface ICrazyReport<T> : ICrazyReport { }

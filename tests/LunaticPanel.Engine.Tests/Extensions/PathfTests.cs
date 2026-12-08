@@ -149,9 +149,17 @@ public class PathfTests : IDisposable
     }
 
     [Theory]
+    // Fallback drive letter cases (no drive in input)
     [InlineData("folder/file", 'd', "D:\\folder\\file")]
     [InlineData("/leading/slash/file", 'E', "E:\\leading\\slash\\file")]
     [InlineData("", 'F', "F:\\")]
+
+    // Existing drive letter cases (ignores fallback drive)
+    [InlineData("c:/Users/Admin", 'D', "C:\\Users\\Admin")]
+    [InlineData("C:\\Users\\Admin", 'D', "C:\\Users\\Admin")]
+    [InlineData("c:folder/file", 'D', "C:\\folder\\file")]
+    [InlineData("c:", 'D', "C:\\")]
+    [InlineData("c:/", 'D', "C:\\")]
     public void ToWindowsPath_WithDriveLetter_ConvertsCorrectly(string input, char drive, string expected)
     {
         var result = Pathf.ToWindowsPath(input, drive);

@@ -44,7 +44,7 @@ internal class SourceFileService : ISourceFileService
     {
         if (File.Exists(_sourceFile))
         {
-            _crazyReport.ReportInfo("Reading Package Source from File '{0}'", _sourceFile);
+            _crazyReport.ReportInfo($"Reading Package Source from File '{_sourceFile}'");
             string jsonStr = await _atomicFileSystem.ReadAllTextAsync(_sourceFile);
             if (!string.IsNullOrWhiteSpace(jsonStr))
             {
@@ -54,12 +54,12 @@ internal class SourceFileService : ISourceFileService
             }
             return _defaultSources;
         }
-        _crazyReport.ReportWarning("'{0}' Does not exist, fallback to default values and create the source file.", _sourceFile);
+        _crazyReport.ReportWarning($"'{_sourceFile}' Does not exist, fallback to default values and create the source file.");
         try
         {
 
             await _atomicFileSystem.WriteAtomicAsync(_sourceFile, JsonSerializer.Serialize(_defaultSources, JsonCommonExt.Options), ct);
-            _crazyReport.ReportSuccess("'{0}' was created.", _sourceFile);
+            _crazyReport.ReportSuccess($"'{_sourceFile}' was created.");
 
         }
         catch (Exception ex)

@@ -132,7 +132,7 @@ public class ValidationQueueHandlerServer : IValidationQueueHandlerService
             }
             catch (Exception ex)
             {
-                CrazyReportConsole.ReportError(ex.Message, ex);
+                CrazyReportConsole.ReportErrorException("Error while validating upload", ex);
                 await ClearExpiredUpload(uploadId);
                 continue;
             }
