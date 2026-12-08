@@ -243,8 +243,8 @@ internal class PanelUpdateService : IPanelUpdateService
         string officialPanel = Path.Combine(_downloadLocation, "lunaticpanel_latest.tar.gz");
         string officialPanelPlugins = Path.Combine(_downloadLocation, "lunaticpanel_plugins_latest.tar.gz");
         // https://github.com/mshimshon/LunaticPanel/releases/download/v0.7.0-preview.6/lunapackage_server_0.7.0-preview.6.tar.gz
-        var panelUrl = new Uri(_baseRemoteReleaseUrl, $"{version}/lunaticpanel_{version}.tar.gz");
-        var pluginUrl = new Uri(_baseRemoteReleaseUrl, $"{version}/lunaticpanel_plugins_{version}.tar.gz");
+        var panelUrl = new Uri(_baseRemoteReleaseUrl, $"v{version}/lunaticpanel_{version}.tar.gz");
+        var pluginUrl = new Uri(_baseRemoteReleaseUrl, $"v{version}/lunaticpanel_plugins_{version}.tar.gz");
         await DownloadFile(client, panelUrl.ToString(), officialPanel, ct);
         await DownloadFile(client, pluginUrl.ToString(), officialPanelPlugins, ct);
 
