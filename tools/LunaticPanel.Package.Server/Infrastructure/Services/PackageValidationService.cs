@@ -8,7 +8,6 @@ using LunaticPanel.Package.Server.Infrastructure.Exceptions;
 using LunaticPanel.Package.Server.Infrastructure.Payloads;
 using LunaticPanel.Package.Server.Infrastructure.Payloads.Responses;
 using NuGet.Versioning;
-using Octokit;
 using System.Formats.Tar;
 using System.IO.Compression;
 using System.Text.Json;
@@ -172,10 +171,7 @@ internal sealed class PackageValidationService : IPackageValidatorService
         {
             try
             {
-                var releaseAsset = await GetLatestMajorToolUrlAsync(panelVersion, ct);
-                if (releaseAsset.Value == default || releaseAsset.Key == default)
-                    throw new PackageToolNotFoundException(panelVersion);
-                await DownloadAndInstallTool(releaseAsset.Value, releaseAsset.Key, ct);
+                await DownloadAndInstallTool(panelVersion, ct);
             }
             catch (Exception ex)
             {
@@ -191,52 +187,7 @@ internal sealed class PackageValidationService : IPackageValidatorService
 
         return toolExpectedLocationBin;
     }
-    private readonly string _versionRegexPattern = @"^[vV](?<version>\d+\.\d+\.\d+)$";
-    private async Task<KeyValuePair<string, string>> GetLatestMajorToolUrlAsync(string panelMajor, CancellationToken ct = default)
-    {
-        Console.WriteLine($"Get Latest Release for Tool v{panelMajor}");
-        IReadOnlyList<Release>? releases = default;
-        var client = new GitHubClient(new ProductHeaderValue("LunaticPanel"));
-        var clientResult = client.Repository.Release.GetAll("mshimshon", "LunaticPanel");
-
-        releases = await clientResult;
-        Console.WriteLine($"Github Release Status {clientResult.Status}");
-        Console.WriteLine($"Latest Release Result ? {releases.Count}");
-        foreach (var item in releases)
-            Console.WriteLine($"[Github] {item.Id} => {item.Name} => {item.TagName}");
-
-        if (releases == default || releases.Count <= 0)
-            throw new PackageToolNotFoundException(panelMajor);
-        var parsed = releases
-            .Where(p => !string.IsNullOrWhiteSpace(p.TagName))
-            .Select(p =>
-            {
-                var match = Regex.Match(p.TagName, _versionRegexPattern, RegexOptions.IgnoreCase);
-                if (!match.Success) return null;
-                return new { Release = p, Version = NuGetVersion.Parse(match.Groups["version"].Value) };
-            })
-            .Where(p => p != null)
-            .ToList();
-        if (parsed.Count <= 0)
-            throw new PackageToolNotFoundException(panelMajor);
-        NuGetVersion panelVersion = NuGetVersion.Parse(panelMajor);
-        var matchingMajor = parsed
-            .Where(x => x!.Version == panelVersion)
-            .OrderByDescending(x => x!.Version)
-            .FirstOrDefault();
-
-        if (matchingMajor == null)
-            throw new PackageToolNotFoundException(panelMajor);
-
-        // Find lpkg_tool asset
-        var asset = matchingMajor.Release.Assets.FirstOrDefault(a => a.Name.StartsWith("lunapackage_tool_", StringComparison.OrdinalIgnoreCase));
-
-        if (asset == null)
-            throw new PackageToolNotFoundException(panelMajor);
-
-        return new(matchingMajor.Version.ToString(), asset.BrowserDownloadUrl);
-    }
-    private async Task DownloadAndInstallTool(string target, string toolVersion, CancellationToken ct = default)
+    private async Task DownloadAndInstallTool(string toolVersion, CancellationToken ct = default)
     {
         string tmpRoot = Path.GetTempPath();
         string tmpSub = Path.Combine(tmpRoot, "lunapkg_tools");
@@ -245,7 +196,7 @@ internal sealed class PackageValidationService : IPackageValidatorService
         string tmpDownloads = Path.Combine(tmpSub, "downloads");
         if (!Directory.Exists(tmpDownloads))
             Directory.CreateDirectory(tmpDownloads);
-        using var response = await _http.GetAsync(target, HttpCompletionOption.ResponseHeadersRead);
+        using var response = await _http.GetAsync($"https://github.com/mshimshon/LunaticPanel/releases/download/v{toolVersion}/lunapackage_tool_{toolVersion}.tar.gz", HttpCompletionOption.ResponseHeadersRead);
         response.EnsureSuccessStatusCode();
         string filename = Path.GetRandomFileName();
         string fullDownloadPath = Path.Combine(tmpDownloads, $"{filename}.dl");
@@ -257,39 +208,7 @@ internal sealed class PackageValidationService : IPackageValidatorService
         output.Close();
         File.Move(fullDownloadPath, fullTargetPath);
         string targetRoot = Path.Combine(tmpSub, toolVersion);
-        await ExtractTarGzAsync(fullTargetPath, targetRoot, ct);
+        await ArchiveUtilityExt.ExtractTo(fullTargetPath, targetRoot, ArchiveType.TarGz);
     }
-    private async Task ExtractZipToRoot(string zipPath, string targetRoot, CancellationToken ct = default)
-    {
-        if (Directory.Exists(targetRoot))
-            Directory.Delete(targetRoot, true);
-        Directory.CreateDirectory(targetRoot);
 
-        using var zip = ZipFile.OpenRead(zipPath);
-
-        foreach (var entry in zip.Entries)
-        {
-            // Skip directory entries
-            if (string.IsNullOrEmpty(entry.Name))
-                continue;
-            string outputPath = Path.Combine(targetRoot, entry.FullName);
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
-            await entry.ExtractToFileAsync(outputPath);
-        }
-    }
-    public static async Task ExtractTarGzAsync(string tarGzPath, string targetRoot, CancellationToken ct = default)
-    {
-        if (Directory.Exists(targetRoot))
-            Directory.Delete(targetRoot, true);
-        Directory.CreateDirectory(targetRoot);
-
-        await using FileStream fileStream = File.OpenRead(tarGzPath);
-        await using GZipStream gzipStream =
-            new(fileStream, CompressionMode.Decompress);
-
-        TarFile.ExtractToDirectory(
-            gzipStream,
-            targetRoot,
-            overwriteFiles: true);
-    }
 }
