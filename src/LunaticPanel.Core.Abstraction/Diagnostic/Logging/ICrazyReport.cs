@@ -5,11 +5,6 @@ namespace LunaticPanel.Core.Utils.Abstraction.Logging;
 
 public interface ICrazyReport
 {
-    const string RESET = "\u001b[0m";
-    const string DARK_GREEN = "\u001b[32m";
-    const string RED = "\u001b[31m";
-    const string DARK_CYAN = "\u001b[36m";
-    const string DARK_YELLOW = "\u001b[33m";
     void SetModule(string moduleName);
     void SetModule<TClass>(string moduleName) where TClass : class;
     void SetClass<TClass>() where TClass : class;

@@ -1,4 +1,5 @@
-﻿using LunaticPanel.Core.Utils.Abstraction.Logging;
+﻿using LunaticPanel.Core.Abstraction.Extensions;
+using LunaticPanel.Core.Utils.Abstraction.Logging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using System.Runtime.CompilerServices;
@@ -50,7 +51,7 @@ internal class CrazyReport : ICrazyReport
     {
         ErrorCatch(() =>
         {
-            Console.Error.WriteLine($"{RED}{CrazyReportConsole.Prefix(CrazyReportLevel.Errors, lineNo, file, method)}: {line}{RESET}");
+            Console.Error.WriteLine($"{CrazyReportConsole.Prefix(CrazyReportLevel.Errors, lineNo, file, method)}: {line}".Red());
             Log(line, LogLevel.Error);
         });
     }
@@ -58,7 +59,7 @@ internal class CrazyReport : ICrazyReport
     {
         ErrorCatch(() =>
         {
-            Console.WriteLine($"{DARK_CYAN}{CrazyReportConsole.Prefix(CrazyReportLevel.Reports, lineNo, file, method)}: {line}{RESET}");
+            Console.WriteLine($"{CrazyReportConsole.Prefix(CrazyReportLevel.Reports, lineNo, file, method)}: {line}");
             Log(line, LogLevel.Information);
         });
     }
@@ -66,7 +67,7 @@ internal class CrazyReport : ICrazyReport
     {
         ErrorCatch(() =>
         {
-            Console.WriteLine($"{DARK_GREEN}{CrazyReportConsole.Prefix(CrazyReportLevel.Success, lineNo, file, method)}: {line}{RESET}");
+            Console.WriteLine($"{CrazyReportConsole.Prefix(CrazyReportLevel.Success, lineNo, file, method)}: {line}".Green());
             Log(line, LogLevel.Debug);
         });
     }
@@ -75,7 +76,7 @@ internal class CrazyReport : ICrazyReport
     {
         ErrorCatch(() =>
         {
-            Console.Error.WriteLine($"{DARK_YELLOW}{CrazyReportConsole.Prefix(CrazyReportLevel.Warnings, lineNo, file, method)}: {line}{RESET}");
+            Console.Error.WriteLine($"{CrazyReportConsole.Prefix(CrazyReportLevel.Warnings, lineNo, file, method)}: {line}".Yellow());
             Log(line, LogLevel.Warning);
         });
     }
