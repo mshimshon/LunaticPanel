@@ -28,6 +28,35 @@ ENVIRONMENT=()
 rm -rf "$SETUP_DIR"
 mkdir -p "$SETUP_DIR"
 
+SPECIFIED_VERSION="$1"
+
+# =================
+
+# ==========================================
+# GITHUB RELEASE RESOLUTION & VALIDATION
+# ==========================================
+if [ -n "$SPECIFIED_VERSION" ]; then
+  # Keep the requested version and add the release tag prefix when needed.
+  if [[ "$SPECIFIED_VERSION" == v* ]]; then
+    LATEST_TAG="$SPECIFIED_VERSION"
+  else
+    LATEST_TAG="v${SPECIFIED_VERSION}"
+  fi
+  VERSION="${LATEST_TAG#v}"
+else
+  echo "Checking the stable LunaticPanel release..."
+  STABLE_VERSION=$(wget -qO- "https://update.lunaticpanel.com/release/stable.txt")
+  STABLE_VERSION=$(printf '%s' "$STABLE_VERSION" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+
+  if [ -z "$STABLE_VERSION" ]; then
+    echo "Error: Could not fetch the stable release version." >&2
+    exit 1
+  fi
+  # stable.txt contains the version without the release tag's "v" prefix.
+  VERSION="${STABLE_VERSION#v}"
+  LATEST_TAG="v${VERSION}"
+fi
+
 apt update -y
 
 # Check and install libicu-dev
@@ -37,20 +66,6 @@ if ! dpkg -s libicu-dev &> /dev/null; then
 else
     echo "libicu-dev is already installed. Skipping."
 fi
-
-echo "Checking the latest LunaticPanel release..."
-LATEST_TAG=$(wget -qO- "https://api.github.com/repos/${REPO}/releases/latest" \
-  | grep '"tag_name"' \
-  | sed -E 's/.*"([^"]+)".*/\1/')
-
-echo "LATEST_TAG = $LATEST_TAG"
-if [ -z "$LATEST_TAG" ]; then
-  echo "Error: Could not fetch latest release tag from GitHub." >&2
-  exit 1
-fi
-
-# 3. Extract pure version string (removes leading 'v' if present, e.g., v1.2.3 -> 1.2.3)
-VERSION="${LATEST_TAG#v}"
 
 echo "Detected Release Tag: $LATEST_TAG"
 echo "Extracted Version: $VERSION"
