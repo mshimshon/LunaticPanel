@@ -207,7 +207,8 @@ internal sealed class PackageValidationService : IPackageValidatorService
         input.Close();
         output.Close();
         File.Move(fullDownloadPath, fullTargetPath);
-        string targetRoot = Path.Combine(tmpSub, toolVersion);
+        string targetRoot = Pathf.CombineReady(tmpSub, toolVersion);
+
         await ArchiveUtilityExt.ExtractTo(fullTargetPath, targetRoot, ArchiveType.TarGz);
     }
 

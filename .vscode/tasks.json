@@ -291,6 +291,7 @@
                 "--no-open",
                 "--close-cli",
                 "--hot-reload",
+                "--skip-panel",
                 "--preview",
                 "--no-interaction"
             ],
@@ -315,6 +316,7 @@
                 "--close-cli",
                 "--no-open",
                 "--skip-wsl",
+                "--skip-panel",
                 "--preview",
                 "--skip-services",
                 "--no-interaction"
