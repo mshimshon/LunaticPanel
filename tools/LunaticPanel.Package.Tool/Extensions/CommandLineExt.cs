@@ -93,6 +93,7 @@ internal static class CommandLineExt
 
         foreach (var option in command.Options)
         {
+
             Console.Error.WriteLine($"{string.Join(',', [option.Name, .. option.Aliases])} - {option.Description}");
         }
         foreach (Command subCommand in command.Subcommands)

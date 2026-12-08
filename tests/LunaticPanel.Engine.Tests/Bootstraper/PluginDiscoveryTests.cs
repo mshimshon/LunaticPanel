@@ -474,6 +474,7 @@ public class PluginDiscoveryTests : IDisposable
     private void CleanUpJob()
     {
         Directory.Delete(_pluginDiscoveryLocation.PluginLifecycleLocation, true);
+        Directory.Delete(_pluginDiscoveryLocation.PluginLifecyclePreInstalledLocation, true);
     }
 
     protected virtual void Dispose(bool disposing)

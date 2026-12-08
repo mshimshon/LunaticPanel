@@ -164,54 +164,7 @@ public class ValidatorTests
         Assert.False(valid);
     }
 
-    [Theory]
-    [InlineData("10.0.0")]
-    [InlineData("6.0.0")]
-    [InlineData("8.1.0")]
-    [InlineData("1000.0.1")]
-    public void PackagePanelVersion_ShouldValidate(string version)
-    {
-        bool valid = Regex.IsMatch(version, DomainValidationExt.PANEL_VERSION_VALIDATION_PATTERN);
-        Assert.True(valid);
-    }
-
-    [Theory]
-    [InlineData("10.0.0.22")]
-    [InlineData("1")]
-    [InlineData("3.1")]
-    public void PackagePanelVersion_ShouldNOTValidate(string version)
-    {
-        bool valid = Regex.IsMatch(version, DomainValidationExt.PANEL_VERSION_VALIDATION_PATTERN);
-        Assert.False(valid);
-    }
 
 
 
-    [Theory]
-    [InlineData("1.0.0")]
-    [InlineData("0.1.5")]
-    [InlineData("10.20.30")]
-    [InlineData("999.999.999")]
-    public void PkgVersion_ShouldValidate(string version)
-    {
-        bool valid = Regex.IsMatch(version, DomainValidationExt.PKG_VERSION_VALIDATION_PATTERN);
-        Assert.True(valid);
-    }
-
-    [Theory]
-    [InlineData("01.0.0")]       // leading zero in major
-    [InlineData("1.01.0")]       // leading zero in minor
-    [InlineData("1.0.01")]       // leading zero in patch
-    [InlineData("1.0")]          // missing segment
-    [InlineData("1")]            // missing segments
-    [InlineData("1.0.0.1")]      // too many segments
-    [InlineData("1.0.0-beta")]   // prerelease not allowed
-    [InlineData("1.0.0+build")]  // metadata not allowed
-    [InlineData("a.b.c")]        // non-numeric
-    [InlineData("1.0.x")]        // non-numeric
-    public void PkgVersion_ShouldNOTValidate(string version)
-    {
-        bool valid = Regex.IsMatch(version, DomainValidationExt.PKG_VERSION_VALIDATION_PATTERN);
-        Assert.False(valid);
-    }
 }

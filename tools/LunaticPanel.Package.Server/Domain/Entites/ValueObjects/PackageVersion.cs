@@ -1,5 +1,7 @@
 ﻿using LunaticPanel.Package.Server.Domain.Validators;
 using LunaticPanel.Package.Server.Domain.Validators.Exceptions;
+using NuGet.Versioning;
+using Octokit;
 using System.Text.RegularExpressions;
 
 namespace LunaticPanel.Package.Server.Domain.Entites.ValueObjects;
@@ -10,10 +12,11 @@ public sealed record PackageVersion
     {
         if (string.IsNullOrWhiteSpace(value))
             throw new PackageVersionRequiredException();
-        else if (!Regex.IsMatch(value, DomainValidationExt.PKG_VERSION_VALIDATION_PATTERN))
+        else if (NuGetVersion.TryParse(value, out var version))
+            _version = version;
+        else
             throw new PackageVersionFormatViolationException(value);
-        Value = value;
     }
-
-    public string Value { get; }
+    private readonly NuGetVersion _version;
+    public string Value => _version.ToString();
 }
