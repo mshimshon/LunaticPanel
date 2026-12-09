@@ -50,7 +50,7 @@ public static class RegisterServicesExt
             if (_version == default)
             {
                 var panelVersion = typeof(IPlugin).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
-                _version = NuGetVersion.Parse(panelVersion);
+                _version = NuGetVersion.Parse(panelVersion!);
             }
             return _version;
         }
@@ -63,16 +63,16 @@ public static class RegisterServicesExt
 
     public static void PrintStartupBanner(this WebApplicationBuilder builder)
     {
-        Console.WriteLine("  ─────────────────────────────────────────────────────────────────────────────────────────────────".Cyan());
+        Console.WriteLine("  ──────────────────────────────────────────────────────────────────────────────────────────────────".Cyan());
         Console.WriteLine("  ██╗     ██╗   ██╗███╗   ██╗ █████╗ ████████╗██╗ ██████╗██████╗  █████╗ ███╗   ██╗███████╗██╗     ".Yellow());
         Console.WriteLine("  ██║     ██║   ██║████╗  ██║██╔══██╗╚══██╔══╝██║██╔════╝██╔══██╗██╔══██╗████╗  ██║██╔════╝██║     ".Yellow());
         Console.WriteLine("  ██║     ██║   ██║██╔██╗ ██║██║  ██║   ██║   ██║██║     ██║  █╔╝██║  ██║██╔██╗ ██║█████╗  ██║     ".Yellow());
-        Console.WriteLine("  ██║     ██║   ██║██╔██╗ ██║███████║   ██║   ██║██║     ██████╔╝███████║██╔██╗ ██║██═══╝  ██║     ".Yellow());
+        Console.WriteLine("  ██║     ██║   ██║██╔═██╗██║███████║   ██║   ██║██║     ██████╔╝███████║██╔═██╗██║██═══╝  ██║     ".Yellow());
         Console.WriteLine("  ███████╗╚██████╔╝██║ ╚████║██║  ██║   ██║   ██║╚██████╗██║     ██║  ██║██║ ╚████║███████╗███████╗".Yellow());
-        Console.WriteLine("  ╚══════╝ ╚═════╝ ╚═╝  ╚═══╝╚═╝  ╚═╝   ╚═╝   ╚═╝ ╚═════╝╚═╝     ╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝╚══════╝".Yellow());
-        Console.WriteLine($"  ─────────────────────────────────────────────────────────────────────────────────────────────────".Cyan());
-        Console.WriteLine($"   LunaticPanel •  Version {Version}".Green());
-        Console.WriteLine($"  ─────────────────────────────────────────────────────────────────────────────────────────────────".Cyan());
+        Console.WriteLine("  ╚══════╝ ╚═════╝ ╚═╝  ╚═══╝╚═╝  ╚═╝   ╚═╝   ╚═╝ ╚═════╝╚═╝     ╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝╚══════╝".Yellow() + "™".Magenta());
+        Console.WriteLine($"  ──────────────────────────────────────────────────────────────────────────────────────────────────".Cyan());
+        Console.WriteLine($"   Version {Version}  •  Maksim Shimshon © {DateTime.UtcNow.Year}  •  MIT License".Green());
+        Console.WriteLine($"  ──────────────────────────────────────────────────────────────────────────────────────────────────".Cyan());
     }
     public static IServiceCollection AddLunaticPanelServices(this IServiceCollection services)
     {

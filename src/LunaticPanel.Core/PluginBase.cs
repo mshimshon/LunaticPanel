@@ -234,7 +234,7 @@ public abstract class PluginBase : IPlugin
             bool isStatePulseState = t.FullName.StartsWith("StatePulse.Net.IStateAccessor`1");
             if (!isStatePulseState) continue;
             if (item.Lifetime != ServiceLifetime.Singleton) continue;
-            CrazyReportConsole.ReportInfo($"{t.FullName} Singleton SP Detected.");
+            CrazyReportConsole.ReportInfo($"StatePulse Singleton State: {t.Name}.");
             _crossCircuitSingletonProviderCollection.Add(item);
         }
     }
@@ -311,7 +311,7 @@ public abstract class PluginBase : IPlugin
 
 
         if (_cacheBusHandlersDescriptors == default)
-            _cacheBusHandlersDescriptors = BusScannerExt.ScanBusHandlers(p => { }, GetPluginInternalAssemblies());
+            _cacheBusHandlersDescriptors = BusScannerExt.ScanBusHandlers(p => { }, [GetType().Assembly]);
 
         LoadConfiguration(configuration);
     }
