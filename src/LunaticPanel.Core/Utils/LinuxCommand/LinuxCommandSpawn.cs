@@ -1,6 +1,7 @@
 ﻿using LunaticPanel.Core.Utils.Abstraction.LinuxCommand;
 using LunaticPanel.Core.Utils.Abstraction.LinuxCommand.Helper;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
+using Microsoft.Extensions.DependencyInjection;
 using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -11,21 +12,21 @@ internal sealed class LinuxCommandSpawn
 {
     private readonly string _tmpPath;
     private readonly string _bash;
-    private ICrazyReport _crazyReport;
+    private ICrazyReport? _crazyReport;
     private ILinuxCommandBuilderOptions _options;
     private readonly string _command;
     private readonly CancellationTokenSource _drainSource = new CancellationTokenSource();
+
     private const string END_COMMAND_MARKER = "+-+-+-+END_COMMAND+-+-+-+";
     private const string END_COMMAND_SEQUENCE = $"+-+-+-+{{0}}{END_COMMAND_MARKER}{{1}}+-+-+-+";
     private const string END_COMMAND_REGEX = @"\+\-\+\-\+\-\+([0-9a-fA-F\-]{36})\+\-\+\-\+\-\+END_COMMAND\+\-\+\-\+\-\+(\d+)\+\-\+\-\+\-\+";
 
-    public LinuxCommandSpawn(LinuxCommandBuilder builder, ICrazyReport crazyReport)
+    public LinuxCommandSpawn(LinuxCommandBuilder builder)
     {
         _bash = Path.Combine("/", "bin", "bash");
         _tmpPath = CreateAndDefineTmpPath();
         _options = builder;
         _command = builder.ToString();
-        _crazyReport = crazyReport;
         if (_options.CrazyReportOverride != default)
             _crazyReport = _options.CrazyReportOverride;
 
@@ -59,7 +60,7 @@ internal sealed class LinuxCommandSpawn
             }
             catch (Exception ex)
             {
-                _crazyReport.ReportErrorException(ex.Message, ex);
+                _crazyReport.SafeReportErrorException(ex.Message, ex);
                 onException?.Invoke(ex);
             }
 
@@ -109,7 +110,7 @@ internal sealed class LinuxCommandSpawn
         {
             exitCode = result;
             id = resultId;
-            _crazyReport.Report("END COMMAND DETECTED, KILL BASH.");
+            _crazyReport.SafeReport("END COMMAND DETECTED, KILL BASH.");
             return true;
         }
         return false;
@@ -120,11 +121,11 @@ internal sealed class LinuxCommandSpawn
     {
         var drainCts = _drainSource;
         string cmd = _command;
-        _crazyReport.ReportInfo(cmd);
+        _crazyReport.SafeReportInfo(cmd);
         Guid sequenceId = Guid.NewGuid();
         string endSequence = string.Format(END_COMMAND_SEQUENCE, sequenceId, "$rc");
         string readyCmd = $"({cmd} ); rc=$?; echo \"{endSequence}\"";
-        _crazyReport.Report(readyCmd);
+        _crazyReport.SafeReport(readyCmd);
         using var process = new Process
         {
             StartInfo = psi,
@@ -177,21 +178,21 @@ internal sealed class LinuxCommandSpawn
 
         try
         {
-            _crazyReport.Report("Patching Through Command.");
+            _crazyReport.SafeReport("Patching Through Command.");
             await process.StandardInput.WriteLineAsync(readyCmd);
-            _crazyReport.Report("Flushing.");
+            _crazyReport.SafeReport("Flushing.");
             await process.StandardInput.FlushAsync();
             process.StandardInput.Close();
 
-            _crazyReport.Report("Waiting the Command Execution.");
+            _crazyReport.SafeReport("Waiting the Command Execution.");
             await process.WaitForExitAsync(ct).ConfigureAwait(false);
-            _crazyReport.Report("Awaiting Pipe Drain from Executed Command.");
+            _crazyReport.SafeReport("Awaiting Pipe Drain from Executed Command.");
             await Task.WhenAll(pumpStdout, pumpStderr);
-            _crazyReport.Report("Pipe was drained.");
+            _crazyReport.SafeReport("Pipe was drained.");
         }
         catch (OperationCanceledException)
         {
-            _crazyReport.ReportInfo($"{psi.FileName} {psi.Arguments} (Cancelled)");
+            _crazyReport.SafeReportInfo($"{psi.FileName} {psi.Arguments} (Cancelled)");
             try
             {
                 if (!process.HasExited) process.Kill(entireProcessTree: true);
@@ -208,7 +209,7 @@ internal sealed class LinuxCommandSpawn
         }
         catch (Exception ex)
         {
-            _crazyReport.ReportErrorException($"{psi.FileName} {psi.Arguments} = {ex.Message}", ex);
+            _crazyReport.SafeReportErrorException($"{psi.FileName} {psi.Arguments} = {ex.Message}", ex);
             return new LinuxCommandResult()
             {
                 ExitCode = exitCode,

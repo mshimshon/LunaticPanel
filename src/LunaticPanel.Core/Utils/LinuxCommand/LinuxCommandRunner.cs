@@ -9,9 +9,8 @@ public class LinuxCommandRunner : ILinuxCommand
 {
     private readonly string _tmpPath;
     private readonly string _bash;
-    private ICrazyReport _crazyReport;
 
-    public LinuxCommandRunner(ICrazyReport<LinuxCommandRunner> crazyReport)
+    public LinuxCommandRunner()
     {
         _bash = Path.Combine("/", "bin", "bash");
         _tmpPath = Path.Combine("/", "tmp", "lunaticpanel", "linuxcommands");
@@ -23,14 +22,11 @@ public class LinuxCommandRunner : ILinuxCommand
                     UnixFileMode.OtherRead | UnixFileMode.OtherExecute;
                 Directory.CreateDirectory(_tmpPath, perm755);
             }
-
-        _crazyReport = crazyReport;
-
     }
 
     public async Task<ILinuxCommandResult> RunCommand(LinuxCommandBuilder builder, CancellationToken ct = default)
     {
-        var spawn = new LinuxCommandSpawn(builder, _crazyReport);
+        var spawn = new LinuxCommandSpawn(builder);
         return await spawn.RunCommandAsync(ct);
     }
 
