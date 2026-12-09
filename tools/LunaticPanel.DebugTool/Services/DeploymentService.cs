@@ -54,35 +54,25 @@ internal sealed class DeploymentService
 
     public async Task CleanUp(bool soft, CancellationToken ct = default)
     {
-        var tmp = Path.GetTempPath();
         CrazyReportConsole.ReportInfo($"Temp: {_tempLocation}");
         if (!soft)
         {
             bool deployExist = await WslDistroExists(DeployEnvironmentName);
             if (deployExist)
                 await DestroyAsync(DeployEnvironmentName);
-            if (Directory.Exists(_tempLocation))
-                Directory.Delete(_tempLocation, true);
+            Pathf.ResetDir(_tempLocation);
         }
         else
         {
-            if (Directory.Exists(Pathf.Combine(_tempLocation, "archives")))
-                Directory.Delete(Pathf.Combine(_tempLocation, "archives"), true);
-            if (Directory.Exists(Pathf.Combine(_tempLocation, "build")))
-                Directory.Delete(Pathf.Combine(_tempLocation, "build"), true);
-            if (Directory.Exists(Pathf.Combine(_tempLocation, "lpkgs")))
-                Directory.Delete(Pathf.Combine(_tempLocation, "lpkgs"), true);
-            if (Directory.Exists(Pathf.Combine(_tempLocation, "lpkgs_unpack")))
-                Directory.Delete(Pathf.Combine(_tempLocation, "lpkgs_unpack"), true);
-            if (Directory.Exists(Pathf.Combine(_tempLocation, "publish")))
-                Directory.Delete(Pathf.Combine(_tempLocation, "publish"), true);
-            if (Directory.Exists(Pathf.Combine(_tempLocation, "systemd")))
-                Directory.Delete(Pathf.Combine(_tempLocation, "systemd"), true);
-            if (File.Exists(Pathf.Combine(_tempLocation, "bootstrap.json")))
-                File.Delete(Pathf.Combine(_tempLocation, "bootstrap.json"));
+            Pathf.ResetDir(Pathf.Combine(_tempLocation, "archives"));
+            Pathf.ResetDir(Pathf.Combine(_tempLocation, "build"));
+            Pathf.ResetDir(Pathf.Combine(_tempLocation, "lpkgs"));
+            Pathf.ResetDir(Pathf.Combine(_tempLocation, "download"));
+            Pathf.ResetDir(Pathf.Combine(_tempLocation, "lpkgs_unpack"));
+            Pathf.ResetDir(Pathf.Combine(_tempLocation, "publish"));
+            Pathf.ResetDir(Pathf.Combine(_tempLocation, "systemd"));
+            Pathf.DeleteFile(Pathf.Combine(_tempLocation, "bootstrap.json"));
         }
-
-
 
     }
 
@@ -148,7 +138,10 @@ internal sealed class DeploymentService
             }
 
             if (distroInstallRequired)
+            {
+                await CleanUp(false, ct);
                 isFresh = await InstallDistro();
+            }
             else
             {
                 Console.Out.WriteLine($"Use Existing '{_operatingSystemImgFile}'.");
@@ -651,6 +644,7 @@ internal sealed class DeploymentService
         {
             await DestroyAsync(DeployEnvironmentName);
         }
+        await CleanUp(true, ct);
         await ImportAsync(DeployEnvironmentName, _wslDataFolder, _operatingSystemImgFile);
         await PrintDistros();
         await DeployServicesAsync(ct);

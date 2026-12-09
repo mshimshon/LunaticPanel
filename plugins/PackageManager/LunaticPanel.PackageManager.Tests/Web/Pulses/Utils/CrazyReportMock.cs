@@ -11,6 +11,9 @@ public class CrazyReportMock<T> : ICrazyReport<T> where T : class
 
     public void Report(string line, int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
     => Mock.Report(line, lineNo, file, method);
+    public void ReportDataBlock(string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
+        => Mock.ReportDataBlock(line, lineNo, file, method);
+
     public void ReportError(string line, int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
         => Mock.ReportError(line, lineNo, file, method);
     public void ReportErrorException(string line, Exception ex, int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
