@@ -58,11 +58,20 @@ public static class CrazyReportConsole
             severityString = "WARN";
         return $"[{severityString}]::[{DateTime.Now}]::[{filename}]::[{methodCaller}]::{lineNo}: ";
     }
-
+    public static void ReportDataBlock(string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
+    {
+        if (LogLevel.Contains(CrazyReportLevel.Reports))
+        {
+            Console.WriteLine($"{Prefix(CrazyReportLevel.Reports, lineNo, file, method)}".Magenta());
+            Console.WriteLine($"[BEGIN_DATA]".Magenta());
+            Console.WriteLine($"{line}".Cyan());
+            Console.WriteLine($"[END_DATA]".Magenta());
+        }
+    }
     public static void Report(string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
     {
         if (LogLevel.Contains(CrazyReportLevel.Reports))
-            Console.Error.WriteLine($"{Prefix(CrazyReportLevel.Reports, lineNo, file, method)}{line}".White());
+            Console.WriteLine($"{Prefix(CrazyReportLevel.Reports, lineNo, file, method)}{line}".White());
     }
     public static void ReportError(string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
     {

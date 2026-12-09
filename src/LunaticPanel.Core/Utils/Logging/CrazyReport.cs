@@ -39,11 +39,23 @@ internal class CrazyReport : ICrazyReport
             ReportErrorException($"CRAZY REPORT INTERNAL ERROR: {ex.Message}", ex);
         }
     }
+
+    public void ReportDataBlock(string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
+    {
+        ErrorCatch(() =>
+        {
+            Console.WriteLine($"[{_circuitId}]{CrazyReportConsole.Prefix(CrazyReportLevel.Reports, lineNo, file, method)}".Magenta());
+            Console.WriteLine($"[BEGIN_DATA]".Magenta());
+            Console.WriteLine($"{line}".Cyan());
+            Console.WriteLine($"[END_DATA]".Magenta());
+            Log(line, LogLevel.Trace);
+        });
+    }
     public void Report(string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
     {
         ErrorCatch(() =>
         {
-            Console.Error.WriteLine($"[{_circuitId}]{CrazyReportConsole.Prefix(CrazyReportLevel.Reports, lineNo, file, method)}{line}");
+            Console.WriteLine($"[{_circuitId}]{CrazyReportConsole.Prefix(CrazyReportLevel.Reports, lineNo, file, method)}{line}".White());
             Log(line, LogLevel.Trace);
         });
     }
