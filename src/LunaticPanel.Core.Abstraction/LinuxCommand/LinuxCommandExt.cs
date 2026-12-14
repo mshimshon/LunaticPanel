@@ -61,10 +61,7 @@ public static class LinuxCommandExt
     {
         return Convert.ToBase64String(Encoding.UTF8.GetBytes(str));
     }
-    // Create Bash
-    // Its job to start then await input
-    // using input we send the all commands raw and it execute just like the regular console would.
-    // " \"--\" \" -- \"\"--- \"  "
+
     public static string WrapContentAsPayload(this ILinuxCommand linuxCommand, string payload, bool useBase64 = false)
     {
         string processedPayload = payload;

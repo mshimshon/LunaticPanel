@@ -116,5 +116,10 @@ public sealed class LinuxCommandResult : ILinuxCommandResult
 
     }
 
+    public void ThrowOnFailure<T>() where T : Exception
+    {
+        if (Failed)
+            throw Activator.CreateInstance<T>();
+    }
 
 }

@@ -12,4 +12,5 @@ public interface ILinuxCommandResult
     bool HasPayload { get; }
     bool Failed { get; }
     T DeserializeResult<T>(string? input);
+    void ThrowOnFailure<T>() where T : Exception;
 }
