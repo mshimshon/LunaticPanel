@@ -8,9 +8,10 @@ public sealed record LinuxCommandBuilder(string Command) : ILinuxCommandBuilderO
 
     public IReadOnlyCollection<LinuxSubCommandDescriptor>? SubCommands { get; init; }
     public bool BashFile { get; init; }
-    public Func<string, Task>? OnStantardOutput { get; init; }
-    public Func<string, Task>? OnErrorOutput { get; init; }
+    public event Func<string, Task>? OnStantardOutput;
+    public event Func<string, Task>? OnErrorOutput;
     public bool AutoCleanConsoleStream { get; init; }
+    public Func<int, Task<string>>? ThrowNonZeroExitCode { get; init; }
     public bool Sudo { get; init; }
     public bool PerserveEnvironmentVariable { get; init; }
     public string? RunAs { get; init; }

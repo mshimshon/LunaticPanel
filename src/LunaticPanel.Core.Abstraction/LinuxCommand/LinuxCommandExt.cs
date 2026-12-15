@@ -1,4 +1,5 @@
-﻿using LunaticPanel.Core.Utils.Abstraction.LinuxCommand.Enums;
+﻿using LunaticPanel.Core.Abstraction.Exceptions;
+using LunaticPanel.Core.Utils.Abstraction.LinuxCommand.Enums;
 using LunaticPanel.Core.Utils.Abstraction.LinuxCommand.Exceptions;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
 using System.Text;
@@ -123,13 +124,43 @@ public static class LinuxCommandExt
         => context.UpdateBuilder(p => p with { PerserveEnvironmentVariable = true });
 
     public static LinuxCommandBuilderContext ReadConsoleStandardOutput(this LinuxCommandBuilderContext context, Func<string, Task> onConsoleLine)
-    => context.UpdateBuilder(p => p with { OnStantardOutput = onConsoleLine });
+    => context.UpdateBuilder(p => { p.OnStantardOutput += onConsoleLine; return p; });
 
     public static LinuxCommandBuilderContext ReadConsoleErrorOutput(this LinuxCommandBuilderContext context, Func<string, Task> onConsoleLine)
-    => context.UpdateBuilder(p => p with { OnErrorOutput = onConsoleLine });
+    => context.UpdateBuilder(p => { p.OnErrorOutput += onConsoleLine; return p; });
 
     public static LinuxCommandBuilderContext ReadConsoleOutput(this LinuxCommandBuilderContext context, Func<string, Task> onConsoleLine)
     => context.ReadConsoleErrorOutput(onConsoleLine).ReadConsoleStandardOutput(onConsoleLine);
+    public static LinuxCommandBuilderContext FailFastWith<T>(this LinuxCommandBuilderContext context, Func<string, bool> onConsoleErrorCheck) where T : Exception, new()
+    {
+        Func<string, Task> onErrorCheck = (line) =>
+        {
+            bool failed = onConsoleErrorCheck.Invoke(line);
+            if (failed) throw Activator.CreateInstance<T>();
+            return Task.CompletedTask;
+        };
+        context.ReadConsoleErrorOutput(onErrorCheck);
+        context.ReadConsoleOutput(onErrorCheck);
+        return context;
+    }
+
+    public static LinuxCommandBuilderContext FailFastWith<T>(this LinuxCommandBuilderContext context, Func<T> onExceptionInstance, Func<string, bool> onConsoleErrorCheck) where T : Exception
+    {
+        Func<string, Task> onErrorCheck = (line) =>
+        {
+            bool failed = onConsoleErrorCheck.Invoke(line);
+            if (failed) throw onExceptionInstance.Invoke();
+            return Task.CompletedTask;
+        };
+        context.ReadConsoleErrorOutput(onErrorCheck);
+        context.ReadConsoleOutput(onErrorCheck);
+        return context;
+    }
+    public static LinuxCommandBuilderContext FailFastWithCoded(this LinuxCommandBuilderContext context, string code, string message, Func<string, bool> onConsoleErrorCheck)
+        => context.FailFastWith(() => new HostCodedException(code, message), onConsoleErrorCheck);
+
+    public static LinuxCommandBuilderContext FailFastWithCoded<T>(this LinuxCommandBuilderContext context, Func<T> onExceptionInstance, Func<string, bool> onConsoleErrorCheck) where T : HostCodedException
+        => context.FailFastWith(onExceptionInstance, onConsoleErrorCheck);
 
     public static async Task<ILinuxCommandResult> ExecAsync(this LinuxCommandBuilderContext context, CancellationToken ct = default)
         => await context.LinuxCommand.RunCommand(context.CommandBuilder, ct);
@@ -178,6 +209,7 @@ where T : notnull
             throw new CommandFailedException(result.StandardOutput, result.StandardError, ex.Message);
         }
     }
+
     public static async Task<T> ExecOutputAsync<T>(this LinuxCommandBuilderContext context, CancellationToken ct = default)
         where T : notnull
     {
