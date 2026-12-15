@@ -224,6 +224,8 @@ internal sealed class LinuxCommandSpawn
 
         string output = stdoutSb.ToString();
         string error = stderrSb.ToString();
+        if (exitCode != 0)
+            await _options.NonZeroExitCodeSpread(exitCode);
         var result = new LinuxCommandResult(output)
         {
             ExitCode = exitCode,
