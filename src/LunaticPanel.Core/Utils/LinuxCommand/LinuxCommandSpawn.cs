@@ -200,8 +200,7 @@ internal sealed class LinuxCommandSpawn
             {
 
             }
-            if (exitCode != 0)
-                await _options.NonZeroExitCodeSpread(exitCode);
+
 
             return new LinuxCommandResult()
             {
@@ -212,8 +211,6 @@ internal sealed class LinuxCommandSpawn
         catch (Exception ex)
         {
             _crazyReport.SafeReportErrorException($"{psi.FileName} {psi.Arguments} = {ex.Message}", ex);
-            if (exitCode != 0)
-                await _options.NonZeroExitCodeSpread(exitCode);
             return new LinuxCommandResult()
             {
                 ExitCode = exitCode,
@@ -224,8 +221,6 @@ internal sealed class LinuxCommandSpawn
 
         string output = stdoutSb.ToString();
         string error = stderrSb.ToString();
-        if (exitCode != 0)
-            await _options.NonZeroExitCodeSpread(exitCode);
         var result = new LinuxCommandResult(output)
         {
             ExitCode = exitCode,
@@ -256,6 +251,9 @@ internal sealed class LinuxCommandSpawn
             WorkingDirectory = _options.WorkingDirectory
         };
         // script -qec "/bin/bash -s" /dev/null
-        return await Exec(_psi);
+        var result = await Exec(_psi);
+        if (result.ExitCode != 0)
+            await _options.NonZeroExitCodeSpread(result.ExitCode);
+        return result;
     }
 }
