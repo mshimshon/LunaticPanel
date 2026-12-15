@@ -68,13 +68,12 @@ internal sealed class LinuxCommandSpawn
 
     }
 
-    private Task PipeProcessor(StreamReader stream, Action<string> updateString, Func<string, Task>? informOutsider, CancellationToken ct = default)
+    private Task PipeProcessor(StreamReader stream, Action<string> updateString, Func<string, Task> informOutsider, CancellationToken ct = default)
     {
         return Task.Run(async () => await PipeDrain(stream, async (line, token) =>
         {
             updateString.Invoke(line);
-            if (informOutsider != default)
-                await informOutsider.Invoke(line);
+            await informOutsider.Invoke(line);
         }, default, ct), ct);
     }
 
@@ -156,7 +155,7 @@ internal sealed class LinuxCommandSpawn
 
             stdoutList.Add(line);
             stdoutSb.AppendLine(line);
-        }, _options.OnStantardOutput, drainCts.Token);
+        }, _options.StandardOuputSpread, drainCts.Token);
 
         var pumpStderr = PipeProcessor(process.StandardError, line =>
         {
@@ -172,7 +171,7 @@ internal sealed class LinuxCommandSpawn
             }
             stderrList.Add(line);
             stderrSb.AppendLine(line);
-        }, _options.OnErrorOutput, drainCts.Token);
+        }, _options.ErrorOutputSpread, drainCts.Token);
 
 
 
@@ -201,6 +200,9 @@ internal sealed class LinuxCommandSpawn
             {
 
             }
+            if (exitCode != 0)
+                await _options.NonZeroExitCodeSpread(exitCode);
+
             return new LinuxCommandResult()
             {
                 ExitCode = exitCode,
@@ -210,6 +212,8 @@ internal sealed class LinuxCommandSpawn
         catch (Exception ex)
         {
             _crazyReport.SafeReportErrorException($"{psi.FileName} {psi.Arguments} = {ex.Message}", ex);
+            if (exitCode != 0)
+                await _options.NonZeroExitCodeSpread(exitCode);
             return new LinuxCommandResult()
             {
                 ExitCode = exitCode,

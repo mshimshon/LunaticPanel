@@ -11,7 +11,7 @@ public sealed record LinuxCommandBuilder(string Command) : ILinuxCommandBuilderO
     public event Func<string, Task>? OnStantardOutput;
     public event Func<string, Task>? OnErrorOutput;
     public bool AutoCleanConsoleStream { get; init; }
-    public Func<int, Task<string>>? ThrowNonZeroExitCode { get; init; }
+    public event Func<int, Task<string>>? ThrowNonZeroExitCode;
     public bool Sudo { get; init; }
     public bool PerserveEnvironmentVariable { get; init; }
     public string? RunAs { get; init; }
@@ -46,5 +46,10 @@ public sealed record LinuxCommandBuilder(string Command) : ILinuxCommandBuilderO
         var toStr = Sudo ? d with { Command = $"sudo {d.Command}" } : d;
         return toStr.ToString();
     }
+
+    public Task StandardOuputSpread(string line) => OnStantardOutput?.Invoke(line) ?? Task.CompletedTask;
+    public Task ErrorOutputSpread(string line) => OnErrorOutput?.Invoke(line) ?? Task.CompletedTask;
+    public Task NonZeroExitCodeSpread(int code) => ThrowNonZeroExitCode?.Invoke(code) ?? Task.CompletedTask;
+
 }
 

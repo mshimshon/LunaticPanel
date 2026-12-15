@@ -132,17 +132,7 @@ public static class LinuxCommandExt
     public static LinuxCommandBuilderContext ReadConsoleOutput(this LinuxCommandBuilderContext context, Func<string, Task> onConsoleLine)
     => context.ReadConsoleErrorOutput(onConsoleLine).ReadConsoleStandardOutput(onConsoleLine);
     public static LinuxCommandBuilderContext FailFastWith<T>(this LinuxCommandBuilderContext context, Func<string, bool> onConsoleErrorCheck) where T : Exception, new()
-    {
-        Func<string, Task> onErrorCheck = (line) =>
-        {
-            bool failed = onConsoleErrorCheck.Invoke(line);
-            if (failed) throw Activator.CreateInstance<T>();
-            return Task.CompletedTask;
-        };
-        context.ReadConsoleErrorOutput(onErrorCheck);
-        context.ReadConsoleOutput(onErrorCheck);
-        return context;
-    }
+        => context.FailFastWith(Activator.CreateInstance<T>, onConsoleErrorCheck);
 
     public static LinuxCommandBuilderContext FailFastWith<T>(this LinuxCommandBuilderContext context, Func<T> onExceptionInstance, Func<string, bool> onConsoleErrorCheck) where T : Exception
     {
@@ -161,6 +151,22 @@ public static class LinuxCommandExt
 
     public static LinuxCommandBuilderContext FailFastWithCoded<T>(this LinuxCommandBuilderContext context, Func<T> onExceptionInstance, Func<string, bool> onConsoleErrorCheck) where T : HostCodedException
         => context.FailFastWith(onExceptionInstance, onConsoleErrorCheck);
+
+
+
+    public static LinuxCommandBuilderContext ExitCodeFailsWith<T>(this LinuxCommandBuilderContext context) where T : Exception, new()
+        => context.ExitCodeFailsWith<T>((code) => Activator.CreateInstance<T>());
+
+    public static LinuxCommandBuilderContext ExitCodeFailsWith<T>(this LinuxCommandBuilderContext context, Func<int, T> onExceptionInstance) where T : Exception
+        => context.UpdateBuilder(p => { p.ThrowNonZeroExitCode += (code) => throw onExceptionInstance.Invoke(code); return p; });
+
+
+    public static LinuxCommandBuilderContext ExitCodeFailsWithCoded(this LinuxCommandBuilderContext context, string code, string message)
+        => context.ExitCodeFailsWithCoded((_) => new HostCodedException(code, message));
+
+    public static LinuxCommandBuilderContext ExitCodeFailsWithCoded<T>(this LinuxCommandBuilderContext context, Func<int, T> onExceptionInstance) where T : HostCodedException
+        => context.UpdateBuilder(p => { p.ThrowNonZeroExitCode += (code) => throw onExceptionInstance.Invoke(code); return p; });
+
 
     public static async Task<ILinuxCommandResult> ExecAsync(this LinuxCommandBuilderContext context, CancellationToken ct = default)
         => await context.LinuxCommand.RunCommand(context.CommandBuilder, ct);
@@ -198,7 +204,7 @@ public static class LinuxCommandExt
         return result.PayloadAsOrDefault(defaultValue);
     }
     private static T DeserializeResult<T>(string? input, ILinuxCommandResult result)
-where T : notnull
+    where T : notnull
     {
         try
         {
