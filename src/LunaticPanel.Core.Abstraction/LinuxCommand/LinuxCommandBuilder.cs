@@ -1,4 +1,5 @@
 ﻿using LunaticPanel.Core.Utils.Abstraction.Logging;
+using System.Text;
 
 namespace LunaticPanel.Core.Utils.Abstraction.LinuxCommand;
 
@@ -20,17 +21,19 @@ public sealed record LinuxCommandBuilder(string Command) : ILinuxCommandBuilderO
     public override string ToString()
     {
         bool runWithSpecificUser = RunAs != default;
-        string preservedEnvironmentVariable = PerserveEnvironmentVariable ? "-E" : "";
-
+        string sudoPreserveEnvironment = PerserveEnvironmentVariable ? "-E" : "";
+        string noSudoPreserveEnvironment = PerserveEnvironmentVariable ? "-p" : "";
+        string cmd = BuildCommandsIntoLine();
+        string cmd64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(cmd));
         if (Sudo)
         {
-            if (runWithSpecificUser) return $"sudo -u \"{RunAs}\" {preservedEnvironmentVariable} -- {BuildCommandsIntoLine()}";
-            return $"sudo {preservedEnvironmentVariable} -- {BuildCommandsIntoLine()}";
+            if (runWithSpecificUser) return $"sudo -u \"{RunAs}\" {sudoPreserveEnvironment} -- bash -l <(echo {cmd64} | base64 -d)";
+            return $"sudo {sudoPreserveEnvironment} -- bash -l <(echo {cmd64} | base64 -d)";
         }
-        if (runWithSpecificUser) return $"runuser -u \"{RunAs}\" {preservedEnvironmentVariable} -- bash -lc '{BuildCommandsIntoLine()}'";
+        if (runWithSpecificUser) return $"runuser -u \"{RunAs}\" {noSudoPreserveEnvironment} -- bash -l <(echo {cmd64} | base64 -d)";
         // runuser -u USERNAME -- COMMAND
 
-        return $"{BuildCommandsIntoLine()}";
+        return $"bash -l <(echo {cmd64} | base64 -d)";
     }
 
     private string BuildCommandsIntoLine()
