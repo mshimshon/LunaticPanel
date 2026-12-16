@@ -25,15 +25,15 @@ public sealed record LinuxCommandBuilder(string Command) : ILinuxCommandBuilderO
         string noSudoPreserveEnvironment = PerserveEnvironmentVariable ? "-p" : "";
         string cmd = BuildCommandsIntoLine();
         string cmd64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(cmd));
+
         if (Sudo)
         {
-            if (runWithSpecificUser) return $"sudo -u \"{RunAs}\" {sudoPreserveEnvironment} -- bash -l <(echo {cmd64} | base64 -d)";
-            return $"sudo {sudoPreserveEnvironment} -- bash -l <(echo {cmd64} | base64 -d)";
+            if (runWithSpecificUser) return $"sudo -u \"{RunAs}\" {sudoPreserveEnvironment} -- bash -lc 'echo {cmd64} | base64 -d | bash -l'";
+            return $"sudo {sudoPreserveEnvironment} -- bash -lc 'echo {cmd64} | base64 -d | bash -l'";
         }
-        if (runWithSpecificUser) return $"runuser -u \"{RunAs}\" {noSudoPreserveEnvironment} -- bash -l <(echo {cmd64} | base64 -d)";
-        // runuser -u USERNAME -- COMMAND
+        if (runWithSpecificUser) return $"runuser -u \"{RunAs}\" {noSudoPreserveEnvironment} -- bash -lc 'echo {cmd64} | base64 -d | bash -l'";
 
-        return $"bash -l <(echo {cmd64} | base64 -d)";
+        return $"bash -lc 'echo {cmd64} | base64 -d | bash -l'";
     }
 
     private string BuildCommandsIntoLine()
