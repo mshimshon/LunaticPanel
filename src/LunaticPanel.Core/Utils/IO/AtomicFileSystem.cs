@@ -68,6 +68,7 @@ internal sealed class AtomicFileSystem : IAtomicFileSystem
         var currentOwnerGroup = await _linuxCommand
         .BuildCommand($"chown {chown} \"{file}\"")
         .AndCommand($"chmod {chmod} \"{file}\"")
+        .ExitCodeFailsWithCoded("AtomicWritePermissionFixFailedException", $"Failed to fix permission for file '{file}' during atomic write.")
         .ExecAsync(ct);
     }
     private async Task<FileStream> WaitForLockAsync(string file, CancellationToken ct = default)
