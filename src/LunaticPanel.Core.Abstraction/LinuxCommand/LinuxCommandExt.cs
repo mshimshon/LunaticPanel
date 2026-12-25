@@ -383,13 +383,14 @@ public static class LinuxCommandExt
         }
     }
 
-
-
     /// <summary>
     /// Executes the built command and returns its full result.
     /// </summary>
     /// <param name="context">The current command builder context.</param>
     /// <param name="ct">A cancellation token used to abort the execution.</param>
+    /// <param name="lineNo">The line number in the source file where this method is called (for debugging purposes).</param>
+    /// <param name="file">The path to the source file where this method is called (for debugging purposes).</param>
+    /// <param name="method">The name of the method that calls this execution (for debugging purposes).</param>
     /// <returns>A task whose value is the <see cref="ILinuxCommandResult"/> containing stdout, stderr, exit code and payload information.</returns>
     public static async Task<ILinuxCommandResult> ExecAsync(this LinuxCommandBuilderContext context, CancellationToken ct = default, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
         => await context.LinuxCommand.RunCommand(context.CommandBuilder, ct, lineNo, file, method);
@@ -468,6 +469,9 @@ public static class LinuxCommandExt
     /// <param name="context">The current command builder context.</param>
     /// <param name="defaultValue">The value returned when deserialization fails; if non-null it is used, otherwise <c>default</c> of <typeparamref name="T"/> is returned.</param>
     /// <param name="ct">A cancellation token used to abort the execution.</param>
+    /// <param name="lineNo">The line number in the source file where this method is called (for debugging purposes).</param>
+    /// <param name="file">The path to the source file where this method is called (for debugging purposes).</param>
+    /// <param name="method">The name of the method that calls this execution (for debugging purposes).</param>
     /// <returns>A task whose value is the deserialized standard output, or the fallback default value on failure.</returns>
     public static async Task<T> ExecOutputOrDefaultAsync<T>(this LinuxCommandBuilderContext context, T? defaultValue, CancellationToken ct = default, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
         where T : notnull
