@@ -120,10 +120,10 @@ public static class CrazyReportConsole
             Console.Error.WriteLine($"{Prefix(CrazyReportLevel.Highlights, lineNo, file, method)}{line}".Magenta());
     }
 
-    public static void SafeReport(this ICrazyReport? crazyReport, string line)
+    public static void SafeReport(this ICrazyReport? crazyReport, string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
     {
         if (crazyReport != default)
-            crazyReport?.Report(line);
+            crazyReport?.Report(line, lineNo, file, method);
         else Report(line);
     }
     public static void SafeReportException(this ICrazyReport? crazyReport, string line, Exception ex, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")

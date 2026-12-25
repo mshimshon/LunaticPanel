@@ -1,6 +1,7 @@
 ﻿using LunaticPanel.Core.Utils.LinuxCommand;
 using LunaticPanel.Core.Utils.Abstraction.LinuxCommand;
 using LunaticPanel.Core.Utils.Abstraction.Logging;
+using System.Runtime.CompilerServices;
 
 namespace LunaticPanel.Core.Utils.LinuxCommand;
 
@@ -24,9 +25,9 @@ public class LinuxCommandRunner : ILinuxCommand
             }
     }
 
-    public async Task<ILinuxCommandResult> RunCommand(LinuxCommandBuilder builder, CancellationToken ct = default)
+    public async Task<ILinuxCommandResult> RunCommand(LinuxCommandBuilder builder, CancellationToken ct = default, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
     {
-        var spawn = new LinuxCommandSpawn(builder);
+        var spawn = new LinuxCommandSpawn(builder, lineNo, file, method);
         return await spawn.RunCommandAsync(ct);
     }
 

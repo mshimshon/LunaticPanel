@@ -5,13 +5,13 @@ namespace LunaticPanel.Core.Utils.Abstraction.LinuxCommand;
 public interface ILinuxCommandBuilderOptions
 {
     bool BashFile { get; }
-    event Func<string, Task>? OnStantardOutput;
+    event Func<string, Task>? OnStandardOutput;
     Task StandardOuputSpread(string line);
     event Func<string, Task>? OnErrorOutput;
     Task ErrorOutputSpread(string line);
     bool AutoCleanConsoleStream { get; }
     bool Sudo { get; }
-    bool PerserveEnvironmentVariable { get; }
+    bool PreserveEnvironmentVariable { get; }
     string? RunAs { get; }
     string? WorkingDirectory { get; }
     ICrazyReport? CrazyReportOverride { get; }
