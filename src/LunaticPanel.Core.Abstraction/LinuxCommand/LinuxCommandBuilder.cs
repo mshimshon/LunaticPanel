@@ -13,6 +13,7 @@ public sealed record LinuxCommandBuilder(string Command) : ILinuxCommandBuilderO
     public event Func<string, Task>? OnErrorOutput;
     public bool AutoCleanConsoleStream { get; init; }
     public event Func<int, Task<string>>? ThrowNonZeroExitCode;
+    public bool PipeFail { get; init; }
     public bool Sudo { get; init; }
     public bool PreserveEnvironmentVariable { get; init; }
     public string? RunAs { get; init; }
@@ -38,7 +39,10 @@ public sealed record LinuxCommandBuilder(string Command) : ILinuxCommandBuilderO
 
     private string BuildCommandsIntoLine()
     {
+
         string inlineCommands = Command;
+        if (PipeFail)
+            inlineCommands = $"set -eo pipefail; {inlineCommands}";
         if (SubCommands != default && SubCommands.Count > 0)
             inlineCommands += " " + string.Join(' ', SubCommands.Select(ProcessSubCommandsToString));
 

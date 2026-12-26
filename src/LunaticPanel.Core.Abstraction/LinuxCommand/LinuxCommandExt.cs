@@ -18,7 +18,7 @@ public static class LinuxCommandExt
     public static LinuxCommandBuilderContext BuildCommand(this ILinuxCommand linuxCommand, string command)
         => new()
         {
-            CommandBuilder = new(command),
+            CommandBuilder = new LinuxCommandBuilder(command),
             LinuxCommand = linuxCommand,
         };
 
@@ -33,7 +33,7 @@ public static class LinuxCommandExt
     public static LinuxCommandBuilderContext BuildCommand(this ILinuxCommand linuxCommand, string command, string wrapper)
     => new()
     {
-        CommandBuilder = new(string.Format(wrapper, $" {command} ")),
+        CommandBuilder = new LinuxCommandBuilder(string.Format(wrapper, $"{command}")),
         LinuxCommand = linuxCommand,
     };
     /// <summary>
@@ -45,7 +45,7 @@ public static class LinuxCommandExt
     public static LinuxCommandBuilderContext BuildBash(this ILinuxCommand linuxCommand, string file)
         => new()
         {
-            CommandBuilder = new($"{Path.Combine("/", "bin", "bash")} {file}"),
+            CommandBuilder = new LinuxCommandBuilder($"{Path.Combine("/", "bin", "bash")} {file}"),
             LinuxCommand = linuxCommand
         };
 
@@ -63,7 +63,7 @@ public static class LinuxCommandExt
     private static LinuxCommandBuilderContext AddToSubCommands(this LinuxCommandBuilderContext context, string command, CommandOperand operand)
         => context.UpdateBuilder(p => p with
         {
-            SubCommands = context.CreateAndPreserveSubCommands(new(command, operand))
+            SubCommands = context.CreateAndPreserveSubCommands(new LinuxSubCommandDescriptor(command, operand))
         });
     /// <summary>
     /// Appends a sub-command chained with the logical AND operator (<c>&amp;&amp;</c>): this command runs only when the previous command succeeds.
@@ -175,7 +175,7 @@ public static class LinuxCommandExt
     /// <param name="command">The shell command that consumes the piped standard output of the previous command.</param>
     /// <returns>The updated <see cref="LinuxCommandBuilderContext"/> with the appended sub-command, for further chaining.</returns>
     public static LinuxCommandBuilderContext PatchInStdPipeCommand(this LinuxCommandBuilderContext context, string command)
-        => context.AddToSubCommands(command, CommandOperand.PipeIn);
+        => context.UpdateBuilder(p => p with { PipeFail = true }).AddToSubCommands(command, CommandOperand.PipeIn);
     /// <summary>
     /// Appends a pipe sub-command that takes the standard output of the previous command and re-emits it as a valid marked payload.
     /// </summary>
@@ -191,7 +191,7 @@ public static class LinuxCommandExt
     /// <param name="command">The shell command that consumes the piped stdout and stderr of the previous command.</param>
     /// <returns>The updated <see cref="LinuxCommandBuilderContext"/> with the appended sub-command, for further chaining.</returns>
     public static LinuxCommandBuilderContext PatchInAllPipesCommand(this LinuxCommandBuilderContext context, string command)
-        => context.AddToSubCommands(command, CommandOperand.PipeAll);
+        => context.UpdateBuilder(p => p with { PipeFail = true }).AddToSubCommands(command, CommandOperand.PipeAll);
 
 
     /// <summary>
