@@ -1,4 +1,5 @@
-﻿using LunaticPanel.Core.Abstraction.Plugin;
+﻿using LunaticPanel.Core.Abstraction.Mediator;
+using LunaticPanel.Core.Abstraction.Plugin;
 using LunaticPanel.Core.Utils.Abstraction.FileWatcher;
 using LunaticPanel.Core.Utils.Abstraction.FileWatcher.Enums;
 using LunaticPanel.Core.Utils.Abstraction.IO;
@@ -8,6 +9,7 @@ using LunaticPanel.Core.Utils.FileWatcher;
 using LunaticPanel.Core.Utils.IO;
 using LunaticPanel.Core.Utils.LinuxCommand;
 using LunaticPanel.Core.Utils.Logging;
+using LunaticPanel.Core.Utils.Mediator;
 using LunaticPanel.Core.Utils.Plugin;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -26,6 +28,15 @@ public static class RegisterUtilitiesExt
         services.AddSafeFileWriterUtilityService();
         services.AddSafeFileWriterUtilityService();
         services.AddFileWatcherFactoryUtilityService();
+        services.AddScoped<IMediator, MediatorEngine>();
+    }
+
+    /// <summary>
+    /// Should be Called after adding all services.
+    /// </summary>
+    public static void RouteMediatorHandlers(this IServiceCollection services)
+    {
+        MediatorEngine.BuildMediatorRouting(services);
     }
 
     public static void AddLinuxCommandUtilityService(this IServiceCollection services)

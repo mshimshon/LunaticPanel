@@ -8,6 +8,7 @@ public interface ICrazyReport
     void SetModule(string moduleName);
     void SetModule<TClass>(string moduleName) where TClass : class;
     void SetClass<TClass>() where TClass : class;
+    void SetClass(Type type);
 
     void Report(string line, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown");
     void ReportException(string line, Exception ex, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown");

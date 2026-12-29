@@ -39,7 +39,9 @@
     	<PackageReference Include="NuGet.Versioning" />
 		<PackageReference Include="Microsoft.AspNetCore.Components.Web" />
 	</ItemGroup>
-
+	<ItemGroup>
+		<InternalsVisibleTo Include="LunaticPanel.Core" />
+	</ItemGroup>
 	<Target Name="CopyNuPkg" AfterTargets="Pack" Condition="'$(Configuration)' == 'Release'">
 		<MakeDir Directories="..\..\..\..\nupkgs" />
 		<ItemGroup>

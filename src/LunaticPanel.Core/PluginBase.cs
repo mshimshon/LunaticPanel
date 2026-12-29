@@ -137,7 +137,7 @@ public abstract class PluginBase : IPlugin
         }
         //PrintDebugServiceCollectionFor(_crossCircuitSingletonProviderCollection);
         //PrintDebugServiceCollectionFor(allServices.Collection);
-
+        allServices.Services.RouteMediatorHandlers(); // Cache All Mediator Handlers
         CompileHostRedirectedServices(circuit, allServices);
         CompileCrossCircuitRedirectedServices(allServices);
 

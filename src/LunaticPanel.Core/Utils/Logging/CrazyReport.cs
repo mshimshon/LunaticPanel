@@ -2,6 +2,8 @@
 using LunaticPanel.Core.Utils.Abstraction.Logging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.VisualBasic;
+using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using static LunaticPanel.Core.Utils.Abstraction.Logging.ICrazyReport;
 namespace LunaticPanel.Core.Utils.Logging;
@@ -105,6 +107,19 @@ internal class CrazyReport : ICrazyReport
     {
         _logger = _serviceProvider.GetService<ILogger<TClass>>();
     }
+    private ConcurrentDictionary<Type, Type> _cachedClasse = new();
+    public void SetClass(Type type)
+    {
+        if (_cachedClasse.TryGetValue(type, out Type? genericType))
+            _logger = _serviceProvider.GetService(genericType) as ILogger;
+        else
+        {
+            genericType = typeof(ILogger<>).MakeGenericType(type);
+            _cachedClasse.TryAdd(type, genericType);
+            _logger = _serviceProvider.GetService(genericType) as ILogger;
+        }
+    }
+
     private void HandleException(Exception ex, LogLevel logLevel, string line, Action<string, int, string, string> toReport, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
     {
         var lineprocess = string.Format("[{1}] Message: {0}", line, ex.GetType().Name);
@@ -135,5 +150,4 @@ internal class CrazyReport : ICrazyReport
 
     public void ReportInfoException(string line, Exception ex, [CallerLineNumber] int lineNo = -1, [CallerFilePath] string file = "Object.ext", [CallerMemberName] string method = "Unknown")
         => HandleException(ex, LogLevel.Information, line, ReportInfo, lineNo, file, method);
-
 }

@@ -32,7 +32,7 @@ internal partial class PluginLocation : IPluginUserLocation
         return returnPath;
     }
     public string GetUserRegionBase(string moduleName, Func<string, string> getBase)
-        => RequiresGlobalUser(Path.Combine(getBase(GlobalUser ?? ""), moduleName.ToLower()));
+        => EnsureCreated(RequiresGlobalUser(Path.Combine(getBase(GlobalUser ?? ""), moduleName.ToLower())));
     public string GetUserRegionFileFor(string moduleName, string filename, Func<string, string> getBase)
         => Path.Combine(GetUserRegionBase(moduleName, getBase), filename);
     public string GetUserRegionBase(string moduleName, string[] subfolders, Func<string, string> getBase)
