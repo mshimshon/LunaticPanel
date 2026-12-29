@@ -29,6 +29,8 @@ public abstract class MediatorHandler<TRequest> : MediatorCommonHandler<TRequest
             foundError = ex;
             if (MappedExceptionHandlers.TryGetValue(ex.GetType(), out var handler))
                 await handler.Invoke(ex);
+            else
+                FallbackException?.Invoke(ex);
             if (MustThrow)
                 throw;
         }
@@ -63,6 +65,8 @@ public abstract class MediatorHandler<TRequest, TResponse> : MediatorCommonHandl
             foundError = ex;
             if (MappedExceptionHandlers.TryGetValue(ex.GetType(), out var handler))
                 await handler.Invoke(ex);
+            else
+                FallbackException?.Invoke(ex);
             if (MustThrow)
                 throw;
         }
