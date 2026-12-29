@@ -110,8 +110,8 @@ internal sealed class MediatorEngine : IMediator
     {
         // FIX: Look up method explicitly safely, bypassing issues with default arguments or empty lookups
         var methodInfo = genericInterfaceType.GetMethods()
-            .FirstOrDefault(m => m.Name == "HandleAsync" && m.GetParameters().Length == 2)
-            ?? throw new InvalidOperationException($"Could not locate HandleAsync method on {genericInterfaceType.Name}");
+            .FirstOrDefault(m => m.Name == nameof(MediatorHandler<,>.ExecAsync) && m.GetParameters().Length == 2)
+            ?? throw new InvalidOperationException($"Could not locate ExecAsync method on {genericInterfaceType.Name}");
 
         var handlerParam = Expression.Parameter(typeof(object), "handler");
         var requestParam = Expression.Parameter(typeof(object), "request");
@@ -136,7 +136,7 @@ internal sealed class MediatorEngine : IMediator
     {
         // FIX: Look up method explicitly safely
         var methodInfo = nonGenericInterfaceType.GetMethods()
-            .FirstOrDefault(m => m.Name == "HandleAsync" && m.GetParameters().Length == 2)
+            .FirstOrDefault(m => m.Name == nameof(MediatorHandler<>.ExecAsync) && m.GetParameters().Length == 2)
             ?? throw new InvalidOperationException($"Could not locate HandleAsync method on {nonGenericInterfaceType.Name}");
 
         var handlerParam = Expression.Parameter(typeof(object), "handler");
