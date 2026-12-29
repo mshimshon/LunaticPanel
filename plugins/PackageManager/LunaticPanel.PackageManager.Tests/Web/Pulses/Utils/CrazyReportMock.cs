@@ -32,6 +32,8 @@ public class CrazyReportMock<T> : ICrazyReport<T> where T : class
         => Mock.ReportWarningException(line, ex, lineNo, file, method);
     public void SetClass<TClass>() where TClass : class
         => Mock.SetClass<TClass>();
+    public void SetClass(Type type) => Mock.SetClass(type);
+
     public void SetModule(string moduleName)
         => Mock.SetModule(moduleName);
     public void SetModule<TClass>(string moduleName) where TClass : class

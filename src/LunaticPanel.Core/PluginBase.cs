@@ -134,10 +134,10 @@ public abstract class PluginBase : IPlugin
             FilterStatePulse(allServices);
             PrintDebugServiceCollectionFor(_crossCircuitSingletonProviderCollection);
             _crossCircuitSingletonProvider = _crossCircuitSingletonProviderCollection.BuildServiceProvider().CreateScope().ServiceProvider;
+            allServices.Services.RouteMediatorHandlers(); // Cache All Mediator Handlers
         }
         //PrintDebugServiceCollectionFor(_crossCircuitSingletonProviderCollection);
         //PrintDebugServiceCollectionFor(allServices.Collection);
-        allServices.Services.RouteMediatorHandlers(); // Cache All Mediator Handlers
         CompileHostRedirectedServices(circuit, allServices);
         CompileCrossCircuitRedirectedServices(allServices);
 
