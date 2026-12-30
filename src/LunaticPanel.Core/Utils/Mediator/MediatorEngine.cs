@@ -63,17 +63,24 @@ internal sealed class MediatorEngine : IMediator
     private static void CacheMediatorService(Type handlerType)
     {
 
-        // Find MediatorHandler<TRequest, TResult>
-        var genericIface = handlerType.GetInterfaces()
-            .FirstOrDefault(i =>
-                i.IsGenericType &&
-                i.GetGenericTypeDefinition() == typeof(MediatorHandler<,>));
+        // Walk the type hierarchy: MediatorHandler<,> / MediatorHandler<> may be
+        // base classes rather than interfaces.
+        Type? current = handlerType;
+        Type? genericIface = null;
+        Type? nonGenericIface = null;
 
-        // Find MediatorHandler<TRequest>
-        var nonGenericIface = handlerType.GetInterfaces()
-            .FirstOrDefault(i =>
-                i.IsGenericType &&
-                i.GetGenericTypeDefinition() == typeof(MediatorHandler<>));
+        while (current != null && current != typeof(object))
+        {
+            if (current.IsGenericType)
+            {
+                var def = current.GetGenericTypeDefinition();
+                if (genericIface == null && def == typeof(MediatorHandler<,>))
+                    genericIface = current;
+                if (nonGenericIface == null && def == typeof(MediatorHandler<>))
+                    nonGenericIface = current;
+            }
+            current = current.BaseType;
+        }
 
         if (genericIface == null && nonGenericIface == null)
             throw new InvalidOperationException($"{handlerType} does not implement MediatorHandler<> or MediatorHandler<,>");
@@ -109,10 +116,9 @@ internal sealed class MediatorEngine : IMediator
     public static Func<object, object, CancellationToken, Task<object>> CreateResultDelegate(Type requestType, Type resultType, Type genericInterfaceType)
     {
         // FIX: Look up method explicitly safely, bypassing issues with default arguments or empty lookups
-        var methodInfo = genericInterfaceType.GetMethods()
-            .FirstOrDefault(m => m.Name == nameof(MediatorHandler<,>.ExecAsync) && m.GetParameters().Length == 2)
-            ?? throw new InvalidOperationException($"Could not locate ExecAsync method on {genericInterfaceType.Name}");
-
+        var methodName = nameof(MediatorHandler<,>.ExecAsync);
+        var methodInfo = genericInterfaceType.GetMethod(methodName, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+            ?? throw new InvalidOperationException($"Could not locate {methodName} method on {genericInterfaceType.Name}");
         var handlerParam = Expression.Parameter(typeof(object), "handler");
         var requestParam = Expression.Parameter(typeof(object), "request");
         var ctParam = Expression.Parameter(typeof(CancellationToken), "ct");
@@ -134,10 +140,9 @@ internal sealed class MediatorEngine : IMediator
 
     public static Func<object, object, CancellationToken, Task> CreateNoResultDelegate(Type requestType, Type nonGenericInterfaceType)
     {
-        // FIX: Look up method explicitly safely
-        var methodInfo = nonGenericInterfaceType.GetMethods()
-            .FirstOrDefault(m => m.Name == nameof(MediatorHandler<>.ExecAsync) && m.GetParameters().Length == 2)
-            ?? throw new InvalidOperationException($"Could not locate HandleAsync method on {nonGenericInterfaceType.Name}");
+        var methodName = nameof(MediatorHandler<>.ExecAsync);
+        var methodInfo = nonGenericInterfaceType.GetMethod(methodName, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+            ?? throw new InvalidOperationException($"Could not locate {methodName} method on {nonGenericInterfaceType.Name}");
 
         var handlerParam = Expression.Parameter(typeof(object), "handler");
         var requestParam = Expression.Parameter(typeof(object), "request");

@@ -34,12 +34,9 @@ public abstract class MediatorCommonHandler
     /// <summary>
     /// Registers a fallback delegate that is invoked when an unexpected exception is raised and no mapped handler matches it.
     /// </summary>
-    /// <typeparam name="TException">The exception type the fallback handler expects.</typeparam>
-    /// <param name="onErrorFound">The fallback handler invoked for unmatched exceptions.</param>
-    protected void FallbackExceptionWith<TException>(Func<TException, Task> onErrorFound) where TException : notnull, Exception
+    protected void FallbackExceptionWith(Func<Exception, Task> onErrorFound)
     {
-        var type = typeof(TException);
-        FallbackException = (exception) => onErrorFound.Invoke((TException)exception);
+        FallbackException = (exception) => onErrorFound.Invoke((Exception)exception);
     }
     /// <summary>
     /// Indicates whether exceptions should be re-thrown after being handled.

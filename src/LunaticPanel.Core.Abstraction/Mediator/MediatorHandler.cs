@@ -21,7 +21,9 @@ public abstract class MediatorHandler<TRequest> : MediatorCommonHandler<TRequest
         Exception? foundError = default;
         try
         {
+            ct.ThrowIfCancellationRequested();
             await ValidateAsync(data, ct);
+            ct.ThrowIfCancellationRequested();
             await HandleAsync(data, ct);
         }
         catch (System.Exception ex)
@@ -36,6 +38,7 @@ public abstract class MediatorHandler<TRequest> : MediatorCommonHandler<TRequest
         }
         finally
         {
+            ct.ThrowIfCancellationRequested();
             if (foundError != default)
                 await OnAfterFailureAsync(data, foundError, ct);
             else
@@ -57,7 +60,9 @@ public abstract class MediatorHandler<TRequest, TResponse> : MediatorCommonHandl
         Exception? foundError = default;
         try
         {
+            ct.ThrowIfCancellationRequested();
             await ValidateAsync(data, ct);
+            ct.ThrowIfCancellationRequested();
             return await HandleAsync(data, ct);
         }
         catch (System.Exception ex)
@@ -72,6 +77,7 @@ public abstract class MediatorHandler<TRequest, TResponse> : MediatorCommonHandl
         }
         finally
         {
+            ct.ThrowIfCancellationRequested();
             if (foundError != default)
                 await OnAfterFailureAsync(data, foundError, ct);
             else
