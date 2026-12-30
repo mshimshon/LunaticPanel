@@ -44,7 +44,7 @@ public abstract class MediatorCommonHandler
     /// <summary>
     /// Indicates whether exceptions should be re-thrown after being handled.
     /// </summary>
-    protected bool MustThrow { get; private set; }
+    protected bool MustThrow { get; private set; } = true;
     /// <summary>
     /// Disables re-throwing of exceptions after they have been handled.
     /// </summary>
